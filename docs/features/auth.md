@@ -33,7 +33,7 @@ Unknown or signed-out bearer and cookie sessions return HTTP 401 with
 `session not found or signed out; sign in again`. Expired sessions return
 `session expired`; temporary session lookup failures return HTTP 503 and can be retried.
 An `X-ClickClack-User` ID that matches no user returns HTTP 401 with
-`X-ClickClack-User does not match any user on this server`.
+`X-ClickClack-User does not match any user on this server; use a user ID from this server (CLI: --user-id or CLICKCLACK_USER_ID)`.
 
 ## Local owner bootstrap
 

@@ -51,7 +51,7 @@ func (e sessionNotFoundError) Unwrap() error { return e.err }
 type devUserNotFoundError struct{ err error }
 
 func (e devUserNotFoundError) Error() string {
-	return "X-ClickClack-User does not match any user on this server"
+	return "X-ClickClack-User does not match any user on this server; use a user ID from this server (CLI: --user-id or CLICKCLACK_USER_ID)"
 }
 
 func (e devUserNotFoundError) Unwrap() error { return e.err }

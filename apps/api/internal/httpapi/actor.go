@@ -45,6 +45,17 @@ func (e sessionNotFoundError) Error() string { return "session not found or sign
 
 func (e sessionNotFoundError) Unwrap() error { return e.err }
 
+// devUserNotFoundError is the 401 text for an X-ClickClack-User ID that matches
+// no user (a typo, or an ID from another data directory) in place of "sql: no
+// rows in result set". It unwraps to the store error like sessionNotFoundError.
+type devUserNotFoundError struct{ err error }
+
+func (e devUserNotFoundError) Error() string {
+	return "X-ClickClack-User does not match any user on this server"
+}
+
+func (e devUserNotFoundError) Unwrap() error { return e.err }
+
 // Only missing or expired sessions invalidate authentication. Backend failures
 // must remain retryable across HTTP and already-open realtime connections.
 func (s *Server) sessionUser(ctx context.Context, token string) (store.User, error) {
@@ -105,6 +116,9 @@ func (s *Server) currentActor(r *http.Request) (actor, error) {
 	}
 	if id := r.Header.Get("X-ClickClack-User"); id != "" {
 		user, err := s.store.GetUser(r.Context(), id)
+		if errors.Is(err, sql.ErrNoRows) {
+			return actor{}, devUserNotFoundError{err: err}
+		}
 		if err == nil && user.DeletedAt != nil {
 			return actor{}, errors.New("authentication required")
 		}

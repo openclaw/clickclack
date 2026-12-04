@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Refresh Node.js types, Oxfmt, and Oxlint after the 48-hour cooldown while preserving runtime floors and security overrides.
+
 - Use the shared Crabbox skill for maintainer proof instead of a vendored workflow copy; document installation and preserve repository approval rules.
 
 - Name one-time signing-secret fields for screen readers when rotating slash-command and event-subscription secrets. Thanks @KrasimirKralev.

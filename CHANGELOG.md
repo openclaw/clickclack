@@ -11,6 +11,7 @@
 
 - Disable the message and thread-reply composers, including the embedded channel and thread views, in an archived channel and say the channel is archived and how to continue, instead of letting a message fail to send with only "The message failed to send". Thanks @KrasimirKralev.
 - Say "1 of 1 reply loaded" instead of "1 of 1 replies loaded" above a one-reply thread, matching the thread header's "1 reply". Thanks @KrasimirKralev.
+- Say that `X-ClickClack-User` (the CLI `--user-id` / `CLICKCLACK_USER_ID`) matches no user when a local development request names an unknown user ID, instead of returning HTTP 401 with "sql: no rows in result set". Thanks @KrasimirKralev.
 
 ## 0.9.5 - 2026-11-15
 

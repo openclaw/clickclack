@@ -2,16 +2,18 @@
 
 ## Unreleased
 
-- Refresh Node.js types, Oxfmt, and Oxlint after the 48-hour cooldown while preserving runtime floors and security overrides.
 
-- Use the shared Crabbox skill for maintainer proof instead of a vendored workflow copy; document installation and preserve repository approval rules.
+## 0.9.6 - 2026-12-05
 
-- Name one-time signing-secret fields for screen readers when rotating slash-command and event-subscription secrets. Thanks @KrasimirKralev.
-- Refresh eligible web, desktop, and development dependencies while preserving the Node/Go floors, security overrides, and the matched SQLite/libc pair.
+**Highlights:** Clearer archived-channel posting, accessible integration secrets, and more helpful thread and development-authentication messages.
 
 - Disable the message and thread-reply composers, including the embedded channel and thread views, in an archived channel and say the channel is archived and how to continue, instead of letting a message fail to send with only "The message failed to send". Thanks @KrasimirKralev.
-- Say "1 of 1 reply loaded" instead of "1 of 1 replies loaded" above a one-reply thread, matching the thread header's "1 reply". Thanks @KrasimirKralev.
+- Name one-time signing-secret fields for screen readers when rotating slash-command and event-subscription secrets. Thanks @KrasimirKralev.
 - Say that `X-ClickClack-User` (the CLI `--user-id` / `CLICKCLACK_USER_ID`) matches no user when a local development request names an unknown user ID, instead of returning HTTP 401 with "sql: no rows in result set". Thanks @KrasimirKralev.
+- Say "1 of 1 reply loaded" instead of "1 of 1 replies loaded" above a one-reply thread, matching the thread header's "1 reply". Thanks @KrasimirKralev.
+- Refresh eligible web, desktop, and development dependencies while preserving the Node/Go floors, security overrides, and the matched SQLite/libc pair.
+- Refresh Node.js types, Oxfmt, and Oxlint after the 48-hour cooldown while preserving runtime floors and security overrides.
+- Use the shared Crabbox skill for maintainer proof instead of a vendored workflow copy; document installation and preserve repository approval rules.
 
 ## 0.9.5 - 2026-11-15
 

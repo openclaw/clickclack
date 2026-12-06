@@ -152,3 +152,37 @@ topology is same-site, avoids depending on third-party-cookie exceptions, and
 still allows each service to keep its own origin. Do not loosen CORS, cookie,
 or global frame policy for embedding; configure only the host origins that need
 the `/embed/*` view.
+
+## OpenClaw ID and other cross-site hosts
+
+Signing in with OpenClaw ID as an OIDC provider creates a normal ClickClack
+session. It does not grant the OpenClaw ID browser access to that session in a
+cross-site iframe. Framing permission and session-cookie delivery are separate
+requirements:
+
+1. Add the exact parent origin to `CLICKCLACK_EMBED_FRAME_ANCESTORS`. A successful
+   HTTP response is not enough: the browser can still refuse to display it when
+   the parent's origin is absent from `frame-ancestors`.
+2. Use a same-site deployment for authenticated embeds, as described above.
+   Cross-site embedded authentication is not guaranteed, even after allowing
+   the parent origin or signing in to ClickClack in a separate tab.
+
+Hosts should always provide an **Open in ClickClack** link outside the iframe,
+pointing to the canonical channel or thread URL from the full app. For example:
+
+```html
+<a
+  href="https://chat.example.com/app/T01KR3EXAMPLE1234/C01KR3EXAMPLE1234"
+  target="_blank"
+  rel="noopener noreferrer"
+>
+  Open in ClickClack
+</a>
+```
+
+Copy the actual full-app URL for the discussion; do not use its `/embed/` URL
+for this link. Keep the link visible even while the iframe loads. When framing
+is blocked, ClickClack cannot render its own sign-in fallback inside the frame,
+and a host's iframe `load` event is not proof that an authenticated discussion
+is visible. The link lets users sign in and continue at the top level without
+depending on third-party cookies or relaxing ClickClack's security policy.

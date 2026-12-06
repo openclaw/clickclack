@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Clarify OpenClaw ID and cross-site embedding requirements, including a host-side “Open in ClickClack” fallback for blocked frames or cookies. Thanks @TheAngryPit.
+
 
 ## 0.9.6 - 2026-12-05
 

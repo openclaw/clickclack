@@ -138,6 +138,10 @@ gate, whose 85% aggregate still covers internal request and business logic.
 Browser and Docker jobs build their own inputs and
 start independently of the language checks.
 
+Documentation pull requests build and upload the Pages artifact without
+deploying it. On `main`, a separate deployment job waits for that build to
+finish before publishing, avoiding the same-job artifact discovery race.
+
 ## Coding rules
 
 - IDs are sortable ULID-style with semantic prefixes (`usr_`, `wsp_`, `chn_`,

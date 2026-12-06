@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Build and upload the documentation in a separate job before GitHub Pages deployment to avoid intermittent artifact discovery failures; validate documentation builds on pull requests.
 - Clarify OpenClaw ID and cross-site embedding requirements, including a host-side “Open in ClickClack” fallback for blocked frames or cookies. Thanks @TheAngryPit.
 
 

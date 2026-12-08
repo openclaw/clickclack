@@ -94,10 +94,10 @@
     editSession?.surface === "timeline" && editSession.messageID === message.id,
   );
 
-  // Editing now starts from the ⋮ menu, so focus lands back on its trigger.
-  async function restoreEditEntryFocus() {
+  async function restoreEditEntryFocus(returnFocus?: HTMLElement) {
     await tick();
-    moreButton?.focus();
+    if (returnFocus?.isConnected) returnFocus.focus();
+    else moreButton?.focus();
   }
 
   function handleEditStart() {
@@ -106,15 +106,17 @@
   }
 
   function handleEditCancel() {
-    if (editController?.cancel(editScope, "timeline")) void restoreEditEntryFocus();
+    const returnFocus = editSession?.returnFocus;
+    if (editController?.cancel(editScope, "timeline")) void restoreEditEntryFocus(returnFocus);
   }
 
   async function handleEditSave() {
     if (!editController) return;
+    const returnFocus = editSession?.returnFocus;
     const result = await editController.save(editScope, message, (updated) =>
       onMessageEdited?.(updated),
     );
-    if (result === "saved" || result === "cancelled") await restoreEditEntryFocus();
+    if (result === "saved" || result === "cancelled") await restoreEditEntryFocus(returnFocus);
   }
 
   let isPending = $derived(message.status === "pending");

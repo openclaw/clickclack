@@ -4158,6 +4158,7 @@
       }}
       onSubmit={() => void sendMessage()}
       onKeydown={handleComposerKey}
+      onEditLast={(input) => !messagesLoading && !activeHasNewer && editController.startLatest(activeConversationKey, messages, user?.id, "timeline", input)}
       onFocus={activateMessageComposer}
       onInputRef={(node) => (messageInput = node)}
       onUploadFile={uploadFile}

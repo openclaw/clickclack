@@ -15,6 +15,7 @@ export type MessageEditSession = {
   saving: boolean;
   generation: number;
   touchedAt: number;
+  returnFocus?: HTMLElement;
 };
 
 export type MessageEditStartResult = "started" | "cancelled" | "blocked" | "invalid";
@@ -44,7 +45,38 @@ export class MessageEditController {
     return session?.messageID === messageID && session.surface === surface;
   }
 
-  start(scope: string, message: Message, surface: MessageEditSurface): MessageEditStartResult {
+  startLatest(
+    scope: string,
+    messages: Message[],
+    currentUserID: string | undefined,
+    surface: MessageEditSurface,
+    returnFocus: HTMLElement,
+  ): boolean {
+    if (!scope || !currentUserID) return false;
+    const current = this.session(scope);
+    if (current) {
+      // The shortcut resumes an edit; unlike its menu action, it never toggles one off.
+      void this.reveal?.(scope, current);
+      return true;
+    }
+    const message = messages.findLast(
+      (candidate) =>
+        (candidate.author?.id || candidate.author_id) === currentUserID &&
+        !candidate.deleted_at &&
+        candidate.status !== "pending" &&
+        candidate.status !== "failed",
+    );
+    if (!message || this.start(scope, message, surface, returnFocus) !== "started") return false;
+    void this.reveal?.(scope, this.session(scope)!);
+    return true;
+  }
+
+  start(
+    scope: string,
+    message: Message,
+    surface: MessageEditSurface,
+    returnFocus?: HTMLElement,
+  ): MessageEditStartResult {
     if (
       !scope ||
       !message.id ||
@@ -77,6 +109,7 @@ export class MessageEditController {
       saving: false,
       generation: ++this.generation,
       touchedAt: ++this.touchSequence,
+      returnFocus,
     };
     this.setSession(scope, session);
     this.trimSessions(scope);

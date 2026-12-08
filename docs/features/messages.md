@@ -89,6 +89,15 @@ The message action menu exposes **Edit message** only for the original author.
 It is available for channel messages, direct messages, thread roots, and thread
 replies in both the full app and authenticated channel/thread embeds.
 
+With an empty composer, press `Up` to edit your latest loaded, editable message
+in that conversation. The shortcut also works in DMs, threads, and authenticated
+embeds. It skips other authors, deleted messages, and pending or failed sends.
+It leaves text, attachment and quote drafts, open GIF pickers, autocomplete,
+modified arrow keys, and input-method composition alone. When the loaded history
+has newer messages available, return to the latest messages first. An existing
+edit is revealed without discarding its draft. Saving or cancelling an edit
+started with `Up` returns focus to the composer.
+
 Editing is inline and preserves the exact draft sent to `PATCH`; the server
 continues to own boundary-whitespace normalization. `Ctrl+Enter` or
 `Command+Enter` saves, and `Escape` cancels. Empty normalized bodies are

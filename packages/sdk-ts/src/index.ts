@@ -179,6 +179,9 @@ export type RealtimeEventPage = {
   tailCursor?: string;
 };
 
+export type PersonalFollowup = components["schemas"]["PersonalFollowup"];
+export type FollowupPage = components["schemas"]["FollowupPage"];
+
 export type ThreadState = components["schemas"]["ThreadState"];
 
 export type Thread = {
@@ -777,6 +780,25 @@ export class ClickClackClient {
       );
       return data.event;
     },
+  };
+
+  followups = {
+    list: (workspaceId: string, before = ""): Promise<FollowupPage> =>
+      this.request<FollowupPage>(
+        `/api/workspaces/${encodeURIComponent(workspaceId)}/followups?before=${encodeURIComponent(before)}`,
+      ),
+    set: (
+      messageId: string,
+      scope: "message" | "thread",
+      marked: boolean,
+    ): Promise<{ event: RealtimeEvent }> =>
+      this.request<{ event: RealtimeEvent }>(
+        `/api/messages/${encodeURIComponent(messageId)}/followup`,
+        {
+          method: "PUT",
+          body: JSON.stringify({ scope, marked }),
+        },
+      ),
   };
 
   messages = {

@@ -1,5 +1,7 @@
 <script lang="ts">
   import { onDestroy, onMount } from "svelte";
+  import FollowupActions from "./FollowupActions.svelte";
+  import type { Message } from "../../lib/types";
   import { portal } from "../../lib/actions/portal";
   import { SHEET_QUICK_REACTS } from "./EmojiPicker.svelte";
 
@@ -8,6 +10,7 @@
 
   let {
     id,
+    followupMessage,
     canReact = false,
     canReply = false,
     showOpenThread = true,
@@ -34,6 +37,7 @@
     returnFocus,
   }: {
     id: string;
+    followupMessage?: Message;
     canReact?: boolean;
     canReply?: boolean;
     showOpenThread?: boolean;
@@ -174,6 +178,7 @@
         </svg>
         Reply
       </button>
+      {#if followupMessage}<FollowupActions message={followupMessage} menu={false} />{/if}
       <button type="button" onclick={onCopy}>
         <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
           <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">

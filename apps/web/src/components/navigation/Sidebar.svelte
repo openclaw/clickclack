@@ -3,9 +3,10 @@
   import Avatar from "../avatar/Avatar.svelte";
   import { api, apiResourceURL } from "../../lib/api";
   import { avatarHue, directConversationForUser, handleLabel } from "../../lib/chat/people";
-  import type { Channel, DirectConversation, User } from "../../lib/types";
+  import type { Channel, DirectConversation, Message, User } from "../../lib/types";
   import ChannelList from "./ChannelList.svelte";
   import DirectMessageList from "./DirectMessageList.svelte";
+  import FollowupInbox from "./FollowupInbox.svelte";
 
   type Props = {
     workspaceID: string;
@@ -25,6 +26,7 @@
     hrefForChannel: (channelID: string) => string;
     hrefForDirect: (conversationID: string) => string;
     onSelectChannel: (channelID: string) => void;
+    onOpenFollowup: (message: Message, scope: "message" | "thread") => Promise<void>;
     onCreateChannel: () => void;
     onSelectDirect: (conversationID: string) => void;
     onCreateDirect: () => void;
@@ -54,6 +56,7 @@
     hrefForChannel,
     hrefForDirect,
     onSelectChannel,
+    onOpenFollowup,
     onCreateChannel,
     onSelectDirect,
     onCreateDirect,
@@ -190,6 +193,7 @@
   {/if}
 
   <div class="sidebar-scroll">
+    {#if currentUser}<FollowupInbox {workspaceID} userID={currentUser.id} {channels} onOpen={onOpenFollowup} />{/if}
     <ChannelList
       {workspaceID}
       expanded={sections.channels}

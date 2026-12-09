@@ -403,6 +403,17 @@ type ThreadPage struct {
 	HasNewer    bool        `json:"has_newer"`
 }
 
+type PersonalFollowup struct {
+	Message   Message `json:"message"`
+	Scope     string  `json:"scope"`
+	CreatedAt string  `json:"created_at"`
+}
+
+type FollowupPage struct {
+	Items      []PersonalFollowup `json:"items"`
+	NextCursor string             `json:"next_cursor,omitempty"`
+}
+
 type ThreadState struct {
 	RootMessageID          string   `json:"root_message_id"`
 	ReplyCount             int64    `json:"reply_count"`
@@ -1367,6 +1378,8 @@ type Store interface {
 	ReopenDirectConversation(ctx context.Context, conversationID, userID string) (DirectConversation, error)
 	ListDirectMessages(ctx context.Context, conversationID, userID string, page MessagePageRequest) (MessagePage, error)
 	CreateDirectMessage(ctx context.Context, input CreateDirectMessageInput) (Message, Event, error)
+	SetPersonalFollowup(ctx context.Context, messageID, userID, scope string, marked bool) (Event, error)
+	ListPersonalFollowups(ctx context.Context, workspaceID, userID, before string) (FollowupPage, error)
 	MarkChannelRead(ctx context.Context, channelID, userID string, seq int64) (ReadReceipt, Event, error)
 	MarkDirectRead(ctx context.Context, conversationID, userID string, seq int64) (ReadReceipt, Event, error)
 	CreateInvite(ctx context.Context, workspaceID, createdBy string) (Invite, error)

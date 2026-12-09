@@ -7,6 +7,47 @@ info:
 servers:
   - url: http://localhost:8080
 paths:
+  /api/workspaces/{workspace_id}/followups:
+    get:
+      operationId: listPersonalFollowups
+      summary: List the current account's marked channel messages and threads
+      parameters:
+        - name: before
+          in: query
+          schema: { type: string }
+        - name: workspace_id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Personal follow-ups in visible channels
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FollowupPage"
+  /api/messages/{message_id}/followup:
+    put:
+      operationId: setPersonalFollowup
+      summary: Mark or explicitly clear a personal channel message or thread follow-up
+      parameters:
+        - name: message_id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [scope, marked]
+              properties:
+                scope: { type: string, enum: [message, thread] }
+                marked: { type: boolean }
+      responses:
+        "200":
+          description: Updated personal state; read receipts are unchanged
   /healthz:
     get:
       operationId: getHealth
@@ -1954,6 +1995,23 @@ components:
         type: string
         pattern: "^([CDM][A-Z0-9]{16}|(chn|dm|msg)_[A-Za-z0-9-]+)$"
   schemas:
+    PersonalFollowup:
+      type: object
+      required: [message, scope, created_at]
+      properties:
+        message:
+          $ref: "#/components/schemas/Message"
+        scope: { type: string, enum: [message, thread] }
+        created_at: { type: string }
+    FollowupPage:
+      type: object
+      required: [items]
+      properties:
+        next_cursor: { type: string }
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/PersonalFollowup"
     HomeLink:
       type: object
       required: [url, label]

@@ -298,6 +298,13 @@ type PendingUploadCleanup struct {
 	UpdatedAt   string `json:"updated_at"`
 }
 
+type PersonalFollowup struct {
+	UserID    string `json:"user_id"`
+	MessageID string `json:"message_id"`
+	Scope     string `json:"scope"`
+	CreatedAt string `json:"created_at"`
+}
+
 type PinnedMessage struct {
 	ID          string `json:"id"`
 	WorkspaceID string `json:"workspace_id"`

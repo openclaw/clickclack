@@ -4,6 +4,40 @@
  */
 
 export interface paths {
+  "/api/workspaces/{workspace_id}/followups": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List the current account's marked channel messages and threads */
+    get: operations["listPersonalFollowups"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/messages/{message_id}/followup": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** Mark or explicitly clear a personal channel message or thread follow-up */
+    put: operations["setPersonalFollowup"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/healthz": {
     parameters: {
       query?: never;
@@ -1289,6 +1323,16 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
   schemas: {
+    PersonalFollowup: {
+      message: components["schemas"]["Message"];
+      /** @enum {string} */
+      scope: "message" | "thread";
+      created_at: string;
+    };
+    FollowupPage: {
+      next_cursor?: string;
+      items: components["schemas"]["PersonalFollowup"][];
+    };
     HomeLink: {
       /**
        * @description Absolute HTTP(S) URL without credentials, or a path starting with a single slash on the frontend origin. Control characters, backslashes, and protocol-relative URLs are forbidden. Query strings and fragments are allowed.
@@ -2285,6 +2329,58 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+  listPersonalFollowups: {
+    parameters: {
+      query?: {
+        before?: string;
+      };
+      header?: never;
+      path: {
+        workspace_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Personal follow-ups in visible channels */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["FollowupPage"];
+        };
+      };
+    };
+  };
+  setPersonalFollowup: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        message_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": {
+          /** @enum {string} */
+          scope: "message" | "thread";
+          marked: boolean;
+        };
+      };
+    };
+    responses: {
+      /** @description Updated personal state; read receipts are unchanged */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   getHealth: {
     parameters: {
       query?: never;

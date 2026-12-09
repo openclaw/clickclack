@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Save channel messages and threads for personal follow-up and find them across channels in the sidebar, without rewinding read receipts. Thanks @chmac.
 - Define the owner-only permanent channel deletion contract, including retention, shared-upload cleanup and connected-client retirement, before exposing a purge API. Thanks @tre1d.
 
 - Build and upload the documentation in a separate job before GitHub Pages deployment to avoid intermittent artifact discovery failures; validate documentation builds on pull requests.

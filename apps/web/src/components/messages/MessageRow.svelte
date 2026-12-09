@@ -19,6 +19,7 @@
   import MessageEditor from "./MessageEditor.svelte";
   import QuoteBlock from "./QuoteBlock.svelte";
   import PreambleBlock from "./PreambleBlock.svelte";
+  import FollowupActions from "./FollowupActions.svelte";
   import TopicBadge from "./TopicBadge.svelte";
 
   type Props = {
@@ -262,7 +263,7 @@
   }
 
   async function toggleMenu() {
-    if (!showMenu) menuUp = shouldOpenUpward(menuWrap, 160);
+    if (!showMenu) menuUp = shouldOpenUpward(menuWrap, 260);
     showMenu = !showMenu;
     if (!showMenu) return;
     await tick();
@@ -854,6 +855,7 @@
             </svg>
             Copy text
           </button>
+          {#if currentUserID && message.channel_id && !isPending && !isFailed}<FollowupActions {message} />{/if}
           {#if channelID && onCopyLink}
             <button
               type="button"
@@ -910,6 +912,7 @@
   {#if showActionSheet}
     <MessageActionSheet
       id={actionSheetId}
+      followupMessage={currentUserID && message.channel_id && !isPending && !isFailed ? message : undefined}
       canReact={!cannotReact}
       canReply={!isPending && !isFailed}
       canOpenThread={canOpenThread}

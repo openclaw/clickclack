@@ -372,6 +372,8 @@ test("touch long-press opens a message action sheet", async ({ browser, page }) 
   await expect(sheet).toBeVisible();
   await expect(sheet.getByRole("button", { name: "Open thread" })).toBeVisible();
   await expect(sheet.getByRole("button", { name: "Reply" })).toBeVisible();
+  await expect(sheet.getByRole("button", { name: "Follow up on message" })).toBeVisible();
+  await expect(sheet.getByRole("button", { name: "Follow up on thread" })).toBeVisible();
   await expect(sheet.getByRole("button", { name: "Copy text" })).toBeVisible();
 
   // Escape closes; backdrop closes.
@@ -379,7 +381,9 @@ test("touch long-press opens a message action sheet", async ({ browser, page }) 
   await expect(sheet).toBeHidden();
   await touchLongPress(content);
   await expect(sheet).toBeVisible();
-  await mobilePage.getByRole("button", { name: "Close message actions" }).click();
+  await mobilePage
+    .getByRole("button", { name: "Close message actions" })
+    .click({ position: { x: 12, y: 12 } });
   await expect(sheet).toBeHidden();
 
   // Reacting from the sheet lands a real reaction chip.
@@ -514,7 +518,9 @@ test("a stale copy timer cannot close a reopened touch action sheet", async ({ b
   await sheet.getByRole("button", { name: "Copy text" }).click();
   await expect(sheet.getByText("Copied", { exact: true })).toBeVisible();
 
-  await mobilePage.getByRole("button", { name: "Close message actions" }).click();
+  await mobilePage
+    .getByRole("button", { name: "Close message actions" })
+    .click({ position: { x: 12, y: 12 } });
   await expect(sheet).toBeHidden();
   await trigger.focus();
   await mobilePage.keyboard.press("Enter");

@@ -1971,3 +1971,20 @@ WHERE session_token_hash <> ''
       AND s.revoked_at IS NULL
       AND s.expires_at > sqlc.arg(now)
   );
+
+
+-- name: PutPersonalFollowup :exec
+INSERT INTO personal_followups(user_id, message_id, scope, created_at)
+VALUES(sqlc.arg(user_id), sqlc.arg(message_id), sqlc.arg(scope), sqlc.arg(created_at))
+ON CONFLICT(user_id, message_id, scope) DO NOTHING;
+
+-- name: DeletePersonalFollowup :exec
+DELETE FROM personal_followups WHERE user_id = sqlc.arg(user_id)
+AND message_id = sqlc.arg(message_id) AND scope = sqlc.arg(scope);
+
+-- name: ListPersonalFollowups :many
+SELECT f.message_id, f.scope, f.created_at FROM personal_followups f
+JOIN messages m ON m.id = f.message_id
+WHERE f.user_id = sqlc.arg(user_id) AND m.workspace_id = sqlc.arg(workspace_id)
+AND (sqlc.arg(before_message_id) = '' OR (f.message_id || ':' || f.scope) < sqlc.arg(before_message_id))
+ORDER BY f.message_id DESC, f.scope DESC LIMIT 101;

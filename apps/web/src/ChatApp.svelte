@@ -3276,6 +3276,32 @@
       window.dispatchEvent(new Event("clickclack:followups-changed"));
       return;
     }
+    if (event.type === "channel.audience_updated" && event.workspace_id === selectedWorkspaceID) {
+      resetSearch();
+      routeApplySerial += 1;
+      messageLoadGeneration += 1;
+      messageRequests.clear();
+      topicsLoadSerial += 1;
+      topics = [];
+      channels = channels.filter((channel) => channel.id !== event.payload.channel_id);
+      pinnedMessagesLoadSerial += 1;
+      editController.clear();
+      clearReplyTarget();
+      pendingDeleteMessage = null;
+      typingEntries = [];
+      agentProgressTurns = [];
+      window.dispatchEvent(new Event("clickclack:audience-changed"));
+      reactionController.clear();
+      messageWindows.clear();
+      pinnedMessages = [];
+      selectedImage = null;
+      closeArtifactViewer();
+      thread.close();
+      commitMessageWindow("", { messages: [], oldest_seq: 0, newest_seq: 0, has_older: false, has_newer: false }, "replace");
+      await loadChannels(true, true, true);
+      await loadTopics();
+      return;
+    }
     if (event.type === "typing.started" || event.type === "typing.stopped") {
       handleTypingEvent(event);
       return;

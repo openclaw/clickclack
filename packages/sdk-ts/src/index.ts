@@ -179,6 +179,8 @@ export type RealtimeEventPage = {
   tailCursor?: string;
 };
 
+export type ChannelAudience = components["schemas"]["ChannelAudience"];
+
 export type PersonalFollowup = components["schemas"]["PersonalFollowup"];
 export type FollowupPage = components["schemas"]["FollowupPage"];
 
@@ -780,6 +782,22 @@ export class ClickClackClient {
       );
       return data.event;
     },
+  };
+
+  channelAudiences = {
+    get: (channelId: string): Promise<ChannelAudience> =>
+      this.request<ChannelAudience>(`/api/channels/${encodeURIComponent(channelId)}/audience`),
+    set: (
+      channelId: string,
+      audience: ChannelAudience,
+    ): Promise<{ audience: ChannelAudience; event: RealtimeEvent }> =>
+      this.request<{ audience: ChannelAudience; event: RealtimeEvent }>(
+        `/api/channels/${encodeURIComponent(channelId)}/audience`,
+        {
+          method: "PUT",
+          body: JSON.stringify(audience),
+        },
+      ),
   };
 
   followups = {

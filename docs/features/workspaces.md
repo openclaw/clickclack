@@ -181,7 +181,7 @@ first direct conversation.
 
 ## What is intentionally missing
 
-- Private channels with explicit member sets (planned but not modeled in V1).
+Channel access can be restricted with the owner-managed [channel audience API](channel-audiences.md). Audience-management UI is not implemented yet.
 - Arbitrary HTTP member invites/additions.
 - Channel descriptions.
 

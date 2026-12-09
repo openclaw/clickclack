@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/openclaw/clickclack/apps/api/internal/store"
+	"github.com/openclaw/clickclack/apps/api/internal/store/sqlite/storedb"
 )
 
 func TestMentionsNotificationMigrationUpgradesExistingDatabase(t *testing.T) {
@@ -27,9 +28,10 @@ func TestMentionsNotificationMigrationUpgradesExistingDatabase(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	channels, err := st.ListChannels(ctx, workspaces[0].ID, owner.ID)
-	if err != nil {
-		t.Fatal(err)
+	// Seed this legacy fixture without invoking current audience authorization.
+	channels, err := st.q.ListChannels(ctx, storedb.ListChannelsParams{WorkspaceID: workspaces[0].ID, ReaderUserID: owner.ID})
+	if err != nil || len(channels) == 0 {
+		t.Fatalf("legacy channels: %v %v", channels, err)
 	}
 	if _, err := st.db.ExecContext(ctx, `INSERT INTO events (id, cursor, workspace_id, channel_id, type, seq, payload_json, created_at, is_private) VALUES ('evt_upgrade', 'cur_upgrade', ?, ?, 'message.created', 1, '{}', ?, 0)`, workspaces[0].ID, channels[0].ID, now()); err != nil {
 		t.Fatal(err)

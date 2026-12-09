@@ -4,6 +4,26 @@
  */
 
 export interface paths {
+  "/api/channels/{channel_id}/audience": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        channel_id: string;
+      };
+      cookie?: never;
+    };
+    /** Inspect a channel audience as a workspace owner */
+    get: operations["getChannelAudience"];
+    /** Replace a channel audience as a workspace owner */
+    put: operations["setChannelAudience"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/workspaces/{workspace_id}/followups": {
     parameters: {
       query?: never;
@@ -1323,6 +1343,10 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
   schemas: {
+    ChannelAudience: {
+      restricted: boolean;
+      member_user_ids: string[];
+    };
     PersonalFollowup: {
       message: components["schemas"]["Message"];
       /** @enum {string} */
@@ -2329,6 +2353,57 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+  getChannelAudience: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        channel_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Explicit audience configuration */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ChannelAudience"];
+        };
+      };
+    };
+  };
+  setChannelAudience: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        channel_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ChannelAudience"];
+      };
+    };
+    responses: {
+      /** @description Audience replaced and clients invalidated */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            audience: components["schemas"]["ChannelAudience"];
+            event: components["schemas"]["Event"];
+          };
+        };
+      };
+    };
+  };
   listPersonalFollowups: {
     parameters: {
       query?: {

@@ -41,7 +41,7 @@ permission source.
 
 - OAuth app marketplace.
 - Slack-compatible app manifests.
-- Per-channel ACLs beyond the scopes below.
+- Bot tokens managing channel audiences. Owners manage [explicit human and bot membership](channel-audiences.md) through a human session.
 - Multi-tenant hosted billing or app review.
 - Letting bot tokens impersonate arbitrary humans.
 

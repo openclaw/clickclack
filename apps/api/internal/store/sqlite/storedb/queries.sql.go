@@ -11,6 +11,22 @@ import (
 	"strings"
 )
 
+const addChannelMember = `-- name: AddChannelMember :exec
+INSERT INTO channel_members(channel_id,workspace_id,user_id)
+VALUES(?1,?2,?3)
+`
+
+type AddChannelMemberParams struct {
+	ChannelID   string `json:"channel_id"`
+	WorkspaceID string `json:"workspace_id"`
+	UserID      string `json:"user_id"`
+}
+
+func (q *Queries) AddChannelMember(ctx context.Context, arg AddChannelMemberParams) error {
+	_, err := q.db.ExecContext(ctx, addChannelMember, arg.ChannelID, arg.WorkspaceID, arg.UserID)
+	return err
+}
+
 const addReaction = `-- name: AddReaction :execrows
 INSERT OR IGNORE INTO reactions (message_id, user_id, emoji, created_at)
 VALUES (?1, ?2, ?3, ?4)
@@ -53,6 +69,56 @@ func (q *Queries) AttachUpload(ctx context.Context, arg AttachUploadParams) (int
 		return 0, err
 	}
 	return result.RowsAffected()
+}
+
+const audienceCurrentRecipients = `-- name: AudienceCurrentRecipients :many
+SELECT wm.user_id FROM workspace_members wm JOIN channels c ON c.workspace_id=wm.workspace_id
+WHERE c.id=?1 AND (wm.role='owner' OR (wm.role<>'guest' AND
+ (NOT EXISTS (SELECT 1 FROM channel_audiences a WHERE a.channel_id=c.id AND a.restricted=1)
+ OR EXISTS (SELECT 1 FROM channel_members cm WHERE cm.channel_id=c.id AND cm.user_id=wm.user_id))))
+ORDER BY wm.user_id
+`
+
+func (q *Queries) AudienceCurrentRecipients(ctx context.Context, channelID string) ([]string, error) {
+	rows, err := q.db.QueryContext(ctx, audienceCurrentRecipients, channelID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []string
+	for rows.Next() {
+		var user_id string
+		if err := rows.Scan(&user_id); err != nil {
+			return nil, err
+		}
+		items = append(items, user_id)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const channelAudienceAllowed = `-- name: ChannelAudienceAllowed :one
+SELECT COUNT(*) FROM channels c WHERE c.id = ?1 AND c.workspace_id = ?2
+AND (NOT EXISTS (SELECT 1 FROM channel_audiences a WHERE a.channel_id = c.id AND a.restricted = 1)
+ OR EXISTS (SELECT 1 FROM channel_members cm WHERE cm.channel_id = c.id AND cm.user_id = ?3))
+`
+
+type ChannelAudienceAllowedParams struct {
+	ChannelID   string `json:"channel_id"`
+	WorkspaceID string `json:"workspace_id"`
+	UserID      string `json:"user_id"`
+}
+
+func (q *Queries) ChannelAudienceAllowed(ctx context.Context, arg ChannelAudienceAllowedParams) (int64, error) {
+	row := q.db.QueryRowContext(ctx, channelAudienceAllowed, arg.ChannelID, arg.WorkspaceID, arg.UserID)
+	var count int64
+	err := row.Scan(&count)
+	return count, err
 }
 
 const channelLastSeq = `-- name: ChannelLastSeq :one
@@ -119,6 +185,15 @@ func (q *Queries) ChannelRouteID(ctx context.Context, arg ChannelRouteIDParams) 
 	var route_id string
 	err := row.Scan(&route_id)
 	return route_id, err
+}
+
+const clearChannelMembers = `-- name: ClearChannelMembers :exec
+DELETE FROM channel_members WHERE channel_id = ?1
+`
+
+func (q *Queries) ClearChannelMembers(ctx context.Context, channelID string) error {
+	_, err := q.db.ExecContext(ctx, clearChannelMembers, channelID)
+	return err
 }
 
 const clearMemberBlocked = `-- name: ClearMemberBlocked :exec
@@ -1201,6 +1276,17 @@ func (q *Queries) GetChannel(ctx context.Context, id string) (GetChannelRow, err
 		&i.SidebarSection,
 	)
 	return i, err
+}
+
+const getChannelAudience = `-- name: GetChannelAudience :one
+SELECT COUNT(*) AS restricted FROM channel_audiences WHERE channel_id = ?1 AND restricted = 1
+`
+
+func (q *Queries) GetChannelAudience(ctx context.Context, channelID string) (int64, error) {
+	row := q.db.QueryRowContext(ctx, getChannelAudience, channelID)
+	var restricted int64
+	err := row.Scan(&restricted)
+	return restricted, err
 }
 
 const getChannelByIDAndWorkspace = `-- name: GetChannelByIDAndWorkspace :one
@@ -3168,6 +3254,11 @@ WHERE e.workspace_id = ?2
     OR event_channel.name = 'guest'
   )
   AND (
+    e.channel_id IS NULL
+    OR NOT EXISTS (SELECT 1 FROM channel_audiences a WHERE a.channel_id=e.channel_id AND a.restricted=1)
+    OR EXISTS (SELECT 1 FROM channel_members cm WHERE cm.channel_id=e.channel_id AND cm.user_id=?1)
+  )
+  AND (
     COALESCE(
       json_extract(e.payload_json, '$.direct_conversation_id'),
       (
@@ -3472,6 +3563,33 @@ func (q *Queries) ListBotsOwnedBy(ctx context.Context, ownerUserID sql.NullStrin
 			return nil, err
 		}
 		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listChannelMembers = `-- name: ListChannelMembers :many
+SELECT user_id FROM channel_members WHERE channel_id = ?1 ORDER BY user_id
+`
+
+func (q *Queries) ListChannelMembers(ctx context.Context, channelID string) ([]string, error) {
+	rows, err := q.db.QueryContext(ctx, listChannelMembers, channelID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []string
+	for rows.Next() {
+		var user_id string
+		if err := rows.Scan(&user_id); err != nil {
+			return nil, err
+		}
+		items = append(items, user_id)
 	}
 	if err := rows.Close(); err != nil {
 		return nil, err
@@ -3838,6 +3956,11 @@ WHERE e.workspace_id = ?2
     e.channel_id IS NULL
     OR viewer.role <> 'guest'
     OR event_channel.name = 'guest'
+  )
+  AND (
+    e.channel_id IS NULL
+    OR NOT EXISTS (SELECT 1 FROM channel_audiences a WHERE a.channel_id=e.channel_id AND a.restricted=1)
+    OR EXISTS (SELECT 1 FROM channel_members cm WHERE cm.channel_id=e.channel_id AND cm.user_id=?1)
   )
   AND (
     COALESCE(
@@ -5631,6 +5754,21 @@ func (q *Queries) PruneRetiredKeyPushSubscriptions(ctx context.Context, arg Prun
 	return result.RowsAffected()
 }
 
+const putChannelAudience = `-- name: PutChannelAudience :exec
+INSERT INTO channel_audiences(channel_id,restricted) VALUES(?1,?2)
+ON CONFLICT(channel_id) DO UPDATE SET restricted=excluded.restricted
+`
+
+type PutChannelAudienceParams struct {
+	ChannelID  string `json:"channel_id"`
+	Restricted int64  `json:"restricted"`
+}
+
+func (q *Queries) PutChannelAudience(ctx context.Context, arg PutChannelAudienceParams) error {
+	_, err := q.db.ExecContext(ctx, putChannelAudience, arg.ChannelID, arg.Restricted)
+	return err
+}
+
 const putPersonalFollowup = `-- name: PutPersonalFollowup :exec
 INSERT INTO personal_followups(user_id, message_id, scope, created_at)
 VALUES(?1, ?2, ?3, ?4)
@@ -5700,6 +5838,32 @@ func (q *Queries) ReadDirectRead(ctx context.Context, arg ReadDirectReadParams) 
 	var i ReadDirectReadRow
 	err := row.Scan(&i.LastReadSeq, &i.LastReadAt)
 	return i, err
+}
+
+const recordChannelAudienceAudit = `-- name: RecordChannelAudienceAudit :exec
+INSERT INTO audit_log_entries(id,workspace_id,actor_user_id,action,target_type,target_id,metadata_json,created_at)
+VALUES(?1,?2,?3,'channel.audience_updated','channel',?4,?5,?6)
+`
+
+type RecordChannelAudienceAuditParams struct {
+	ID           string `json:"id"`
+	WorkspaceID  string `json:"workspace_id"`
+	ActorUserID  string `json:"actor_user_id"`
+	ChannelID    string `json:"channel_id"`
+	MetadataJson string `json:"metadata_json"`
+	CreatedAt    string `json:"created_at"`
+}
+
+func (q *Queries) RecordChannelAudienceAudit(ctx context.Context, arg RecordChannelAudienceAuditParams) error {
+	_, err := q.db.ExecContext(ctx, recordChannelAudienceAudit,
+		arg.ID,
+		arg.WorkspaceID,
+		arg.ActorUserID,
+		arg.ChannelID,
+		arg.MetadataJson,
+		arg.CreatedAt,
+	)
+	return err
 }
 
 const recordPendingUploadCleanupFailure = `-- name: RecordPendingUploadCleanupFailure :exec

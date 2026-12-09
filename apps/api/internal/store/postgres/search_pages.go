@@ -44,6 +44,10 @@ func (s *Store) SearchMessagePage(ctx context.Context, page store.SearchPageRequ
 	if err != nil {
 		return store.SearchPage{}, err
 	}
+	if req.DirectConversationID == "" {
+		scopeWhere += fmt.Sprintf(" AND (NOT EXISTS (SELECT 1 FROM channel_audiences a WHERE a.channel_id=m.channel_id AND a.restricted=1) OR EXISTS (SELECT 1 FROM channel_members cm WHERE cm.channel_id=m.channel_id AND cm.user_id=$%d))", 4+len(scopeArgs))
+		scopeArgs = append(scopeArgs, req.UserID)
+	}
 	if req.Query == "" {
 		return store.SearchPage{Results: []store.SearchHit{}}, tx.Commit()
 	}

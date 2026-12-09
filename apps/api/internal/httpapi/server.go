@@ -242,6 +242,8 @@ func (s *Server) Handler() http.Handler {
 		r.Get("/workspaces/{workspace_id}/connected-accounts", s.listConnectedAccounts)
 		r.Post("/workspaces/{workspace_id}/connected-accounts", s.createConnectedAccount)
 		r.Post("/connected-accounts/{account_id}/revoke", s.revokeConnectedAccount)
+		r.Get("/channels/{channel_id}/audience", s.getChannelAudience)
+		r.Put("/channels/{channel_id}/audience", s.setChannelAudience)
 		r.Patch("/channels/{channel_id}", s.updateChannel)
 		r.Get("/channels/{channel_id}/messages", s.listMessages)
 		r.Post("/channels/{channel_id}/messages", s.createMessage)

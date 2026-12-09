@@ -2621,6 +2621,31 @@
     }
   }
 
+  async function openFollowup(message: Message, scope: "message" | "thread") {
+    const workspaceID = selectedWorkspaceID;
+    const userID = user?.id;
+    resetSearch();
+    await navigateToApp(workspaceID, message.channel_id);
+    await applyRoute(routeWorkspaceIDFor(workspaceID), routeTargetIDFor(message.channel_id));
+    if (workspaceID !== selectedWorkspaceID || userID !== user?.id || currentConversationKey() !== message.channel_id) return;
+    const serial = routeApplySerial;
+    const isCurrent = () => serial === routeApplySerial && workspaceID === selectedWorkspaceID && userID === user?.id;
+    if (scope === "thread" || message.parent_message_id) {
+      const rootID = message.thread_root_id || message.id;
+      if (!await selectThread(rootID, undefined, isCurrent)) throw new Error("Could not open saved thread");
+      if (!isCurrent()) return;
+      await navigateToApp(workspaceID, rootID);
+      await tick();
+      await routeApplication;
+      if (thread.root?.id !== rootID || workspaceID !== selectedWorkspaceID || userID !== user?.id) return;
+      if (scope === "message" && !await thread.target({ messageID: message.id, threadSeq: message.thread_seq })) {
+        throw new Error("Could not locate saved reply");
+      }
+      return;
+    }
+    await loadMessagesAround(message);
+  }
+
   async function openThread(message: Message) {
     routeApplySerial++;
     resetSearch();
@@ -3245,6 +3270,10 @@
       !selectedDirectID
     ) {
       await loadPinnedMessages();
+      return;
+    }
+    if (event.type === "followup.updated") {
+      window.dispatchEvent(new Event("clickclack:followups-changed"));
       return;
     }
     if (event.type === "typing.started" || event.type === "typing.stopped") {
@@ -3984,6 +4013,7 @@
     {selectedProfile}
     onToggleCollapse={handleSidebarCollapse}
     hrefForChannel={(channelID) => appHref(selectedWorkspaceID, channelID)}
+    onOpenFollowup={openFollowup}
     hrefForDirect={(conversationID) => appHref(selectedWorkspaceID, conversationID)}
     onSelectChannel={(channelID) => void selectChannel(channelID)}
     onCreateChannel={openCreateChannel}

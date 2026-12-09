@@ -602,6 +602,22 @@ func (q *Queries) DeletePendingUploadCleanup(ctx context.Context, id string) err
 	return err
 }
 
+const deletePersonalFollowup = `-- name: DeletePersonalFollowup :exec
+DELETE FROM personal_followups WHERE user_id = $1
+AND message_id = $2 AND scope = $3
+`
+
+type DeletePersonalFollowupParams struct {
+	UserID    string `json:"user_id"`
+	MessageID string `json:"message_id"`
+	Scope     string `json:"scope"`
+}
+
+func (q *Queries) DeletePersonalFollowup(ctx context.Context, arg DeletePersonalFollowupParams) error {
+	_, err := q.db.ExecContext(ctx, deletePersonalFollowup, arg.UserID, arg.MessageID, arg.Scope)
+	return err
+}
+
 const deletePushSubscription = `-- name: DeletePushSubscription :exec
 DELETE FROM user_push_subscriptions
 WHERE user_id = $1 AND endpoint = $2
@@ -4149,6 +4165,49 @@ func (q *Queries) ListPendingUploadCleanups(ctx context.Context, rowLimit int32)
 	return items, nil
 }
 
+const listPersonalFollowups = `-- name: ListPersonalFollowups :many
+SELECT f.message_id, f.scope, f.created_at FROM personal_followups f
+JOIN messages m ON m.id = f.message_id
+WHERE f.user_id = $1 AND m.workspace_id = $2
+AND ($3 = '' OR (f.message_id || ':' || f.scope) < $3)
+ORDER BY f.message_id DESC, f.scope DESC LIMIT 101
+`
+
+type ListPersonalFollowupsParams struct {
+	UserID          string      `json:"user_id"`
+	WorkspaceID     string      `json:"workspace_id"`
+	BeforeMessageID interface{} `json:"before_message_id"`
+}
+
+type ListPersonalFollowupsRow struct {
+	MessageID string `json:"message_id"`
+	Scope     string `json:"scope"`
+	CreatedAt string `json:"created_at"`
+}
+
+func (q *Queries) ListPersonalFollowups(ctx context.Context, arg ListPersonalFollowupsParams) ([]ListPersonalFollowupsRow, error) {
+	rows, err := q.db.QueryContext(ctx, listPersonalFollowups, arg.UserID, arg.WorkspaceID, arg.BeforeMessageID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ListPersonalFollowupsRow
+	for rows.Next() {
+		var i ListPersonalFollowupsRow
+		if err := rows.Scan(&i.MessageID, &i.Scope, &i.CreatedAt); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const listPinnedMessages = `-- name: ListPinnedMessages :many
 SELECT m.id, COALESCE(m.route_id, '') AS route_id, m.workspace_id,
        COALESCE(m.channel_id, '') AS channel_id,
@@ -5835,6 +5894,29 @@ func (q *Queries) PruneRetiredKeyPushSubscriptions(ctx context.Context, arg Prun
 		return 0, err
 	}
 	return result.RowsAffected()
+}
+
+const putPersonalFollowup = `-- name: PutPersonalFollowup :exec
+INSERT INTO personal_followups(user_id, message_id, scope, created_at)
+VALUES($1, $2, $3, $4)
+ON CONFLICT(user_id, message_id, scope) DO NOTHING
+`
+
+type PutPersonalFollowupParams struct {
+	UserID    string `json:"user_id"`
+	MessageID string `json:"message_id"`
+	Scope     string `json:"scope"`
+	CreatedAt string `json:"created_at"`
+}
+
+func (q *Queries) PutPersonalFollowup(ctx context.Context, arg PutPersonalFollowupParams) error {
+	_, err := q.db.ExecContext(ctx, putPersonalFollowup,
+		arg.UserID,
+		arg.MessageID,
+		arg.Scope,
+		arg.CreatedAt,
+	)
+	return err
 }
 
 const readChannelRead = `-- name: ReadChannelRead :one

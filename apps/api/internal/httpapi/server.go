@@ -251,6 +251,8 @@ func (s *Server) Handler() http.Handler {
 		r.Post("/channels/{channel_id}/pins", s.pinMessage)
 		r.Delete("/channels/{channel_id}/pins/{message_id}", s.unpinMessage)
 		r.Post("/channels/{channel_id}/read", s.markChannelRead)
+		r.Get("/workspaces/{workspace_id}/followups", s.listPersonalFollowups)
+		r.Put("/messages/{message_id}/followup", s.setPersonalFollowup)
 		r.Get("/messages/by-nonce", s.getMessageByNonce)
 		r.Get("/messages/{message_id}", s.getMessage)
 		r.Patch("/messages/{message_id}", s.updateMessage)

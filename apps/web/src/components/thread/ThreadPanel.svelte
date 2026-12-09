@@ -907,6 +907,7 @@
 {#if actionMessage}
   <MessageActionSheet
     id={actionSheetID(actionMessage)}
+    followupMessage={currentUserID && actionMessage.channel_id && !actionMessage.deleted_at ? actionMessage : undefined}
     canReact={Boolean(currentUserID) &&
       !reactionsDisabled &&
       !reactionController.pending(actionMessage.id)}

@@ -173,3 +173,19 @@ test("the loaded-replies divider agrees with the reply count", async ({ page }) 
   await expect(pane.locator(".reply-list")).toContainText("Second reply");
   await expect(pane.locator(".thread-divider")).toHaveText("2 of 2 replies loaded");
 });
+
+test("a thread with no replies says so until the first reply arrives", async ({ page }) => {
+  const { channel } = await threadFixture(page);
+  const created = await page.request.post(`/api/channels/${channel.id}/messages`, {
+    data: { body: "Root without replies" },
+  });
+  expect(created.ok()).toBe(true);
+  const { message } = await created.json();
+  await openThread(page, message.id);
+  const pane = page.getByLabel("Thread pane", { exact: true });
+  await expect(pane.locator(".thread-divider")).toHaveText("No replies yet");
+  await page.getByLabel("Reply body").fill("First reply");
+  await page.getByRole("button", { name: "Reply", exact: true }).last().click();
+  await expect(pane.locator(".reply-list")).toContainText("First reply");
+  await expect(pane.locator(".thread-divider")).toHaveText("1 of 1 reply loaded");
+});

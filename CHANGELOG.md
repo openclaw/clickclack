@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Show “No replies yet” in an open thread that has no replies, instead of “0 of 0 replies loaded”. Thanks @KrasimirKralev.
+
 
 ## 0.10.0 - 2026-12-09
 

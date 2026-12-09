@@ -2,12 +2,16 @@
 
 ## Unreleased
 
-- Save channel messages and threads for personal follow-up and find them across channels in the sidebar, without rewinding read receipts. Thanks @chmac.
-- Define the owner-only permanent channel deletion contract, including retention, shared-upload cleanup and connected-client retirement, before exposing a purge API. Thanks @tre1d.
-- Add owner-managed channel audiences for human and bot members, preserving existing visibility and revoking content, search, upload, and live-event access together. Thanks @tre1d.
-- Build and upload the documentation in a separate job before GitHub Pages deployment to avoid intermittent artifact discovery failures; validate documentation builds on pull requests.
-- Clarify OpenClaw ID and cross-site embedding requirements, including a host-side “Open in ClickClack” fallback for blocked frames or cookies. Thanks @TheAngryPit.
 
+## 0.10.0 - 2026-12-09
+
+**Highlights:** Personal message and thread follow-ups, with owner-managed channel audiences for humans and bots.
+
+- Save channel messages and threads for personal follow-up and find them across channels in the sidebar, without rewinding read receipts. Thanks @chmac.
+- Add owner-managed channel audiences for human and bot members, preserving existing visibility and revoking content, search, upload, and live-event access together. Thanks @tre1d.
+- Define the owner-only permanent channel deletion contract, including retention, shared-upload cleanup and connected-client retirement, before exposing a purge API. Thanks @tre1d.
+- Clarify OpenClaw ID and cross-site embedding requirements, including a host-side “Open in ClickClack” fallback for blocked frames or cookies. Thanks @TheAngryPit.
+- Build and upload the documentation in a separate job before GitHub Pages deployment to avoid intermittent artifact discovery failures; validate documentation builds on pull requests.
 
 ## 0.9.6 - 2026-12-05
 

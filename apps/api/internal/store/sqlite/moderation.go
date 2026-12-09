@@ -81,6 +81,13 @@ func requireGuestChannelAccessTx(ctx context.Context, tx *sql.Tx, workspaceID, c
 	if err != nil {
 		return err
 	}
+	allowed, err := storedb.New(tx).ChannelAudienceAllowed(ctx, storedb.ChannelAudienceAllowedParams{ChannelID: channelID, WorkspaceID: workspaceID, UserID: userID})
+	if err != nil {
+		return err
+	}
+	if allowed == 0 {
+		return store.ErrModerationRestricted
+	}
 	if role != store.WorkspaceRoleGuest {
 		return nil
 	}
@@ -157,6 +164,9 @@ func requireCanPostTx(ctx context.Context, tx *sql.Tx, workspaceID, channelID, u
 	}
 	channel, err := storedb.New(tx).GetChannel(ctx, channelID)
 	if err != nil {
+		return err
+	}
+	if err := requireGuestChannelAccessTx(ctx, tx, workspaceID, channelID, userID); err != nil {
 		return err
 	}
 	if channel.ArchivedAt.Valid {

@@ -119,6 +119,17 @@ type Channel struct {
 	SidebarSection  sql.NullString `json:"sidebar_section"`
 }
 
+type ChannelAudience struct {
+	ChannelID  string `json:"channel_id"`
+	Restricted int32  `json:"restricted"`
+}
+
+type ChannelMember struct {
+	ChannelID   string `json:"channel_id"`
+	WorkspaceID string `json:"workspace_id"`
+	UserID      string `json:"user_id"`
+}
+
 type ChannelNotificationSetting struct {
 	ChannelID  string `json:"channel_id"`
 	UserID     string `json:"user_id"`

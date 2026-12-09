@@ -152,6 +152,15 @@ func (s *Store) ListEventSubscriptionsForEvent(ctx context.Context, event store.
 	if event.ID == "" || event.Cursor == "" {
 		return nil, nil
 	}
+	if event.ChannelID != "" {
+		restricted, err := s.q.GetChannelAudience(ctx, event.ChannelID)
+		if err != nil {
+			return nil, err
+		}
+		if restricted != 0 {
+			return nil, nil
+		}
+	}
 	if len(event.RecipientUserIDs) > 0 {
 		return nil, nil
 	}

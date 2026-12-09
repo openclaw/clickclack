@@ -27,16 +27,19 @@ func TestPinnedMessagesMigrationUpgradesExistingDatabase(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	channels, err := st.ListChannels(ctx, workspaces[0].ID, owner.ID)
+	// Seed legacy rows directly: current authorization requires the new audience schema.
+	channels, err := st.q.ListChannels(ctx, storedb.ListChannelsParams{WorkspaceID: workspaces[0].ID, ReaderUserID: owner.ID})
 	if err != nil {
 		t.Fatal(err)
 	}
-	message, _, err := st.CreateMessage(ctx, store.CreateMessageInput{
-		ChannelID: channels[0].ID, AuthorID: owner.ID, Body: "existing message",
-	})
-	if err != nil {
+	if len(channels) == 0 {
+		t.Fatal("missing legacy channel")
+	}
+	message := store.Message{ID: "msg_pin_upgrade"}
+	if _, err := st.db.ExecContext(ctx, `INSERT INTO messages (id, workspace_id, channel_id, author_id, thread_root_id, channel_seq, body, body_format, created_at) VALUES (?, ?, ?, ?, ?, 1, ?, 'markdown', ?)`, message.ID, workspaces[0].ID, channels[0].ID, owner.ID, message.ID, "existing message", now()); err != nil {
 		t.Fatal(err)
 	}
+
 	if err := st.Migrate(ctx); err != nil {
 		t.Fatal(err)
 	}

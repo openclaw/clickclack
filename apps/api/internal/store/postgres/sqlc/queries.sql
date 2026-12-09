@@ -1541,6 +1541,11 @@ WHERE e.workspace_id = sqlc.arg(workspace_id)
     OR event_channel.name = 'guest'
   )
   AND (
+    e.channel_id IS NULL
+    OR NOT EXISTS (SELECT 1 FROM channel_audiences a WHERE a.channel_id=e.channel_id AND a.restricted=1)
+    OR EXISTS (SELECT 1 FROM channel_members cm WHERE cm.channel_id=e.channel_id AND cm.user_id=sqlc.arg(user_id))
+  )
+  AND (
     COALESCE(
       e.payload_json::jsonb ->> 'direct_conversation_id',
       (
@@ -1604,6 +1609,11 @@ WHERE e.workspace_id = sqlc.arg(workspace_id)
     e.channel_id IS NULL
     OR viewer.role <> 'guest'
     OR event_channel.name = 'guest'
+  )
+  AND (
+    e.channel_id IS NULL
+    OR NOT EXISTS (SELECT 1 FROM channel_audiences a WHERE a.channel_id=e.channel_id AND a.restricted=1)
+    OR EXISTS (SELECT 1 FROM channel_members cm WHERE cm.channel_id=e.channel_id AND cm.user_id=sqlc.arg(user_id))
   )
   AND (
     COALESCE(
@@ -2084,3 +2094,39 @@ JOIN messages m ON m.id = f.message_id
 WHERE f.user_id = sqlc.arg(user_id) AND m.workspace_id = sqlc.arg(workspace_id)
 AND (sqlc.arg(before_message_id) = '' OR (f.message_id || ':' || f.scope) < sqlc.arg(before_message_id))
 ORDER BY f.message_id DESC, f.scope DESC LIMIT 101;
+
+-- name: ChannelAudienceAllowed :one
+SELECT COUNT(*) FROM channels c WHERE c.id = sqlc.arg(channel_id) AND c.workspace_id = sqlc.arg(workspace_id)
+AND (NOT EXISTS (SELECT 1 FROM channel_audiences a WHERE a.channel_id = c.id AND a.restricted = 1)
+ OR EXISTS (SELECT 1 FROM channel_members cm WHERE cm.channel_id = c.id AND cm.user_id = sqlc.arg(user_id)));
+
+-- name: GetChannelAudience :one
+SELECT COUNT(*) AS restricted FROM channel_audiences WHERE channel_id = sqlc.arg(channel_id) AND restricted = 1;
+
+-- name: PutChannelAudience :exec
+INSERT INTO channel_audiences(channel_id,restricted) VALUES(sqlc.arg(channel_id),sqlc.arg(restricted))
+ON CONFLICT(channel_id) DO UPDATE SET restricted=excluded.restricted;
+
+-- name: ClearChannelMembers :exec
+DELETE FROM channel_members WHERE channel_id = sqlc.arg(channel_id);
+
+-- name: AddChannelMember :exec
+INSERT INTO channel_members(channel_id,workspace_id,user_id)
+VALUES(sqlc.arg(channel_id),sqlc.arg(workspace_id),sqlc.arg(user_id));
+
+-- name: ListChannelMembers :many
+SELECT user_id FROM channel_members WHERE channel_id = sqlc.arg(channel_id) ORDER BY user_id;
+
+-- name: AudienceCurrentRecipients :many
+SELECT wm.user_id FROM workspace_members wm JOIN channels c ON c.workspace_id=wm.workspace_id
+WHERE c.id=sqlc.arg(channel_id) AND (wm.role='owner' OR (wm.role<>'guest' AND
+ (NOT EXISTS (SELECT 1 FROM channel_audiences a WHERE a.channel_id=c.id AND a.restricted=1)
+ OR EXISTS (SELECT 1 FROM channel_members cm WHERE cm.channel_id=c.id AND cm.user_id=wm.user_id))))
+ORDER BY wm.user_id;
+
+-- name: RecordChannelAudienceAudit :exec
+INSERT INTO audit_log_entries(id,workspace_id,actor_user_id,action,target_type,target_id,metadata_json,created_at)
+VALUES(sqlc.arg(id),sqlc.arg(workspace_id),sqlc.arg(actor_user_id),'channel.audience_updated','channel',sqlc.arg(channel_id),sqlc.arg(metadata_json),sqlc.arg(created_at));
+
+-- name: LockChannelAudience :one
+SELECT id FROM channels WHERE id=sqlc.arg(channel_id) FOR UPDATE;

@@ -299,6 +299,11 @@ type Workspace struct {
 	Role      string `json:"role,omitempty"`
 }
 
+type ChannelAudience struct {
+	Restricted    bool     `json:"restricted"`
+	MemberUserIDs []string `json:"member_user_ids"`
+}
+
 type Channel struct {
 	ID              string  `json:"id"`
 	RouteID         string  `json:"route_id"`
@@ -1342,6 +1347,8 @@ type Store interface {
 	ResolveRouteTarget(ctx context.Context, userID, workspaceRouteID, targetRouteID string) (RouteTarget, error)
 	ResolveLegacyRouteTarget(ctx context.Context, userID, workspaceID, targetID string) (RouteTarget, error)
 	ListChannels(ctx context.Context, workspaceID, userID string) ([]Channel, error)
+	GetChannelAudience(ctx context.Context, channelID, userID string) (ChannelAudience, error)
+	SetChannelAudience(ctx context.Context, channelID, userID string, audience ChannelAudience) (ChannelAudience, Event, error)
 	GetChannel(ctx context.Context, channelID, userID string) (Channel, error)
 	CreateChannel(ctx context.Context, input CreateChannelInput) (Channel, Event, error)
 	UpdateChannel(ctx context.Context, input UpdateChannelInput) (Channel, Event, error)

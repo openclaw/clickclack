@@ -259,6 +259,9 @@ func (s *Store) UpdateChannel(ctx context.Context, input store.UpdateChannelInpu
 	if err := requireChannelAdminTx(ctx, tx, ch.WorkspaceID, input.UserID); err != nil {
 		return store.Channel{}, store.Event{}, err
 	}
+	if err := requireGuestChannelAccessTx(ctx, tx, ch.WorkspaceID, ch.ID, input.UserID); err != nil {
+		return store.Channel{}, store.Event{}, err
+	}
 	name := slug(input.Name)
 	if name == "" {
 		name = ch.Name

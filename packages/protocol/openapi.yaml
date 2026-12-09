@@ -7,6 +7,40 @@ info:
 servers:
   - url: http://localhost:8080
 paths:
+  /api/channels/{channel_id}/audience:
+    parameters:
+      - name: channel_id
+        in: path
+        required: true
+        schema: { type: string }
+    get:
+      operationId: getChannelAudience
+      summary: Inspect a channel audience as a workspace owner
+      responses:
+        "200":
+          description: Explicit audience configuration
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ChannelAudience" }
+    put:
+      operationId: setChannelAudience
+      summary: Replace a channel audience as a workspace owner
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ChannelAudience" }
+      responses:
+        "200":
+          description: Audience replaced and clients invalidated
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [audience, event]
+                properties:
+                  audience: { $ref: "#/components/schemas/ChannelAudience" }
+                  event: { $ref: "#/components/schemas/Event" }
   /api/workspaces/{workspace_id}/followups:
     get:
       operationId: listPersonalFollowups
@@ -1995,6 +2029,15 @@ components:
         type: string
         pattern: "^([CDM][A-Z0-9]{16}|(chn|dm|msg)_[A-Za-z0-9-]+)$"
   schemas:
+    ChannelAudience:
+      type: object
+      required: [restricted, member_user_ids]
+      properties:
+        restricted: { type: boolean }
+        member_user_ids:
+          type: array
+          maxItems: 1000
+          items: { type: string }
     PersonalFollowup:
       type: object
       required: [message, scope, created_at]

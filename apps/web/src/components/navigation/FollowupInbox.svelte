@@ -74,8 +74,20 @@
   }
   onMount(() => {
     const refresh = () => { if (dialog.open) void load(); };
+    const revoke = () => {
+      serial++;
+      items = [];
+      next = "";
+      error = "";
+      busy = false;
+      dialog.close();
+    };
     window.addEventListener("clickclack:followups-changed", refresh);
-    return () => window.removeEventListener("clickclack:followups-changed", refresh);
+    window.addEventListener("clickclack:audience-changed", revoke);
+    return () => {
+      window.removeEventListener("clickclack:followups-changed", refresh);
+      window.removeEventListener("clickclack:audience-changed", revoke);
+    };
   });
 </script>
 

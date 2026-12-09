@@ -145,6 +145,9 @@ func (s *Store) listWorkspacePushNotificationRecipients(ctx context.Context, mes
 	out := make([]store.PushNotificationRecipient, 0, len(rows))
 	subscribed := make([]string, 0, len(rows))
 	for _, row := range rows {
+		if err := s.requireGuestChannelAccess(ctx, message.WorkspaceID, message.ChannelID, row.UserID); err != nil {
+			continue
+		}
 		_, isMentioned := mentioned[row.UserID]
 		if store.ChannelPushAllowed(row.NotificationPreference, isMentioned) != nil {
 			continue

@@ -426,7 +426,7 @@ func uploadVisibleToUserTx(ctx context.Context, q uploadVisibilityQueryer, uploa
 		WHERE ma.upload_id = ?
 		  AND m.deleted_at IS NULL
 		  AND (
-		    (m.channel_id IS NOT NULL AND (wm.role <> ? OR c.name = 'guest'))
+		    (m.channel_id IS NOT NULL AND (wm.role <> ? OR c.name = 'guest') AND (NOT EXISTS (SELECT 1 FROM channel_audiences a WHERE a.channel_id=c.id AND a.restricted=1) OR EXISTS (SELECT 1 FROM channel_members cm WHERE cm.channel_id=c.id AND cm.user_id=wm.user_id)))
 		    OR (m.direct_conversation_id IS NOT NULL AND wm.role <> ? AND dcm.user_id IS NOT NULL)
 		  )
 		LIMIT 1`,

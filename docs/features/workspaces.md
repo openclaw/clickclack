@@ -184,3 +184,7 @@ first direct conversation.
 - Private channels with explicit member sets (planned but not modeled in V1).
 - Arbitrary HTTP member invites/additions.
 - Channel descriptions.
+
+Permanent single-channel deletion is not implemented. Its approved first-step
+[retention and retirement contract](channel-deletion.md) defines the required
+authority, protected channels, upload cleanup and connected-client proof.

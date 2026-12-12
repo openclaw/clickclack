@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Build with Go 1.27.5 to fix six reachable standard-library vulnerabilities in HTTP handling, multipart parsing, and JSON decoding, while preserving the Go 1.26.6 module minimum.
+
 - Show “No replies yet” in an open thread that has no replies, instead of “0 of 0 replies loaded”. Thanks @KrasimirKralev.
 
 

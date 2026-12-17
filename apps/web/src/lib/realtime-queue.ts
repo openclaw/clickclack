@@ -25,11 +25,24 @@ export function createRealtimeQueue<Event extends RealtimeQueueEvent>(
   options: RealtimeQueueOptions<Event>,
 ): RealtimeQueue<Event> {
   const isActive = options.isActive ?? (() => true);
-  const maxPendingEvents = options.maxPendingEvents ?? defaultMaxPendingEvents;
-  const pending: Event[] = [];
+  const maxPendingEvents = Math.ceil(options.maxPendingEvents ?? defaultMaxPendingEvents);
+  const pending: Array<Event | undefined> = [];
+  let head = 0;
+  let size = 0;
   const idleResolvers: Array<() => void> = [];
   let stopped = false;
   let draining = false;
+
+  function slot(offset: number) {
+    const index = head + offset;
+    return index >= maxPendingEvents ? index - maxPendingEvents : index;
+  }
+
+  function clearPending() {
+    pending.length = 0;
+    head = 0;
+    size = 0;
+  }
 
   function active(): boolean {
     if (stopped) return false;
@@ -41,14 +54,14 @@ export function createRealtimeQueue<Event extends RealtimeQueueEvent>(
   }
 
   function resolveIdle() {
-    if (draining || pending.length > 0) return;
+    if (draining || size > 0) return;
     for (const resolve of idleResolvers.splice(0)) resolve();
   }
 
   function fail(error: unknown) {
     if (!active()) return;
     stopped = true;
-    pending.length = 0;
+    clearPending();
     try {
       options.onError?.(error);
     } catch {
@@ -63,22 +76,22 @@ export function createRealtimeQueue<Event extends RealtimeQueueEvent>(
   }
 
   async function drain() {
-    if (draining) return;
     draining = true;
-    while (active() && pending.length > 0) {
-      const event = pending.shift()!;
+    while (active() && size > 0) {
+      const event = pending[head]!;
+      pending[head] = undefined;
+      size -= 1;
+      head = size === 0 ? 0 : slot(1);
       try {
         await options.onEvent(event);
-        if (!active()) {
-          pending.length = 0;
-          break;
-        }
+        if (!active()) break;
         if (event.cursor) options.persistCursor(event.cursor);
       } catch (error) {
         fail(error);
         break;
       }
     }
+    if (size > 0) clearPending();
     draining = false;
     resolveIdle();
   }
@@ -86,20 +99,21 @@ export function createRealtimeQueue<Event extends RealtimeQueueEvent>(
   return {
     enqueue(event) {
       if (!active()) return;
-      if (pending.length >= maxPendingEvents) {
+      if (size >= maxPendingEvents) {
         fail(new Error("Realtime event queue overflowed; reconnecting to recover"));
         return;
       }
-      pending.push(event);
-      void drain();
+      pending[slot(size)] = event;
+      size += 1;
+      if (!draining) void drain();
     },
     stop() {
       stopped = true;
-      pending.length = 0;
+      clearPending();
       resolveIdle();
     },
     whenIdle() {
-      if (!draining && pending.length === 0) return Promise.resolve();
+      if (!draining && size === 0) return Promise.resolve();
       return new Promise<void>((resolve) => idleResolvers.push(resolve));
     },
   };

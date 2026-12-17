@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Speed up message replay after reconnecting and let pending work settle if a handler fails on an old connection.
+
 - Refresh the desktop packager, Node builds and Alpine images while retaining Go 1.27.5. Update the pinned tar and Undici versions used by the workspace.
 
 - Build with Go 1.27.5 to fix six reachable standard-library vulnerabilities in HTTP handling, multipart parsing, and JSON decoding, while preserving the Go 1.26.6 module minimum.

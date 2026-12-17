@@ -175,3 +175,91 @@ test("ignores queued work after the connection becomes stale", async () => {
   assert.deepEqual(calls, ["first"]);
   assert.deepEqual(cursors, []);
 });
+
+test("reuses pending slots while handlers enqueue more events", async () => {
+  const first = deferred();
+  const calls: number[] = [];
+  const cursors: number[] = [];
+  const queue = createRealtimeQueue<TestEvent>({
+    maxPendingEvents: 3,
+    async onEvent(event) {
+      const id = Number(event.name);
+      calls.push(id);
+      if (id === 0) await first.promise;
+      if (id > 0 && id <= 30) queue.enqueue({ name: String(id + 3), cursor: String(id + 3) });
+    },
+    persistCursor(cursor) {
+      cursors.push(Number(cursor));
+    },
+  });
+
+  for (let i = 0; i <= 3; i++) queue.enqueue({ name: String(i), cursor: String(i) });
+  first.resolve();
+  await queue.whenIdle();
+  queue.enqueue({ name: "34", cursor: "34" });
+  await queue.whenIdle();
+
+  const expected = Array.from({ length: 35 }, (_, i) => i);
+  assert.deepEqual(calls, expected);
+  assert.deepEqual(cursors, expected);
+});
+
+test("stopping during a wrapped replay abandons pending work and waits for the active handler", async () => {
+  const first = deferred();
+  const started = deferred();
+  const second = deferred();
+  const cursors: string[] = [];
+  const queue = createRealtimeQueue<TestEvent>({
+    maxPendingEvents: 2,
+    async onEvent({ name }) {
+      if (name === "first") await first.promise;
+      if (name === "second") {
+        started.resolve();
+        await second.promise;
+      }
+    },
+    persistCursor: (cursor) => cursors.push(cursor),
+  });
+
+  queue.enqueue({ name: "first", cursor: "1" });
+  queue.enqueue({ name: "second", cursor: "2" });
+  queue.enqueue({ name: "third", cursor: "3" });
+  first.resolve();
+  await started.promise;
+  queue.enqueue({ name: "fourth", cursor: "4" });
+  queue.stop();
+  let idle = false;
+  const done = queue.whenIdle().then(() => {
+    idle = true;
+  });
+  await Promise.resolve();
+  assert.equal(idle, false);
+  second.resolve();
+  await done;
+  assert.deepEqual(cursors, ["1"]);
+});
+
+test("releases idle waiters when a stale handler rejects", { timeout: 5000 }, async () => {
+  const first = deferred();
+  const errors: unknown[] = [];
+  const cursors: string[] = [];
+  let active = true;
+  const queue = createRealtimeQueue<TestEvent>({
+    async onEvent() {
+      await first.promise;
+      throw new Error("old connection");
+    },
+    isActive: () => active,
+    onError: (error) => errors.push(error),
+    persistCursor: (cursor) => cursors.push(cursor),
+  });
+
+  queue.enqueue({ name: "first", cursor: "1" });
+  queue.enqueue({ name: "pending", cursor: "2" });
+  const idle = queue.whenIdle();
+  active = false;
+  first.resolve();
+  await idle;
+  assert.deepEqual(errors, []);
+  assert.deepEqual(cursors, []);
+});

@@ -8,6 +8,8 @@
 
 - Show “No replies yet” in an open thread that has no replies, instead of “0 of 0 replies loaded”. Thanks @KrasimirKralev.
 
+- Answer an unknown message ID, or one the caller cannot see, with HTTP 404 "message not found" on every `/api/messages/{id}` route, instead of HTTP 400 (sessions) or 403 (bots) with "sql: no rows in result set". Thanks @KrasimirKralev.
+
 
 ## 0.10.0 - 2026-12-09
 

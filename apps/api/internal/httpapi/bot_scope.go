@@ -49,8 +49,16 @@ func (s *Server) requireBotChannelWorkspace(w http.ResponseWriter, r *http.Reque
 	return s.requireBotWorkspace(w, act, channel.WorkspaceID, err)
 }
 
+var errMessageNotFound = errors.New("message not found")
+
 func (s *Server) requireBotMessageWorkspace(w http.ResponseWriter, r *http.Request, act actor, messageID string) (store.Message, bool) {
 	message, err := s.store.GetMessage(r.Context(), messageID, act.user.ID)
+	// Unknown and hidden messages share one answer for every caller, so the
+	// raw SQL error never reaches a client and existence stays private.
+	if errors.Is(err, sql.ErrNoRows) {
+		writeError(w, http.StatusNotFound, errMessageNotFound)
+		return store.Message{}, false
+	}
 	return message, s.requireBotWorkspace(w, act, message.WorkspaceID, err)
 }
 

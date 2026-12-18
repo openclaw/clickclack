@@ -30,7 +30,7 @@ permissions:
   contents: read
 
 env:
-  NODE_VERSION: "26.13.1"
+  NODE_VERSION: "26.15.1"
   PNPM_VERSION: "12.15.0"
 
 jobs:

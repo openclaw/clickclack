@@ -10,6 +10,8 @@
 
 - Show “No replies yet” in an open thread that has no replies, instead of “0 of 0 replies loaded”. Thanks @KrasimirKralev.
 
+- Put the missing space in the search panel count, so it reads “1 result in #general” instead of “1 resultin #general”. Thanks @KrasimirKralev.
+
 
 ## 0.10.0 - 2026-12-09
 

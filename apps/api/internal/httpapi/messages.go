@@ -203,7 +203,7 @@ func (s *Server) ensureMessageRoute(w http.ResponseWriter, r *http.Request) {
 	}
 	message, err := s.store.EnsureMessageRouteID(r.Context(), act.user.ID, messageID)
 	if errors.Is(err, sql.ErrNoRows) || errors.Is(err, store.ErrModerationRestricted) {
-		writeError(w, http.StatusNotFound, errors.New("message not found"))
+		writeError(w, http.StatusNotFound, errMessageNotFound)
 		return
 	}
 	if err != nil {

@@ -45,6 +45,7 @@
     onValue: (value: string) => void;
     onSubmit: () => void;
     onKeydown: (event: KeyboardEvent) => void;
+    onEditLast?: (input: HTMLTextAreaElement) => boolean;
     onFocus: () => void;
     onInputRef: (node: HTMLTextAreaElement | null) => void;
     onUploadFile?: (event: Event) => void;
@@ -69,6 +70,7 @@
     onValue,
     onSubmit,
     onKeydown,
+    onEditLast,
     onFocus,
     onInputRef,
     onUploadFile = () => {},
@@ -270,8 +272,9 @@
       input?.focus();
       return;
     }
-    if (event.target !== input) return;
-    if (activeSuggestions.length > 0 && !event.shiftKey && !event.ctrlKey && !event.metaKey && !event.altKey) {
+    if (!input || event.target !== input) return;
+    const unmodified = !event.shiftKey && !event.ctrlKey && !event.metaKey && !event.altKey;
+    if (activeSuggestions.length > 0 && unmodified) {
       if (event.key === "ArrowDown" || event.key === "ArrowUp") {
         event.preventDefault();
         const direction = event.key === "ArrowDown" ? 1 : -1;
@@ -283,6 +286,14 @@
         pickSuggestion(activeSuggestions[selectedSuggestionIndex]);
         return;
       }
+    }
+    if (
+      event.key === "ArrowUp" && unmodified &&
+      !disabled && value === "" && !pendingUpload && !replyTarget && !showGifPicker &&
+      onEditLast?.(input)
+    ) {
+      event.preventDefault();
+      return;
     }
     onKeydown(event);
   }

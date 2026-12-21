@@ -18,68 +18,6 @@ type queryer interface {
 	QueryContext(ctx context.Context, query string, args ...any) (*sql.Rows, error)
 }
 
-var botScopeBundles = map[string][]string{
-	"bot:read": {
-		"workspaces:read",
-		"channels:read",
-		"messages:read",
-		"threads:read",
-		"dms:read",
-		"realtime:read",
-		"profile:read",
-	},
-	"bot:write": {
-		"workspaces:read",
-		"channels:read",
-		"messages:read",
-		"messages:write",
-		"threads:read",
-		"threads:write",
-		"dms:read",
-		"dms:write",
-		"realtime:read",
-		"uploads:write",
-		"profile:read",
-		store.BotCommandsWriteScope,
-	},
-	"bot:admin": {
-		"workspaces:read",
-		"channels:read",
-		"channels:write",
-		"messages:read",
-		"messages:write",
-		"threads:read",
-		"threads:write",
-		"dms:read",
-		"dms:write",
-		"realtime:read",
-		"uploads:write",
-		"profile:read",
-		store.BotCommandsWriteScope,
-	},
-}
-
-var botAllowedScopes = []string{
-	"workspaces:read",
-	"channels:read",
-	"channels:write",
-	"messages:read",
-	"messages:write",
-	"threads:read",
-	"threads:write",
-	"dms:read",
-	"dms:write",
-	"realtime:read",
-	"uploads:write",
-	"profile:read",
-	store.BotCommandsWriteScope,
-	// agent_activity:write is grantable but intentionally NOT part of any
-	// bot:* bundle. Durable agent activity is a distinct authorization surface
-	// and must be granted explicitly, so existing bot:* deployments gain no new
-	// capability.
-	store.AgentActivityWriteScope,
-}
-
 func (s *Store) CreateBot(ctx context.Context, input store.CreateBotInput) (store.User, store.BotToken, error) {
 	workspaceID := strings.TrimSpace(input.WorkspaceID)
 	if workspaceID == "" {
@@ -100,7 +38,7 @@ func (s *Store) CreateBot(ctx context.Context, input store.CreateBotInput) (stor
 	if err != nil {
 		return store.User{}, store.BotToken{}, err
 	}
-	scopes, err := normalizeBotScopes(input.Scopes)
+	scopes, err := store.NormalizeBotScopes(input.Scopes)
 	if err != nil {
 		return store.User{}, store.BotToken{}, err
 	}
@@ -113,7 +51,7 @@ func (s *Store) CreateBot(ctx context.Context, input store.CreateBotInput) (stor
 		return store.User{}, store.BotToken{}, errors.New("created_by is required")
 	}
 	ownerUserID := strings.TrimSpace(input.OwnerUserID)
-	setupNonce, err := normalizeSetupNonce(input.SetupNonce)
+	setupNonce, err := store.NormalizeSetupNonce(input.SetupNonce)
 	if err != nil {
 		return store.User{}, store.BotToken{}, err
 	}
@@ -172,7 +110,7 @@ func (s *Store) CreateBot(ctx context.Context, input store.CreateBotInput) (stor
 			if replayErr == nil {
 				if replayToken.WorkspaceID != workspaceID ||
 					replayToken.Name != tokenName ||
-					!botSetupScopesMatch(input.Scopes, replayToken.Scopes, scopes) ||
+					!store.BotSetupScopesMatch(input.Scopes, replayToken.Scopes, scopes) ||
 					replayToken.RevokedAt != nil ||
 					replayBot.OwnerUserID != ownerUserID ||
 					replayBot.DisplayName != displayName ||
@@ -377,7 +315,7 @@ func (s *Store) CreateBotToken(ctx context.Context, input store.CreateBotTokenIn
 	if tokenName == "" {
 		tokenName = "default"
 	}
-	scopes, err := normalizeBotScopes(input.Scopes)
+	scopes, err := store.NormalizeBotScopes(input.Scopes)
 	if err != nil {
 		return store.BotToken{}, err
 	}
@@ -391,7 +329,7 @@ func (s *Store) CreateBotToken(ctx context.Context, input store.CreateBotTokenIn
 	if createdBy == "" {
 		return store.BotToken{}, errors.New("created_by is required")
 	}
-	setupNonce, err := normalizeSetupNonce(input.SetupNonce)
+	setupNonce, err := store.NormalizeSetupNonce(input.SetupNonce)
 	if err != nil {
 		return store.BotToken{}, err
 	}
@@ -415,7 +353,7 @@ func (s *Store) CreateBotToken(ctx context.Context, input store.CreateBotTokenIn
 			if replayToken.WorkspaceID != workspaceID ||
 				replayToken.BotUserID != bot.ID ||
 				replayToken.Name != tokenName ||
-				!botSetupScopesMatch(input.Scopes, replayToken.Scopes, scopes) ||
+				!store.BotSetupScopesMatch(input.Scopes, replayToken.Scopes, scopes) ||
 				replayToken.RevokedAt != nil ||
 				replayBot.ID != bot.ID {
 				return store.BotToken{}, store.ErrSetupNonceConflict
@@ -915,81 +853,6 @@ func scanBotToken(row scanner) (store.BotToken, error) {
 		return store.BotToken{}, err
 	}
 	return token, nil
-}
-
-func normalizeBotScopes(values []string) ([]string, error) {
-	seen := map[string]bool{}
-	var scopes []string
-	for _, value := range values {
-		for part := range strings.SplitSeq(value, ",") {
-			scope := strings.TrimSpace(part)
-			if scope == "" {
-				continue
-			}
-			if bundle, ok := botScopeBundles[scope]; ok {
-				for _, bundled := range bundle {
-					if !seen[bundled] {
-						seen[bundled] = true
-						scopes = append(scopes, bundled)
-					}
-				}
-				continue
-			}
-			if !slices.Contains(botAllowedScopes, scope) {
-				return nil, errors.New("unknown bot scope: " + scope)
-			}
-			if !seen[scope] {
-				seen[scope] = true
-				scopes = append(scopes, scope)
-			}
-		}
-	}
-	if len(scopes) == 0 {
-		return normalizeBotScopes([]string{"bot:write"})
-	}
-	slices.Sort(scopes)
-	return scopes, nil
-}
-
-func normalizeSetupNonce(value string) (string, error) {
-	nonce, err := store.NormalizeClientNonce(value)
-	if err != nil {
-		return "", err
-	}
-	if nonce != "" && len(nonce) < 16 {
-		return "", errors.New("setup_nonce must be at least 16 characters")
-	}
-	return nonce, nil
-}
-
-func botSetupScopesMatch(values, stored, normalized []string) bool {
-	if slices.Equal(stored, normalized) {
-		return true
-	}
-	usesWriteBundle := false
-	hasScope := false
-	for _, value := range values {
-		for part := range strings.SplitSeq(value, ",") {
-			scope := strings.TrimSpace(part)
-			if scope == "" {
-				continue
-			}
-			hasScope = true
-			if scope == "bot:write" || scope == "bot:admin" {
-				usesWriteBundle = true
-			}
-		}
-	}
-	if !hasScope {
-		usesWriteBundle = true
-	}
-	if !usesWriteBundle {
-		return false
-	}
-	legacy := slices.DeleteFunc(slices.Clone(normalized), func(scope string) bool {
-		return scope == store.BotCommandsWriteScope
-	})
-	return slices.Equal(stored, legacy)
 }
 
 func getSetupBotTokenTx(ctx context.Context, tx *sql.Tx, createdBy, setupNonce string) (store.User, store.BotToken, error) {

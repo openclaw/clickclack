@@ -88,7 +88,7 @@ func (s *Store) CreateConnectedAccount(ctx context.Context, input store.CreateCo
 	if workspaceID == "" || userID == "" || provider == "" || providerAccountID == "" {
 		return store.ConnectedAccount{}, errors.New("connected account is incomplete")
 	}
-	scopes, err := normalizeStringList(input.Scopes)
+	scopes, err := store.NormalizeConnectedAccountScopes(input.Scopes)
 	if err != nil {
 		return store.ConnectedAccount{}, err
 	}
@@ -168,23 +168,6 @@ func (s *Store) RevokeConnectedAccount(ctx context.Context, accountID, requester
 
 func (s *Store) getConnectedAccount(ctx context.Context, accountID string) (store.ConnectedAccount, error) {
 	return scanConnectedAccount(s.db.QueryRowContext(ctx, connectedAccountSelect()+` WHERE id = ?`, accountID))
-}
-
-func normalizeStringList(values []string) ([]string, error) {
-	seen := map[string]bool{}
-	out := []string{}
-	for _, value := range values {
-		value = strings.TrimSpace(value)
-		if value == "" || seen[value] {
-			continue
-		}
-		if len(value) > 120 {
-			return nil, errors.New("list value is too long")
-		}
-		seen[value] = true
-		out = append(out, value)
-	}
-	return out, nil
 }
 
 func auditLogEntrySelect() string {

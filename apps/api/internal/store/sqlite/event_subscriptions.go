@@ -5,7 +5,6 @@ import (
 	"database/sql"
 	"encoding/json"
 	"errors"
-	"fmt"
 	"strings"
 
 	"github.com/openclaw/clickclack/apps/api/internal/store"
@@ -31,11 +30,11 @@ func (s *Store) CreateEventSubscription(ctx context.Context, input store.CreateE
 	if workspaceID == "" {
 		return store.EventSubscription{}, errors.New("workspace_id is required")
 	}
-	eventTypes, err := normalizeEventTypes(input.EventTypes)
+	eventTypes, err := store.NormalizeEventTypes(input.EventTypes)
 	if err != nil {
 		return store.EventSubscription{}, err
 	}
-	callbackURL, err := normalizeCallbackURL(input.CallbackURL)
+	callbackURL, err := store.NormalizeCallbackURL(input.CallbackURL)
 	if err != nil {
 		return store.EventSubscription{}, err
 	}
@@ -177,7 +176,7 @@ func (s *Store) ListEventSubscriptionsForEvent(ctx context.Context, event store.
 	}
 	out := make([]store.EventSubscription, 0, len(subscriptions))
 	for _, subscription := range subscriptions {
-		if subscriptionMatchesEvent(subscription, event.Type) {
+		if subscription.MatchesEvent(event.Type) {
 			out = append(out, subscription)
 		}
 	}
@@ -281,38 +280,6 @@ func (s *Store) ListEventDeliveryAttempts(ctx context.Context, subscriptionID, r
 
 func (s *Store) getEventSubscription(ctx context.Context, subscriptionID string, includeSecret bool) (store.EventSubscription, error) {
 	return scanEventSubscription(s.db.QueryRowContext(ctx, eventSubscriptionSelect(includeSecret)+` WHERE id = ?`, subscriptionID))
-}
-
-func normalizeEventTypes(values []string) ([]string, error) {
-	seen := map[string]bool{}
-	out := []string{}
-	for _, value := range values {
-		value = strings.TrimSpace(value)
-		if value == "" {
-			continue
-		}
-		if value != "*" && !store.IsDurableEventType(value) {
-			return nil, fmt.Errorf("unknown event type %q", value)
-		}
-		if seen[value] {
-			continue
-		}
-		seen[value] = true
-		out = append(out, value)
-	}
-	if len(out) == 0 {
-		return nil, errors.New("event_types is required")
-	}
-	return out, nil
-}
-
-func subscriptionMatchesEvent(subscription store.EventSubscription, eventType string) bool {
-	for _, value := range subscription.EventTypes {
-		if value == "*" || value == eventType {
-			return true
-		}
-	}
-	return false
 }
 
 func eventSubscriptionSelect(includeSecret bool) string {

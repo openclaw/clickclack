@@ -45,7 +45,7 @@ func (s *Store) CreateAppInstallation(ctx context.Context, input store.CreateApp
 		return store.AppInstallation{}, errors.New("bot_user_id is required")
 	}
 	createdBy := strings.TrimSpace(input.CreatedBy)
-	setupNonce, err := normalizeSetupNonce(input.SetupNonce)
+	setupNonce, err := store.NormalizeSetupNonce(input.SetupNonce)
 	if err != nil {
 		return store.AppInstallation{}, err
 	}

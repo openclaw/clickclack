@@ -16,6 +16,7 @@ import (
 	"github.com/oklog/ulid/v2"
 	"github.com/openclaw/clickclack/apps/api/internal/requestmeta"
 	"github.com/openclaw/clickclack/apps/api/internal/store"
+	"github.com/openclaw/clickclack/apps/api/internal/store/internal/sqlstore"
 	"github.com/openclaw/clickclack/apps/api/internal/store/postgres/storedb"
 )
 
@@ -39,109 +40,18 @@ var (
 )
 
 func getMessage(ctx context.Context, db *sql.DB, id string) (store.Message, error) {
-	return scanMessage(db.QueryRowContext(ctx, messageSelect()+` WHERE m.id = $1`, id))
+	return sqlstore.ScanMessage(db.QueryRowContext(ctx, sqlstore.MessageSelect+` WHERE m.id = $1`, id))
 }
 
 func getMessageTx(ctx context.Context, tx *sql.Tx, id string) (store.Message, error) {
-	return scanMessage(tx.QueryRowContext(ctx, messageSelect()+` WHERE m.id = $1`, id))
-}
-
-func messageSelect() string {
-	return `SELECT m.id, COALESCE(m.route_id, ''), m.workspace_id, COALESCE(m.channel_id, ''), COALESCE(m.direct_conversation_id, ''), m.author_id, m.parent_message_id, m.thread_root_id, COALESCE(m.topic_id, ''), m.channel_seq, m.thread_seq,
-		       m.body, m.body_format, m.created_at, m.edited_at, m.deleted_at,
-		       u.id, u.kind, u.owner_user_id, u.display_name, u.handle, u.avatar_url, u.created_at,
-		       author_tombstone.former_handle, author_tombstone.deleted_at,
-		       m.quoted_message_id, m.quoted_body_snapshot, m.quoted_author_id,
-		       qu.id, qu.kind, qu.owner_user_id, qu.display_name, qu.handle, qu.avatar_url, qu.created_at,
-		       quoted_tombstone.former_handle, quoted_tombstone.deleted_at,
-		       m.client_nonce, m.kind, COALESCE(m.turn_id, '')
-		FROM messages m
-		JOIN users u ON u.id = m.author_id
-		LEFT JOIN bot_tombstones author_tombstone ON author_tombstone.bot_user_id = u.id
-		LEFT JOIN users qu ON qu.id = m.quoted_author_id
-		LEFT JOIN bot_tombstones quoted_tombstone ON quoted_tombstone.bot_user_id = qu.id`
-}
-
-func scanMessage(row scanner) (store.Message, error) {
-	var m store.Message
-	var parent, edited, deleted sql.NullString
-	var channelSeq, threadSeq sql.NullInt64
-	var author store.User
-	var quotedMessageID, quotedAuthorID sql.NullString
-	var authorOwnerID sql.NullString
-	var quAuthorID, quKind, quOwnerID, quDisplayName, quHandle, quAvatarURL, quCreatedAt sql.NullString
-	var authorFormerHandle, authorDeletedAt, quFormerHandle, quDeletedAt sql.NullString
-	var nonce string
-	err := row.Scan(
-		&m.ID, &m.RouteID, &m.WorkspaceID, &m.ChannelID, &m.DirectConversationID, &m.AuthorID, &parent, &m.ThreadRootID, &m.TopicID, &channelSeq, &threadSeq,
-		&m.Body, &m.BodyFormat, &m.CreatedAt, &edited, &deleted,
-		&author.ID, &author.Kind, &authorOwnerID, &author.DisplayName, &author.Handle, &author.AvatarURL, &author.CreatedAt,
-		&authorFormerHandle, &authorDeletedAt,
-		&quotedMessageID, &m.QuotedBodySnapshot, &quotedAuthorID,
-		&quAuthorID, &quKind, &quOwnerID, &quDisplayName, &quHandle, &quAvatarURL, &quCreatedAt,
-		&quFormerHandle, &quDeletedAt,
-		&nonce, &m.Kind, &m.TurnID,
-	)
-	if err != nil {
-		return store.Message{}, err
-	}
-	if parent.Valid {
-		m.ParentMessageID = &parent.String
-	}
-	if channelSeq.Valid {
-		m.ChannelSeq = &channelSeq.Int64
-	}
-	if threadSeq.Valid {
-		m.ThreadSeq = &threadSeq.Int64
-	}
-	if edited.Valid {
-		m.EditedAt = &edited.String
-	}
-	if deleted.Valid {
-		m.DeletedAt = &deleted.String
-	}
-	if authorOwnerID.Valid {
-		author.OwnerUserID = authorOwnerID.String
-	}
-	if authorFormerHandle.Valid {
-		author.FormerHandle = authorFormerHandle.String
-	}
-	if authorDeletedAt.Valid {
-		author.DeletedAt = &authorDeletedAt.String
-	}
-	m.Author = &author
-	if quotedMessageID.Valid {
-		m.QuotedMessageID = &quotedMessageID.String
-	}
-	if quotedAuthorID.Valid {
-		m.QuotedAuthorID = &quotedAuthorID.String
-	}
-	if quAuthorID.Valid {
-		m.QuotedAuthor = &store.User{
-			ID:          quAuthorID.String,
-			Kind:        quKind.String,
-			OwnerUserID: quOwnerID.String,
-			DisplayName: quDisplayName.String,
-			Handle:      quHandle.String,
-			AvatarURL:   quAvatarURL.String,
-			CreatedAt:   quCreatedAt.String,
-		}
-		if quFormerHandle.Valid {
-			m.QuotedAuthor.FormerHandle = quFormerHandle.String
-		}
-		if quDeletedAt.Valid {
-			m.QuotedAuthor.DeletedAt = &quDeletedAt.String
-		}
-	}
-	m.Nonce = nonce
-	return m, nil
+	return sqlstore.ScanMessage(tx.QueryRowContext(ctx, sqlstore.MessageSelect+` WHERE m.id = $1`, id))
 }
 
 func getMessageByClientNonceTx(ctx context.Context, tx *sql.Tx, authorID, nonce string) (store.Message, error) {
 	if nonce == "" {
 		return store.Message{}, sql.ErrNoRows
 	}
-	return scanMessage(tx.QueryRowContext(ctx, messageSelect()+` WHERE m.author_id = $1 AND m.client_nonce = $2`, authorID, nonce))
+	return sqlstore.ScanMessage(tx.QueryRowContext(ctx, sqlstore.MessageSelect+` WHERE m.author_id = $1 AND m.client_nonce = $2`, authorID, nonce))
 }
 
 func sameQuotedMessageID(message store.Message, quotedID string) bool {
@@ -163,18 +73,6 @@ func resolveProfileAvatarURL(ctx context.Context, q *storedb.Queries, userID, av
 		return "", err
 	}
 	return store.ResolveAvatarURL("", email), nil
-}
-
-func scanMessages(rows *sql.Rows) ([]store.Message, error) {
-	out := []store.Message{}
-	for rows.Next() {
-		msg, err := scanMessage(rows)
-		if err != nil {
-			return nil, err
-		}
-		out = append(out, msg)
-	}
-	return out, rows.Err()
 }
 
 func getThreadState(ctx context.Context, db *sql.DB, rootID string) (store.ThreadState, error) {

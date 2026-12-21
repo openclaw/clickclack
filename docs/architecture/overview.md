@@ -22,6 +22,9 @@ or by reconnecting the websocket with a cursor.
   handlers, SPA serving.
 - `apps/api/internal/store` — backend-facing store contract and domain types
   (`Store` interface in `types.go`).
+- `apps/api/internal/store/internal/sqlstore` shares message paging, row decoding
+  and JSON export between SQLite and PostgreSQL. Each adapter authorizes the
+  conversation before paging and hydrates attachments, threads and reactions.
 - `apps/api/internal/store/sqlite` — SQLite implementation, embedded SQL
   migrations, search/FTS, backup, JSON export.
 - `apps/api/internal/realtime` — in-process workspace event hub (`Hub`).

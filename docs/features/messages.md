@@ -30,8 +30,8 @@ DELETE /api/messages/{message_id}
   channel, ordered by `channel_seq` ascending. `after_seq` and `before_seq` are
   exclusive cursor windows; `around_seq` returns context around a target
   sequence. Cursor params are mutually exclusive; `mode=latest` explicitly
-  selects the newest window and cannot be combined with a cursor. `limit` is clamped to
-  `1..200` (default 100). Optional `topic_id` restricts every cursor mode and
+  selects the newest window and cannot be combined with a cursor. `limit` accepts
+  `1..200` and defaults to 100 outside this range. Optional `topic_id` restricts every cursor mode and
   page-metadata check to one active topic available in the channel. Every
   returned root includes `thread_state`, including
   a zero-reply state, so clients can render thread activity without fetching

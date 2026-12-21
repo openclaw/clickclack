@@ -1,4 +1,4 @@
-package postgres
+package sqlstore
 
 import "testing"
 
@@ -18,6 +18,7 @@ func TestShouldRedactExportColumn(t *testing.T) {
 		{table: "sessions", column: "token", want: true},
 		{table: "sessions", column: "token_hash", want: true},
 		{table: "bot_tokens", column: "token_hash", want: true},
+		{table: "bot_tokens", column: "setup_nonce", want: true},
 		{table: "uploads", column: "storage_path", want: true},
 		{table: "uploads", column: "filename", want: false},
 		{table: "users", column: "email", want: false},

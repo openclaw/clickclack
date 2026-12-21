@@ -13,6 +13,7 @@ built SPA, so a full local build runs both toolchains.
 ## Prerequisites
 
 - Go (matching `go.mod`).
+- Node.js 24 or newer.
 - Keep `modernc.org/libc` at the exact version required by `modernc.org/sqlite`'s `go.mod`; SQLite's generated code and its runtime must be upgraded together. `pnpm check:sqlite-runtime` verifies this pairing.
 - pnpm 12.30.1, matching `packageManager` in `package.json`.
 - TypeScript runs via stable TypeScript 7 native `tsc` from `@typescript/native` — installed
@@ -25,13 +26,12 @@ built SPA, so a full local build runs both toolchains.
 ## First run
 
 ```sh
-pnpm install
-pnpm build                                          # builds SPA + SDK and copies dist into apps/api
-go run ./apps/api/cmd/clickclack serve --dev-bootstrap=true
-open http://localhost:8080
+pnpm install --frozen-lockfile
+pnpm build
+go run ./apps/api/cmd/clickclack serve --addr 127.0.0.1:8080 --data ./data/demo --dev-bootstrap=true
 ```
 
-The explicit development bootstrap creates `Local Captain` as the first user, a `ClickClack`
+Open [local chat](http://127.0.0.1:8080/app). On a fresh database, development bootstrap creates `Local Captain` as the first user, a `ClickClack`
 workspace, and a `general` channel, so the SPA loads into a working state on
 first hit.
 
@@ -45,7 +45,7 @@ pnpm dev:api                                        # go run ... serve --dev-boo
 pnpm dev:web                                        # vite dev server with API proxy
 ```
 
-The Vite dev server proxies `/api` and `/api/realtime/ws` to `localhost:8080`.
+The Vite dev server proxies `/api`, including WebSocket upgrades, to `127.0.0.1:8080`.
 
 ## Scripts
 
@@ -56,13 +56,13 @@ The Vite dev server proxies `/api` and `/api/realtime/ws` to `localhost:8080`.
 | `pnpm build:sdk`       | Builds the TypeScript SDK. |
 | `pnpm build:desktop`   | Bundles the Electron main process, preloads, and settings renderer. |
 | `pnpm check`           | Full local gate: web/Go, FakeCo AWS and desktop tests, root/workspace `tsc`, `oxlint`, and format checks. |
-| `pnpm coverage`        | Go tests with coverage; fails under 85% line coverage. |
+| `pnpm coverage`        | Go tests with coverage; requires 85% statement coverage by default. |
 | `pnpm dev:api`         | `go run ./apps/api/cmd/clickclack serve --dev-bootstrap=true`. |
 | `pnpm dev:web`         | `vite dev` for the SPA. |
 | `pnpm dev:desktop`     | Builds and starts the Electron client against its configured server. |
 | `pnpm fmt`             | `gofmt` + `oxfmt` over Go and TS/Svelte. |
 | `pnpm fmt:check`       | CI-compatible formatting check with `gofmt -l` and `oxfmt --check`. |
-| `pnpm lint`            | `oxlint` over web, SDK, examples, and tests. |
+| `pnpm lint`            | `oxlint` over desktop, web, SDK, examples, tests and deployment scripts. |
 | `goreleaser release --snapshot --clean` | Local release smoke test for all configured OS/arch targets. |
 | `pnpm typecheck`       | `tsc --noEmit -p tsconfig.json` for root Playwright config/tests. |
 | `pnpm test`            | Builds the web app and SDK, then runs Go tests against those fresh web assets in a temp copy without rewriting tracked embedded assets. |

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fix links between nested documentation pages and let local documentation builds work without a custom domain.
+
 - Press Up in an empty composer to edit your latest loaded message in a channel, DM, thread, or authenticated embed. Thanks @WalBeh.
 - Keep a space between the search result count and the channel name. Thanks @KrasimirKralev.
 - Return “message not found” with HTTP 404 for missing or hidden messages across message, thread, reaction, follow-up, and attachment routes. Thanks @KrasimirKralev.

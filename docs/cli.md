@@ -271,9 +271,8 @@ by cascade with their events.
 clickclack backup --data ./data --out ./data/backup.db
 ```
 
-Uses SQLite's online backup API to write a hot copy of the database. Safe to
-run while `serve` is up. The destination must be on the same filesystem as
-`<data>` if you want a fast atomic move afterwards.
+Uses SQLite's `VACUUM INTO` to write a consistent copy while `serve` is running.
+Choose a new or empty file. For PostgreSQL use `pg_dump` or a provider snapshot.
 
 ## `export`
 
@@ -283,8 +282,9 @@ clickclack export --out -                # stdout
 ```
 
 Writes a JSON dump of users, workspaces, channels, messages, threads,
-reactions, uploads metadata, and DMs. Useful for migrations between SQLite
-files or for one-off audits.
+reactions, upload metadata and DMs. The export redacts selected fields and
+contains private messages. Use it for inspection and keep it private. For
+SQLite recovery, use `backup` and save the uploads directory separately.
 
 File exports replace the destination only after the complete dump is written.
 An export cannot target its source SQLite database or its `-wal`, `-shm`, or

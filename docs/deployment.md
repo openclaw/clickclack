@@ -6,9 +6,8 @@ read_when:
 
 # Deployment
 
-ClickClack ships as one Go binary that embeds the Svelte SPA and the SQL
-migrations. The deployment story is "drop a binary on a box, point it at a
-data directory, run it behind a reverse proxy."
+The Go binary embeds the Svelte web app and database migrations. Run it
+behind a reverse proxy with a persistent data directory.
 
 On interrupt or `SIGTERM`, the server stops accepting new HTTP connections and
 keeps its database open while active requests finish. Requests have up to five
@@ -25,8 +24,8 @@ Public surfaces:
 ## Single binary
 
 ```sh
-pnpm install
-pnpm build                                          # builds the SPA into apps/api/internal/webassets/dist
+pnpm install --frozen-lockfile
+pnpm build
 go build -o clickclack ./apps/api/cmd/clickclack
 ./clickclack serve --addr :8080 --data /var/lib/clickclack
 ```
@@ -59,20 +58,21 @@ Linux, Windows, and FreeBSD on `amd64` and `arm64`, with Windows
 archives emitted as `.zip` and the others as `.tar.gz`. Linux `.deb` and
 `.rpm` packages are generated through nfpm. These artifacts are covered by
 `sha256sums.txt`. The signed and notarized macOS server archives are built
-separately by the [macOS release command](releasing.html) and are covered by
+separately by the [macOS release command](releasing.md) and are covered by
 `ClickClack-<version>-mac-server-SHA256SUMS.txt`.
 
 ```sh
-pnpm install
+pnpm install --frozen-lockfile
 CLICKCLACK_WEB_VERSION="$(git rev-parse --short=12 HEAD)" \
   goreleaser release --snapshot --clean
 ```
 
 The GoReleaser config runs `pnpm build` before compiling so the embedded SPA
 is refreshed. The GitHub release workflow sets `CLICKCLACK_WEB_VERSION` from
-the checked-out commit before invoking GoReleaser. Publishing is handled by
-`.github/workflows/release.yml` on `v*` tags or manual dispatch with an
-existing tag.
+the checked-out commit before invoking GoReleaser. Maintainers dispatch
+`.github/workflows/release.yml` from `main` with an existing release tag.
+Pushing a tag alone does not start publication. See [Releasing](releasing.md)
+for the read-only dry run and signing requirements.
 
 ## Docker
 
@@ -96,7 +96,7 @@ Override the entrypoint command to run admin tasks:
 
 ```sh
 docker run --rm -v clickclack-data:/app/data clickclack \
-  admin bootstrap --name "Peter" --email steipete@gmail.com
+  admin bootstrap --name "Ari" --email ari@example.test
 ```
 
 For the isolated non-production small-VM topology, deterministic synthetic
@@ -128,12 +128,9 @@ SQLite layout:
   logs/                          # reserved; nothing writes here today
 ```
 
-Back this directory up. SQLite WAL means a snapshot of the directory is
-consistent enough, but prefer the online backup:
-
-```sh
-clickclack backup --data /var/lib/clickclack --out /var/backups/clickclack-$(date +%F).db
-```
+Use the [online backup](#backups-and-restore) for a running SQLite database.
+Copying individual files while writes continue can miss transactions in the WAL.
+Save uploaded files separately.
 
 Postgres layout:
 
@@ -361,15 +358,19 @@ than the retained event window should resync through the message APIs.
 
 ## Backups and restore
 
-```sh
-# hot backup
-clickclack backup --out /var/backups/clickclack-$(date +%F).db
+Use the same `--data` or `--db` as the running server. The examples assume
+the SQLite deployment above and an existing, private backup directory.
 
-# JSON dump (good for sanity, not for restore)
-clickclack export --out /var/backups/clickclack-$(date +%F).json
+```sh
+clickclack backup --data /var/lib/clickclack --out /var/backups/clickclack-$(date +%F).db
+clickclack export --data /var/lib/clickclack --out /var/backups/clickclack-$(date +%F).json
 ```
 
-SQLite restore is a file swap: stop `clickclack`, replace
-`<data>/clickclack.db`, delete any stale `*.db-wal`/`*.db-shm`, start it back
-up. Postgres restore uses your database provider's restore flow or `psql`
-from a `pg_dump` output.
+Use the database backup for recovery. The JSON export redacts selected fields
+but still contains private messages. Neither command copies upload contents.
+
+Stop the server before restoring SQLite. Move the current database and its
+`clickclack.db-wal` and `clickclack.db-shm` sidecars, if present, to a safe
+location together. Copy the backup to `<data>/clickclack.db`, check file
+ownership, restore the matching uploads and restart the server. For PostgreSQL,
+use your provider's restore procedure or the tool appropriate to your dump format.

@@ -3,24 +3,12 @@ import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { waitForAppReady } from "./app-ready";
 
-// Appearance prefs apply locally first, persist to the account, and use
-// localStorage as the pre-paint cache. These tests drive the real UI and assert
-// local rendering, migration, reload, and cross-context roaming.
-
 type ServerAppearancePreferences = {
   color_mode?: "" | "light" | "dark";
   board_theme?: "" | "ember" | "moss" | "iris";
   message_layout?: "" | "outlined";
   density?: "" | "compact";
 };
-
-const appearanceStorageKeys = [
-  "clickclack:color-mode:v1",
-  "clickclack:board-theme:v1",
-  "clickclack:message-layout:v1",
-  "clickclack:density:v1",
-  "clickclack:appearance-user:v1",
-];
 
 let appearanceUserID = "";
 
@@ -62,34 +50,6 @@ async function serverAppearance(page: import("@playwright/test").Page) {
     return body.user.appearance_preferences ?? null;
   });
 }
-
-async function resetAppearance(page: import("@playwright/test").Page) {
-  if (page.isClosed()) return;
-  await page
-    .evaluate(async (keys) => {
-      for (const key of keys) localStorage.removeItem(key);
-      await fetch("/api/me", {
-        method: "PATCH",
-        headers: {
-          "Content-Type": "application/json",
-          "X-ClickClack-CSRF": "1",
-        },
-        body: JSON.stringify({
-          appearance_preferences: {
-            color_mode: "",
-            board_theme: "",
-            message_layout: "",
-            density: "",
-          },
-        }),
-      });
-    }, appearanceStorageKeys)
-    .catch(() => {});
-}
-
-test.afterEach(async ({ page }) => {
-  await resetAppearance(page);
-});
 
 async function openAppearanceSettings(page: import("@playwright/test").Page) {
   await page.goto("/app");
@@ -236,6 +196,28 @@ test("stale account responses cannot overwrite a newer appearance choice", async
   await expect
     .poll(() => page.evaluate(() => localStorage.getItem("clickclack:board-theme:v1")))
     .toBe("iris");
+});
+
+test("appearance still applies and syncs when local storage is blocked", async ({ page }) => {
+  await page.addInitScript(() => {
+    for (const method of ["getItem", "setItem", "removeItem"] as const) {
+      const original = Storage.prototype[method];
+      Object.defineProperty(Storage.prototype, method, {
+        value(key: string, ...args: string[]) {
+          if (key === "clickclack:color-mode:v1")
+            throw new DOMException("Blocked", "SecurityError");
+          return Reflect.apply(original, this, [key, ...args]);
+        },
+      });
+    }
+  });
+  await openAppearanceSettings(page);
+  await page.getByRole("radio", { name: "Dark" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-color-mode", "dark");
+  await expect.poll(() => serverAppearance(page)).toMatchObject({ color_mode: "dark" });
+  await page.reload();
+  await waitForAppReady(page);
+  await expect(page.locator("html")).toHaveAttribute("data-color-mode", "dark");
 });
 
 test("forced color mode applies instantly and survives reload", async ({ page }) => {

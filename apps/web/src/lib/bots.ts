@@ -27,7 +27,7 @@ export type DeletedBot = {
   deleted_at: string;
 };
 
-export type OwnedBotWorkspace = {
+type OwnedBotWorkspace = {
   id: string;
   route_id: string;
   name: string;
@@ -251,22 +251,6 @@ export async function createWorkspaceBotSetupCode(
     },
   );
   return data.setup_code;
-}
-
-export async function listBotTokens(botUserID: string): Promise<BotToken[]> {
-  const data = await api<{ bot_tokens: BotToken[] }>(`/api/bots/${botUserID}/tokens`);
-  return data.bot_tokens ?? [];
-}
-
-export async function createBotToken(
-  botUserID: string,
-  input: { name?: string; scopes?: string[]; setup_nonce?: string },
-): Promise<BotToken> {
-  const data = await api<{ bot_token: BotToken }>(`/api/bots/${botUserID}/tokens`, {
-    method: "POST",
-    body: JSON.stringify(input),
-  });
-  return data.bot_token;
 }
 
 export async function revokeBotToken(tokenID: string): Promise<BotToken> {

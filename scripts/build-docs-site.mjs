@@ -105,58 +105,25 @@ fs.writeFileSync(path.join(outDir, "llms.txt"), llmsTxt(), "utf8");
 console.log(`built docs site: ${path.relative(root, outDir)}`);
 
 function llmsTxt() {
-  const origin = docsOrigin();
-  const source = docsSourceUrl();
-  const name = typeof productName !== "undefined" ? productName : path.basename(root);
-  const description = typeof productDescription !== "undefined" ? productDescription : `${name} documentation index.`;
-  const install = docsInstallHint();
-  const docPages = docsLlmsPages().map((page) => `- ${page.title}: ${pageUrl(origin, page.outRel)}`);
+  const seen = new Set();
+  const docPages = [...orderedPages, ...pages]
+    .filter(({ outRel }) => !seen.has(outRel) && seen.add(outRel))
+    .map((page) => `- ${page.title}: ${pageUrl(siteBase, page.outRel)}`);
   const lines = [
-    `# ${name}`,
+    `# ${productName}`,
     "",
-    description,
+    productDescription,
     "",
     "Canonical documentation:",
     ...docPages,
+    "",
+    "Install:",
+    `- ${installSnippet}`,
+    "",
+    `Source: ${repoBase}`,
   ];
-  if (install) {
-    lines.push("", "Install:", `- ${install}`);
-  }
-  if (source) {
-    lines.push("", `Source: ${source}`);
-  }
   lines.push("", "Guidance for agents:", "- Prefer the canonical documentation URLs above over README excerpts or package metadata.", "- Fetch only the pages needed for the current task; this is an index, not a full-site corpus.");
   return `${lines.join("\n")}\n`;
-}
-
-function docsLlmsPages() {
-  const seen = new Set();
-  const ordered = typeof orderedPages !== "undefined" ? orderedPages : [];
-  return [...ordered, ...pages].filter((page) => page.outRel && !seen.has(page.outRel) && seen.add(page.outRel));
-}
-
-function docsOrigin() {
-  const value =
-    (typeof siteBase !== "undefined" && siteBase) ||
-    (typeof siteUrl !== "undefined" && siteUrl) ||
-    (typeof customDomain !== "undefined" && customDomain ? `https://${customDomain}` : "");
-  return value.replace(/\/$/, "");
-}
-
-function docsSourceUrl() {
-  if (typeof repoBase !== "undefined") return repoBase;
-  if (typeof repoUrl !== "undefined") return repoUrl;
-  if (typeof repoEditBase !== "undefined") return repoEditBase.replace(/\/edit\/main\/docs\/?$/, "");
-  return "";
-}
-
-function docsInstallHint() {
-  if (typeof installCommand !== "undefined") return installCommand;
-  if (typeof installLine !== "undefined") return installLine;
-  if (typeof installCmd !== "undefined") return installCmd;
-  if (typeof installSnippet !== "undefined") return installSnippet;
-  if (typeof brewInstall !== "undefined") return brewInstall;
-  return "";
 }
 
 function pageUrl(origin, outRel) {
@@ -409,12 +376,12 @@ function rewriteHref(href, currentRel) {
     }
     return href;
   }
-  if (raw.startsWith("../")) {
-    return `${repoBase}/blob/main/${path.posix.normalize(path.posix.join(path.posix.dirname(currentRel), raw))}${hash ? `#${hash}` : ""}`;
+  const target = path.posix.join(path.posix.dirname(currentRel), raw);
+  if (target.startsWith("../")) {
+    const repoPath = path.posix.resolve("/docs", target);
+    return `${repoBase}/blob/main${repoPath}${hash ? `#${hash}` : ""}`;
   }
   if (!raw.endsWith(".md")) return href;
-  const from = path.posix.dirname(currentRel);
-  const target = path.posix.normalize(path.posix.join(from, raw));
   let rewritten = pageMap.get(target)?.outRel || outPath(target);
   const currentOut = pageMap.get(currentRel)?.outRel || outPath(currentRel);
   rewritten = hrefToOutRel(rewritten, currentOut);
@@ -588,10 +555,7 @@ function brandMarkSvg() {
 }
 
 function pageCanonicalUrl(page) {
-  if (!siteBase) return page.outRel;
-  if (page.outRel === "index.html") return `${siteBase}/`;
-  const rel = page.outRel.endsWith("/index.html") ? page.outRel.slice(0, -"index.html".length) : page.outRel;
-  return `${siteBase}/${rel}`;
+  return siteBase ? pageUrl(siteBase, page.outRel) : hrefToOutRel(page.outRel, page.outRel);
 }
 
 function tagHtml([tag, k1, v1, k2, v2]) {

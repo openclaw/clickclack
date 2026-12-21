@@ -2,26 +2,21 @@
 
 ## Unreleased
 
-- Fix links between nested documentation pages and let local documentation builds work without a custom domain.
+## 0.11.0 - 2026-12-21
+
+**Highlights:** Press Up in an empty composer to edit your latest message. Reconnects replay messages faster, and Go 1.27.5 fixes six security vulnerabilities.
 
 - Press Up in an empty composer to edit your latest loaded message in a channel, DM, thread, or authenticated embed. Thanks @WalBeh.
-- Keep a space between the search result count and the channel name. Thanks @KrasimirKralev.
-- Return “message not found” with HTTP 404 for missing or hidden messages across message, thread, reaction, follow-up, and attachment routes. Thanks @KrasimirKralev.
-
-- Restore PDF previews on browsers without the newer JavaScript Map methods.
-
-- Preserve focus and scroll position when the chat updates the current route, including desktop and notification links.
-
-- Update the web sanitizer, Office preview parser, Electron, SQLite, and build tools. Pin patched desktop packaging dependencies and keep the existing Node.js and Go minimums.
-
 - Speed up message replay after reconnecting and let pending work settle if a handler fails on an old connection.
-
-- Refresh the desktop packager, Node builds and Alpine images while retaining Go 1.27.5. Update the pinned tar and Undici versions used by the workspace.
-
-- Build with Go 1.27.5 to fix six reachable standard-library vulnerabilities in HTTP handling, multipart parsing, and JSON decoding, while preserving the Go 1.26.6 module minimum.
-
+- Preserve focus and scroll position when the chat updates the current route, including desktop and notification links.
+- Return “message not found” with HTTP 404 for missing or hidden messages across message, thread, reaction, follow-up, and attachment routes. Thanks @KrasimirKralev.
+- Restore PDF previews on browsers without the newer JavaScript Map methods.
 - Show “No replies yet” in an open thread that has no replies, instead of “0 of 0 replies loaded”. Thanks @KrasimirKralev.
-
+- Keep a space between the search result count and the channel name. Thanks @KrasimirKralev.
+- Build with Go 1.27.5 to fix six reachable standard-library vulnerabilities in HTTP handling, multipart parsing, and JSON decoding, while preserving the Go 1.26.6 module minimum.
+- Update the web sanitizer, Office preview parser, Electron, SQLite, and build tools. Pin patched desktop packaging dependencies and keep the existing Node.js and Go minimums.
+- Refresh the desktop packager, Node builds and Alpine images while retaining Go 1.27.5. Update the pinned tar and Undici versions used by the workspace.
+- Fix links between nested documentation pages and let local documentation builds work without a custom domain.
 
 ## 0.10.0 - 2026-12-09
 

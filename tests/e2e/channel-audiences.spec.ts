@@ -57,7 +57,9 @@ test("audience revocation clears a connected channel and its thread", async ({ p
   await expect(page.getByText("Synthetic private reply", { exact: true })).toHaveCount(0);
   await expect(page.locator(`a[href$="/${channel.route_id}"]`)).toHaveCount(0);
   await page.screenshot({ path: "test-results/channel-audience-after.png" });
-  expect((await page.request.get(`/api/messages/${message.id}`)).status()).toBe(403);
+  const hidden = await page.request.get(`/api/messages/${message.id}`);
+  expect(hidden.status()).toBe(404);
+  expect(await hidden.json()).toEqual({ error: "message not found" });
   await page.reload();
   await waitForAppReady(page);
   await expect(page.getByText("Synthetic private discussion", { exact: true })).toHaveCount(0);

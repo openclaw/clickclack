@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import type { Message } from "../../apps/web/src/lib/types";
 import { waitForAppReady } from "./app-ready";
 import { createGeneralChannel } from "./channel-fixture";
-import { deferred } from "./thread-fixture";
+import { deferred, expectInsideThread, longThread } from "./thread-fixture";
 
 type Surface = "channel" | "direct" | "thread" | "embedded channel" | "embedded thread";
 
@@ -210,25 +210,43 @@ test("Up skips pending and failed sends", async ({ page }) => {
   }
 });
 
-for (const surface of ["channel", "thread", "embedded channel", "embedded thread"] as const) {
+for (const surface of ["channel", "embedded channel"] as const) {
   test(`Up leaves an older ${surface} history window alone`, async ({ page }) => {
-    const { composer, endpoint, href } = await fixture(page, surface);
-    // Keep a real newer message outside the returned window to model reading history.
-    const response = await page.request.post(endpoint, { data: { body: "Newer own message" } });
+    const { composer, endpoint, href, post, row, latest } = await fixture(page, surface);
+    await page.goto("about:blank");
+    const newer = await post("Newer own message");
+    const response = await page.request.get(`${endpoint}?before_seq=${newer.channel_seq}`);
     expect(response.ok()).toBe(true);
-    const { message: newer } = await response.json();
-    const thread = surface.includes("thread");
-    await page.route(`**${endpoint.split("/replies")[0]}?*`, async (route) => {
-      const response = await route.fetch();
-      const data = await response.json();
-      const key = thread ? "replies" : "messages";
-      data[key] = data[key].filter((message: Message) => message.id !== newer.id);
-      data.has_newer = true;
-      await route.fulfill({ response, json: data });
-    });
+    const olderPage = await response.json();
+    expect(olderPage.has_newer).toBe(true);
+    await page.route(`**${endpoint}?*`, (route) => route.fulfill({ json: olderPage }));
     await page.goto(href);
-    if (!surface.startsWith("embedded")) await waitForAppReady(page);
-    await expect(composer).toBeVisible();
+    if (surface === "channel") await waitForAppReady(page);
+    await expect(row.locator(".markdown")).toHaveText(latest.body);
+    await expect(page.locator(`[data-message-id="${newer.id}"]`)).toHaveCount(0);
+    await composer.press("ArrowUp");
+    await expect(composer).toBeFocused();
+    await expect(page.getByRole("textbox", { name: "Edit message", exact: true })).toHaveCount(0);
+  });
+}
+
+for (const surface of ["thread", "embedded thread"] as const) {
+  test(`Up leaves an older ${surface} history window alone`, async ({ page }) => {
+    test.setTimeout(90_000);
+    const { root, replies, workspace } = await longThread(page);
+    const response = await page.request.post(`/api/messages/${root.id}/thread/replies`, {
+      data: { body: "Newer own reply", quoted_message_id: replies[1].id },
+    });
+    expect(response.ok()).toBe(true);
+    const { message } = await response.json();
+    if (surface === "embedded thread") {
+      await page.goto(`/embed/thread/${workspace.route_id}/${root.route_id}`);
+    }
+    const quote = page.locator(`.reply[data-message-id="${message.id}"]`);
+    await quote.getByRole("button", { name: /Jump to quoted message/ }).click();
+    await expectInsideThread(page.locator(`.reply[data-message-id="${replies[1].id}"]`), page);
+    await expect(page.getByRole("button", { name: "Load newer replies" })).toBeVisible();
+    const composer = page.getByLabel("Reply body", { exact: true });
     await composer.press("ArrowUp");
     await expect(composer).toBeFocused();
     await expect(page.getByRole("textbox", { name: "Edit message", exact: true })).toHaveCount(0);

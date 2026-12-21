@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Development: use the tiny AWS Crabbox class and automatic root disk sizing for routine checks.
+
 ## 0.11.0 - 2026-12-21
 
 **Highlights:** Press Up in an empty composer to edit your latest message. Reconnects replay messages faster, and Go 1.27.5 fixes six security vulnerabilities.

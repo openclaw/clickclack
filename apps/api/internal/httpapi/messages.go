@@ -137,10 +137,7 @@ func (s *Server) getMessage(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	if act.botTokenID == "" {
-		message, err = s.store.GetMessage(r.Context(), chi.URLParam(r, "message_id"), act.user.ID)
-	}
-	writeResult(w, map[string]any{"message": message}, err)
+	writeJSON(w, http.StatusOK, map[string]any{"message": message})
 }
 
 func (s *Server) getMessageByNonce(w http.ResponseWriter, r *http.Request) {
@@ -203,7 +200,7 @@ func (s *Server) ensureMessageRoute(w http.ResponseWriter, r *http.Request) {
 	}
 	message, err := s.store.EnsureMessageRouteID(r.Context(), act.user.ID, messageID)
 	if errors.Is(err, sql.ErrNoRows) || errors.Is(err, store.ErrModerationRestricted) {
-		writeError(w, http.StatusNotFound, errors.New("message not found"))
+		writeError(w, http.StatusNotFound, errMessageNotFound)
 		return
 	}
 	if err != nil {

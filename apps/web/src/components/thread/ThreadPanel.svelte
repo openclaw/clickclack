@@ -248,8 +248,13 @@
   const isEditing = (message: Message) =>
     editSession?.surface === "thread" && editSession.messageID === message.id;
 
-  async function restoreEditButtonFocus(messageID: string) {
+  async function restoreEditButtonFocus(messageID: string, returnFocus?: HTMLElement) {
     await tick();
+    if (returnFocus?.isConnected) {
+      editReturnFocus.delete(messageID);
+      returnFocus.focus();
+      return;
+    }
     const messageElement = threadScroll?.querySelector<HTMLElement>(
       `[data-message-id="${CSS.escape(messageID)}"]`,
     );
@@ -272,16 +277,18 @@
   }
 
   function cancelEdit(message: Message) {
-    if (editController?.cancel(editScope, "thread")) void restoreEditButtonFocus(message.id);
+    const returnFocus = editSession?.returnFocus;
+    if (editController?.cancel(editScope, "thread")) void restoreEditButtonFocus(message.id, returnFocus);
   }
 
   async function saveEdit(message: Message) {
     if (!editController) return;
+    const returnFocus = editSession?.returnFocus;
     const result = await editController.save(editScope, message, (updated) =>
       onMessageEdited?.(updated),
     );
     if (result === "saved" || result === "cancelled") {
-      await restoreEditButtonFocus(message.id);
+      await restoreEditButtonFocus(message.id, returnFocus);
     }
   }
 
@@ -957,6 +964,7 @@
   onValue={onReplyBody}
   onSubmit={onSubmitReply}
   onKeydown={onReplyKeydown}
+  onEditLast={(input) => !history.hasNewer && Boolean(editController?.startLatest(editScope, [root, ...replies], currentUserID, "thread", input))}
   onFocus={onReplyFocus}
   onInputRef={onReplyInputRef}
   onClearReply={onClearReply}

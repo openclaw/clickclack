@@ -35,6 +35,8 @@ A cursor cannot be reused for a different search. Search uses stable
 rank/time/id ordering and fetches one extra row to determine whether another
 page exists; it does not run a total-count query.
 
+The results panel includes the channel name for scoped searches, such as `1 result in #general`. A plus sign after the count means more results are available.
+
 ## Opening results
 
 Selecting a root result loads its surrounding channel or DM history. The most

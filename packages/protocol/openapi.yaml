@@ -82,6 +82,8 @@ paths:
       responses:
         "200":
           description: Updated personal state; read receipts are unchanged
+        "404":
+          $ref: "#/components/responses/MessageNotFound"
   /healthz:
     get:
       operationId: getHealth
@@ -1514,6 +1516,8 @@ paths:
       responses:
         "200":
           description: Message visible to the current user
+        "404":
+          $ref: "#/components/responses/MessageNotFound"
     patch:
       operationId: updateMessage
       parameters:
@@ -1527,6 +1531,8 @@ paths:
       responses:
         "200":
           description: Updated message
+        "404":
+          $ref: "#/components/responses/MessageNotFound"
     delete:
       operationId: deleteMessage
       parameters:
@@ -1534,6 +1540,8 @@ paths:
       responses:
         "200":
           description: Soft-deleted message
+        "404":
+          $ref: "#/components/responses/MessageNotFound"
   /api/messages/{message_id}/route:
     post:
       operationId: ensureMessageRoute
@@ -1548,6 +1556,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/MessageResponse"
         "404":
+          $ref: "#/components/responses/MessageNotFound"
           description: Message was missing, inaccessible, a reply, or outside a channel
   /api/messages/{message_id}/thread:
     get:
@@ -1587,6 +1596,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ThreadPage"
+        "404":
+          $ref: "#/components/responses/MessageNotFound"
   /api/messages/{message_id}/thread/replies:
     post:
       operationId: createThreadReply
@@ -1603,6 +1614,8 @@ paths:
           description: Existing thread reply returned for an idempotent nonce replay
         "201":
           description: Created thread reply
+        "404":
+          $ref: "#/components/responses/MessageNotFound"
   /api/messages/{message_id}/reactions:
     post:
       operationId: addReaction
@@ -1627,6 +1640,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ReactionMutationResponse"
+        "404":
+          $ref: "#/components/responses/MessageNotFound"
   /api/messages/{message_id}/attachments:
     post:
       operationId: attachUpload
@@ -1641,6 +1656,8 @@ paths:
       responses:
         "200":
           description: Attached upload to message
+        "404":
+          $ref: "#/components/responses/MessageNotFound"
   /api/messages/{message_id}/reactions/{emoji}:
     delete:
       operationId: removeReaction
@@ -1658,6 +1675,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ReactionMutationResponse"
+        "404":
+          $ref: "#/components/responses/MessageNotFound"
   /api/realtime/events:
     get:
       operationId: listEvents
@@ -1989,6 +2008,16 @@ paths:
         "201":
           description: Slash-command callback response
 components:
+  responses:
+    MessageNotFound:
+      description: Message missing or inaccessible to the current user
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [error]
+            properties:
+              error: { type: string, enum: ["message not found"] }
   parameters:
     workspace_id:
       name: workspace_id

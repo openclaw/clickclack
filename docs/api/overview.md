@@ -82,6 +82,8 @@ message, thread, and realtime endpoints listed above.
 - Errors come back as `{ "error": "<message>" }` with an HTTP status code.
 - Store-level moderation restrictions surface as `403`; exhausted guest post
   budgets surface as `429`.
+- An unknown message ID, or one the caller cannot see, surfaces as `404` with
+  `message not found` on the `/api/messages/{id}` routes.
 
 ## SDK
 

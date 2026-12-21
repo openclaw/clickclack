@@ -593,6 +593,7 @@
         onValue={(value) => (messageBody = value)}
         onSubmit={() => void sendMessage()}
         onKeydown={handleComposerKeydown}
+        onEditLast={(input) => !hasNewer && editController.startLatest(channel?.id || "", messages, user?.id, "timeline", input)}
         onFocus={() => (sendError = "")}
         onInputRef={(node) => (messageInput = node)}
         onClearReply={() => (replyTarget = null)}

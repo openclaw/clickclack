@@ -2563,7 +2563,7 @@
         selection = thread.selection;
         if (!await selectThread(session.threadRootID, undefined, current)) return;
       }
-      if (!await thread.target({ messageID: session.messageID, threadSeq: session.threadSeq }, current)) return;
+      if (!await thread.revealEdit(session, current)) return;
       if (!current()) return;
       if (thread.root?.route_id) await navigateToApp(selectedWorkspaceID, thread.root.id);
     } else {
@@ -4214,6 +4214,7 @@
       }}
       onSubmit={() => void sendMessage()}
       onKeydown={handleComposerKey}
+      onEditLast={(input) => !messagesLoading && !activeHasNewer && editController.startLatest(activeConversationKey, messages, user?.id, "timeline", input)}
       onFocus={activateMessageComposer}
       onInputRef={(node) => (messageInput = node)}
       onUploadFile={uploadFile}

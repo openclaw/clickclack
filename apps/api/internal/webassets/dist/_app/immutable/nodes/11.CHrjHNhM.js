@@ -1,0 +1,1 @@
+import{Et as e,Tt as t}from"../chunks/DWfDvMpF.js";import{t as n}from"../chunks/DQOiG6u_.js";function r(r,i){e(i,!0),n(r,{get routeWorkspaceID(){return i.params.workspaceID},get routeTargetID(){return i.params.targetID}}),t()}export{r as component};

@@ -2338,7 +2338,20 @@ export interface components {
       user_name?: string;
     };
   };
-  responses: never;
+  responses: {
+    /** @description Message missing or inaccessible to the current user */
+    MessageNotFound: {
+      headers: {
+        [name: string]: unknown;
+      };
+      content: {
+        "application/json": {
+          /** @enum {string} */
+          error: "message not found";
+        };
+      };
+    };
+  };
   parameters: {
     workspace_id: string;
     channel_id: string;
@@ -2454,6 +2467,7 @@ export interface operations {
         };
         content?: never;
       };
+      404: components["responses"]["MessageNotFound"];
     };
   };
   getHealth: {
@@ -4897,6 +4911,7 @@ export interface operations {
         };
         content?: never;
       };
+      404: components["responses"]["MessageNotFound"];
     };
   };
   deleteMessage: {
@@ -4917,6 +4932,7 @@ export interface operations {
         };
         content?: never;
       };
+      404: components["responses"]["MessageNotFound"];
     };
   };
   updateMessage: {
@@ -4941,6 +4957,7 @@ export interface operations {
         };
         content?: never;
       };
+      404: components["responses"]["MessageNotFound"];
     };
   };
   ensureMessageRoute: {
@@ -4964,12 +4981,7 @@ export interface operations {
         };
       };
       /** @description Message was missing, inaccessible, a reply, or outside a channel */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
+      404: components["responses"]["MessageNotFound"];
     };
   };
   getThread: {
@@ -5003,6 +5015,7 @@ export interface operations {
           "application/json": components["schemas"]["ThreadPage"];
         };
       };
+      404: components["responses"]["MessageNotFound"];
     };
   };
   createThreadReply: {
@@ -5034,6 +5047,7 @@ export interface operations {
         };
         content?: never;
       };
+      404: components["responses"]["MessageNotFound"];
     };
   };
   addReaction: {
@@ -5069,6 +5083,7 @@ export interface operations {
           "application/json": components["schemas"]["ReactionMutationResponse"];
         };
       };
+      404: components["responses"]["MessageNotFound"];
     };
   };
   attachUpload: {
@@ -5093,6 +5108,7 @@ export interface operations {
         };
         content?: never;
       };
+      404: components["responses"]["MessageNotFound"];
     };
   };
   removeReaction: {
@@ -5116,6 +5132,7 @@ export interface operations {
           "application/json": components["schemas"]["ReactionMutationResponse"];
         };
       };
+      404: components["responses"]["MessageNotFound"];
     };
   };
   listEvents: {

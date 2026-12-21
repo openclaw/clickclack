@@ -67,7 +67,7 @@
     {:else if session.state === "ready"}
       {session.results.length}{session.nextCursor ? "+" : ""}{" "}
       {session.results.length === 1 && !session.nextCursor ? "result" : "results"}{#if session.scope.label}
-        in {session.scope.label}
+        {" "}in {session.scope.label}
       {/if}
     {:else if session.state === "error"}
       Search unavailable

@@ -1697,6 +1697,7 @@ test("sends messages, searches, uploads, opens a thread, and creates a DM", asyn
   await page.getByRole("button", { name: "Search", exact: true }).click();
   await expect(page.getByLabel("Search results").getByText("hello **playwright**")).toBeVisible();
   await expect(page.getByLabel("Search results").locator("mark")).toHaveText("playwright");
+  await expect(page.locator(".search-results-summary")).toHaveText(/\d+\+?\s+results?\s+in #\S+/);
 
   await page.getByLabel("Upload file").setInputFiles({
     name: "note.txt",

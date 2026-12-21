@@ -232,6 +232,17 @@ export class ThreadController {
       throw error;
     }
   }
+  async revealEdit(
+    { messageID, threadSeq }: ThreadTarget,
+    current: () => boolean,
+  ): Promise<boolean> {
+    if (!current()) return false;
+    if (this.following && !this.hasNewer && (this.replies.at(-1) ?? this.root)?.id === messageID) {
+      this.beforeChange?.("latest");
+      return true;
+    }
+    return this.target({ messageID, threadSeq }, current);
+  }
   async target(target: ThreadTarget, shouldCommit: () => boolean = () => true): Promise<boolean> {
     this.selectWindow();
     const owner = this.owner(shouldCommit);

@@ -15,6 +15,7 @@ export type MessageEditSession = {
   saving: boolean;
   generation: number;
   touchedAt: number;
+  returnFocus?: HTMLElement;
 };
 
 export type MessageEditStartResult = "started" | "cancelled" | "blocked" | "invalid";
@@ -24,6 +25,15 @@ const MAX_RETAINED_EDIT_SESSIONS = 12;
 
 export function normalizeMessageBodyForServer(value: string): string {
   return value.replace(/^\p{White_Space}+/u, "").replace(/\p{White_Space}+$/u, "");
+}
+
+function editable(message: Message): boolean {
+  return (
+    Boolean(message.id) &&
+    !message.deleted_at &&
+    message.status !== "pending" &&
+    message.status !== "failed"
+  );
 }
 
 export class MessageEditController {
@@ -44,16 +54,35 @@ export class MessageEditController {
     return session?.messageID === messageID && session.surface === surface;
   }
 
-  start(scope: string, message: Message, surface: MessageEditSurface): MessageEditStartResult {
-    if (
-      !scope ||
-      !message.id ||
-      message.deleted_at ||
-      message.status === "pending" ||
-      message.status === "failed"
-    ) {
-      return "invalid";
+  startLatest(
+    scope: string,
+    messages: Message[],
+    currentUserID: string | undefined,
+    surface: MessageEditSurface,
+    returnFocus: HTMLElement,
+  ): boolean {
+    if (!scope || !currentUserID) return false;
+    const current = this.session(scope);
+    if (current) {
+      const resumed = this.touched({ ...current, returnFocus });
+      this.setSession(scope, resumed);
+      void this.reveal?.(scope, resumed);
+      return true;
     }
+    const message = messages.findLast(
+      (candidate) =>
+        (candidate.author?.id || candidate.author_id) === currentUserID && editable(candidate),
+    );
+    return message !== undefined && this.start(scope, message, surface, returnFocus) === "started";
+  }
+
+  start(
+    scope: string,
+    message: Message,
+    surface: MessageEditSurface,
+    returnFocus?: HTMLElement,
+  ): MessageEditStartResult {
+    if (!scope || !editable(message)) return "invalid";
 
     const current = this.sessions.get(scope);
     if (current) {
@@ -77,9 +106,11 @@ export class MessageEditController {
       saving: false,
       generation: ++this.generation,
       touchedAt: ++this.touchSequence,
+      returnFocus,
     };
     this.setSession(scope, session);
     this.trimSessions(scope);
+    if (returnFocus) void this.reveal?.(scope, session);
     return "started";
   }
 

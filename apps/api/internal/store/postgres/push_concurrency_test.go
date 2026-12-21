@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/openclaw/clickclack/apps/api/internal/store"
+	"github.com/openclaw/clickclack/apps/api/internal/store/storetest"
 )
 
 func waitPushLockWaiters(t *testing.T, ctx context.Context, db *sql.DB, want int) {
@@ -41,7 +42,7 @@ func TestPushSubscriptionCapSerializesConcurrentRegistrations(t *testing.T) {
 		t.Fatal(err)
 	}
 	for i := range store.MaxPushSubscriptionsPerUser {
-		if _, err := st.UpsertPushSubscription(ctx, pushInput(owner.ID, fmt.Sprintf("https://push.example.com/seed/%d", i), "device")); err != nil {
+		if _, err := st.UpsertPushSubscription(ctx, storetest.PushInput(owner.ID, fmt.Sprintf("https://push.example.com/seed/%d", i), "device")); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -59,7 +60,7 @@ func TestPushSubscriptionCapSerializesConcurrentRegistrations(t *testing.T) {
 	outcomes := make(chan error, 2)
 	for i := range 2 {
 		go func() {
-			_, err := st.UpsertPushSubscription(ctx, pushInput(owner.ID, fmt.Sprintf("https://push.example.com/new/%d", i), "device"))
+			_, err := st.UpsertPushSubscription(ctx, storetest.PushInput(owner.ID, fmt.Sprintf("https://push.example.com/new/%d", i), "device"))
 			outcomes <- err
 		}()
 	}
@@ -91,7 +92,7 @@ func TestPushFailureBookkeepingCommitsTogether(t *testing.T) {
 		t.Fatal(err)
 	}
 	const endpoint = "https://push.example.com/atomic"
-	if _, err := st.UpsertPushSubscription(ctx, pushInput(owner.ID, endpoint, "device")); err != nil {
+	if _, err := st.UpsertPushSubscription(ctx, storetest.PushInput(owner.ID, endpoint, "device")); err != nil {
 		t.Fatal(err)
 	}
 	blocker, err := st.db.Conn(ctx)

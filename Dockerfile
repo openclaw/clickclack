@@ -3,8 +3,9 @@ RUN apk add --no-cache --upgrade ca-certificates-bundle=20261020-r0
 ARG CLICKCLACK_WEB_VERSION=dev
 ENV CLICKCLACK_WEB_VERSION=$CLICKCLACK_WEB_VERSION
 WORKDIR /src
-RUN npm install -g pnpm@12.15.0
+RUN npm install -g pnpm@12.30.1
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY patches patches
 COPY apps/desktop/package.json apps/desktop/package.json
 COPY apps/web/package.json apps/web/package.json
 COPY examples/bot-ts/package.json examples/bot-ts/package.json

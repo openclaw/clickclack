@@ -1,39 +1,4 @@
-// Render-time coalescing of durable agent activity rows into one preamble block
-// per agent turn.
-//
-// The server stores agent narration as flat, individual rows in the messages
-// table: kind="agent_commentary" for prose snapshots and kind="agent_tool" for
-// tool calls, all sharing a turn_id within one agent turn (set by the bridge).
-// Rendered one-row-per-message that reads as noise: a dozen badged rows per
-// turn. This module collapses each turn's activity rows into a single
-// synthetic "preamble" message whose block interleaves commentary prose and
-// tool calls in arrival order (commentary, tool, commentary, tool...), the
-// same chronological step timeline clickglass renders.
-//
-// Grouping is by turn_id across the whole list, not by adjacency. The bridge
-// flushes trailing commentary on a debounce, so the agent's final answer (an
-// ordinary kind="message" row) can land BETWEEN two activity rows of the same
-// turn. Adjacency grouping splits that into two blocks and leaves the trailing
-// fragment permanently expanded under the final answer, which reads as the
-// final message being swallowed by the preamble. Instead, every activity row
-// of a turn folds into one block anchored at the turn's first activity row, so
-// the block always renders above the final answer as one unit.
-//
-// A turn is final (collapse to one line) when its narration is over:
-//   - a normal message from the same author (the final answer) follows the
-//     turn's first activity row, or
-//   - any message at all follows the turn's last activity row, or
-//   - the turn's newest activity row is stale (no new frames for a few
-//     minutes), covering turns whose final answer never landed as a durable
-//     row (it went to another surface, or the bridge restarted); without
-//     this such turns would render as LIVE and expanded forever.
-// While the turn's rows are the newest content in the channel it is live.
-//
-// Two independent operator flags control visibility:
-//   hideCommentary  - drop the prose items from the block
-//   hideToolCalls   - drop the tool-call items from the block
-// With both set, the block is omitted entirely (no synthetic row emitted).
-
+import { ACTIVITY_KEY_SEPARATOR } from "./agent-progress.ts";
 import type { Message, PreambleBlock, PreambleItem } from "../types";
 
 export type {
@@ -71,7 +36,7 @@ function turnKey(message: Message): string {
   const scope = message.channel_id
     ? `channel:${message.channel_id}`
     : `direct:${message.direct_conversation_id || ""}`;
-  return `${scope}\u0000${authorKey(message)}\u0000${message.turn_id || message.id}`;
+  return [scope, authorKey(message), message.turn_id || message.id].join(ACTIVITY_KEY_SEPARATOR);
 }
 
 // Parse a stored activity body into a tool name + optional detail. The bridge

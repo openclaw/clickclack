@@ -36,17 +36,17 @@
     "crabbox:stop": "crabbox stop",
     "crabbox:warmup": "crabbox warmup"
   },
-  "packageManager": "pnpm@12.15.0",
+  "packageManager": "pnpm@12.30.1",
   "devDependencies": {
     "@cloudflare/containers": "0.3.7",
-    "@playwright/test": "^1.65.1",
-    "@types/node": "^26.6.11",
-    "@typescript/native": "npm:typescript@^7.0.2",
-    "fflate": "^0.8.3",
-    "oxfmt": "^0.81.0",
-    "oxlint": "^1.96.0",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "@typescript/native": "npm:typescript@^7.1.2",
+    "fflate": "^0.8.4",
+    "oxfmt": "^0.83.0",
+    "oxlint": "^1.98.0",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
-    "wrangler": "4.165.0"
+    "wrangler": "4.176.0"
   },
   "engines": {
     "node": ">=24"

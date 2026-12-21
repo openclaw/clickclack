@@ -395,7 +395,7 @@
     };
     handleMobileNavBreakpoint();
     const stopDesktopNavigate = desktop?.onNavigate((route) => {
-      void goto(route, { keepFocus: true, noScroll: true });
+      void goto(route, { reset: false });
     });
     const stopDesktopQuickCompose = desktop?.onQuickCompose(() => focusActiveComposer());
     mobileNavMedia.addEventListener("change", handleMobileNavBreakpoint);
@@ -425,7 +425,7 @@
   // The tap means "show me that message": land in its conversation, then at
   // its newest message, even when the app was already there.
   async function openNotificationTarget(url: string) {
-    await goto(url, { keepFocus: true, noScroll: true });
+    await goto(url, { reset: false });
     await landAtNewestMessage();
   }
 
@@ -506,7 +506,7 @@
       // A tap that had to open this window marked its URL. The mark comes off
       // before any route is admitted, and the window then lands the way a tap
       // on an open one does.
-      if (pushLanding !== null) await goto(pushLanding, { replaceState: true, keepFocus: true, noScroll: true });
+      if (pushLanding !== null) await goto(pushLanding, { replace: true, reset: false });
       // Let workspace projections settle before admitting routes in a later flush.
       appReady = true;
       if (pushLanding !== null) void landAtNewestMessage();
@@ -819,7 +819,7 @@
 
       if (routeTarget?.canonical_path && window.location.pathname !== routeTarget.canonical_path) {
         activeRouteKey = routeKey(routeTarget.workspace_route_id, routeTarget.target_route_id);
-        await goto(routeTarget.canonical_path, { replaceState: true, noScroll: true, keepFocus: true });
+        await goto(routeTarget.canonical_path, { replace: true, reset: false });
         if (serial !== routeApplySerial) return;
       }
 
@@ -3187,7 +3187,7 @@
             // A newer workspace route may still be waiting for resolution.
             if (routeWorkspaceID && routeWorkspaceID !== workspaceID && routeWorkspaceID !== routeWorkspaceIDFor(workspaceID)) return;
             socket?.close();
-            void goto("/app", { invalidateAll: true, replaceState: true }).catch(handleAppLoadError);
+            void goto("/app", { refreshAll: true, replace: true }).catch(handleAppLoadError);
             return;
           }
           if (error instanceof APIError && error.status === 401) {

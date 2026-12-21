@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Restore PDF previews on browsers without the newer JavaScript Map methods.
+
+- Preserve focus and scroll position when the chat updates the current route, including desktop and notification links.
+
+- Update the web sanitizer, Office preview parser, Electron, SQLite, and build tools. Pin patched desktop packaging dependencies and keep the existing Node.js and Go minimums.
+
 - Speed up message replay after reconnecting and let pending work settle if a handler fails on an old connection.
 
 - Refresh the desktop packager, Node builds and Alpine images while retaining Go 1.27.5. Update the pinned tar and Undici versions used by the workspace.

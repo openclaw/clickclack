@@ -14,11 +14,12 @@ built SPA, so a full local build runs both toolchains.
 
 - Go (matching `go.mod`).
 - Keep `modernc.org/libc` at the exact version required by `modernc.org/sqlite`'s `go.mod`; SQLite's generated code and its runtime must be upgraded together. `pnpm check:sqlite-runtime` verifies this pairing.
-- pnpm 12.15.0, matching `packageManager` in `package.json`.
+- pnpm 12.30.1, matching `packageManager` in `package.json`.
 - TypeScript runs via stable TypeScript 7 native `tsc` from `@typescript/native` — installed
   through pnpm.
 - The OpenAPI generator has its own TypeScript 5 compiler API dependency, matching
   its declared peer range; application typechecking still uses native TypeScript 7.
+- Desktop builds use a [node-gyp 13.2.0 header download fix](https://github.com/nodejs/node-gyp/blob/v13.2.0/lib/install.js) backported to 12.4.0 for tar 8. Keep the patch until Electron's rebuild tool supports tar 8 across the Node.js 24 support range.
 - Lint/format use `oxlint` and `oxfmt` — installed through pnpm.
 
 ## First run

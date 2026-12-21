@@ -28,7 +28,7 @@ const user = (id: string, display_name: string, handle = ""): User =>
 
 test("keys progress turns by user and turn ID", () => {
   assert.notEqual(agentProgressTurnKey("bot-a", "same"), agentProgressTurnKey("bot-b", "same"));
-  assert.equal(agentProgressTurnKey("bot-a", "same"), agentProgressTurnKey("bot-a", "same"));
+  assert.equal(agentProgressTurnKey("bot-a", "same"), "bot-a\u0000same");
 });
 
 test("prefers loaded bot-command identity over transient message lookup", () => {

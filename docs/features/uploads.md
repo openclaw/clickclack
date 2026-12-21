@@ -98,7 +98,9 @@ server continues to serve it as a hardened download.
   text, code, list, heading, quote, and table tags with no attributes; links,
   images, media, raw containers, and CSS remain visible in source mode only.
 - PDFs load only after the user opens the document, render one page at a time,
-  and provide page and zoom controls. Actual response bytes, load time, render
+  and provide page and zoom controls. The viewer and worker use the same PDF.js
+  compatibility build for browsers without newer JavaScript Map methods.
+  Actual response bytes, load time, render
   time, embedded-image pixels, worker canvas bytes, each DPR-scaled backing
   dimension, and total backing pixels are capped. Files or pages outside those
   limits fall back to the authenticated download.

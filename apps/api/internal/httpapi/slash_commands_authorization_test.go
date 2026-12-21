@@ -242,8 +242,8 @@ func TestHTTPSlashCommandRequiresChannelWriteAuthorityBeforeCallback(t *testing.
 	beforeCallbacks := callbackCount.Load()
 	beforeInvocations := trackedStore.persistedInvocations.Load()
 	status, body := invoke("", botToken.Token, otherGeneralChannelID, "/deploy")
-	if status != http.StatusForbidden {
-		t.Fatalf("cross-workspace bot invocation: expected 403, got %d %#v", status, body)
+	if status != http.StatusNotFound {
+		t.Fatalf("cross-workspace bot invocation: expected 404, got %d %#v", status, body)
 	}
 	if callbackCount.Load() != beforeCallbacks || trackedStore.persistedInvocations.Load() != beforeInvocations {
 		t.Fatal("cross-workspace bot invocation reached callback or persisted an invocation")

@@ -41,11 +41,17 @@ func (s *Server) requireCreateUpload(w http.ResponseWriter, r *http.Request, act
 	return s.requireBotUploadResource(w, r, act, upload, sameMessageID)
 }
 
+var errChannelNotFound = errors.New("channel not found")
+
 func (s *Server) requireBotChannelWorkspace(w http.ResponseWriter, r *http.Request, act actor, channelID string) bool {
+	channel, err := s.store.GetChannel(r.Context(), channelID, act.user.ID)
+	if errors.Is(err, sql.ErrNoRows) {
+		writeError(w, http.StatusNotFound, errChannelNotFound)
+		return false
+	}
 	if act.botTokenID == "" {
 		return true
 	}
-	channel, err := s.store.GetChannel(r.Context(), channelID, act.user.ID)
 	return s.requireBotWorkspace(w, act, channel.WorkspaceID, err)
 }
 

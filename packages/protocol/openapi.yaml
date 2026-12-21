@@ -22,6 +22,8 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/ChannelAudience" }
+        "404":
+          $ref: "#/components/responses/ChannelNotFound"
     put:
       operationId: setChannelAudience
       summary: Replace a channel audience as a workspace owner
@@ -41,6 +43,8 @@ paths:
                 properties:
                   audience: { $ref: "#/components/schemas/ChannelAudience" }
                   event: { $ref: "#/components/schemas/Event" }
+        "404":
+          $ref: "#/components/responses/ChannelNotFound"
   /api/workspaces/{workspace_id}/followups:
     get:
       operationId: listPersonalFollowups
@@ -1295,30 +1299,6 @@ paths:
         "200":
           description: Revoked connected account
   /api/channels/{channel_id}:
-    delete:
-      operationId: deleteChannel
-      summary: Permanently delete one archived channel as its human workspace owner
-      parameters:
-        - $ref: "#/components/parameters/channel_id"
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/DeleteChannelRequest"
-      responses:
-        "200":
-          description: Channel deleted, with physical upload cleanup status
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/DeleteChannelResponse"
-        "403":
-          description: Human workspace owner required
-        "404":
-          description: Channel not found
-        "409":
-          description: Stale confirmation, active channel or protected channel
     patch:
       operationId: updateChannel
       parameters:
@@ -1332,6 +1312,8 @@ paths:
       responses:
         "200":
           description: Updated channel
+        "404":
+          $ref: "#/components/responses/ChannelNotFound"
   /api/channels/{channel_id}/messages:
     get:
       operationId: listMessages
@@ -1378,14 +1360,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/MessagePage"
         "404":
-          description: Channel missing or outside the signed-in user’s workspaces
-          content:
-            application/json:
-              schema:
-                type: object
-                required: [error]
-                properties:
-                  error: { type: string, enum: ["channel not found"] }
+          $ref: "#/components/responses/ChannelNotFound"
     post:
       operationId: createMessage
       parameters:
@@ -1401,6 +1376,8 @@ paths:
           description: Existing message returned for an idempotent nonce replay
         "201":
           description: Created message
+        "404":
+          $ref: "#/components/responses/ChannelNotFound"
   /api/channels/{channel_id}/notification-settings:
     get:
       operationId: getChannelNotificationSettings
@@ -1413,6 +1390,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ChannelNotificationSettings"
+        "404":
+          $ref: "#/components/responses/ChannelNotFound"
     patch:
       operationId: updateChannelNotificationSettings
       parameters:
@@ -1430,6 +1409,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ChannelNotificationSettings"
+        "404":
+          $ref: "#/components/responses/ChannelNotFound"
   /api/channels/{channel_id}/read:
     post:
       operationId: markChannelRead
@@ -1444,6 +1425,8 @@ paths:
       responses:
         "200":
           description: Updated channel read receipt
+        "404":
+          $ref: "#/components/responses/ChannelNotFound"
   /api/channels/{channel_id}/pins:
     get:
       operationId: listPinnedMessages
@@ -1469,6 +1452,8 @@ paths:
                     type: array
                     items:
                       $ref: "#/components/schemas/Message"
+        "404":
+          $ref: "#/components/responses/ChannelNotFound"
     post:
       operationId: pinMessage
       parameters:
@@ -1486,6 +1471,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/PinMessageResponse"
+        "404":
+          $ref: "#/components/responses/ChannelNotFound"
   /api/channels/{channel_id}/pins/{message_id}:
     delete:
       operationId: unpinMessage
@@ -1503,6 +1490,8 @@ paths:
                 properties:
                   event:
                     $ref: "#/components/schemas/Event"
+        "404":
+          $ref: "#/components/responses/ChannelNotFound"
   /api/messages/by-nonce:
     get:
       operationId: getMessageByNonce
@@ -2026,6 +2015,8 @@ paths:
       responses:
         "201":
           description: Created message from incoming webhook
+        "404":
+          $ref: "#/components/responses/ChannelNotFound"
   /api/hooks/slash/{channel_id}:
     post:
       operationId: slashCommand
@@ -2040,6 +2031,8 @@ paths:
       responses:
         "201":
           description: Slash-command callback response
+        "404":
+          $ref: "#/components/responses/ChannelNotFound"
 components:
   responses:
     MessageNotFound:
@@ -2051,6 +2044,15 @@ components:
             required: [error]
             properties:
               error: { type: string, enum: ["message not found"] }
+    ChannelNotFound:
+      description: Channel missing or in a workspace the caller does not belong to
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [error]
+            properties:
+              error: { type: string, enum: ["channel not found"] }
   parameters:
     workspace_id:
       name: workspace_id
@@ -3182,22 +3184,6 @@ components:
         name:
           type: string
           maxLength: 80
-    DeleteChannelRequest:
-      type: object
-      required: [confirm_channel_id, confirm_name]
-      properties:
-        confirm_channel_id:
-          type: string
-        confirm_name:
-          type: string
-    DeleteChannelResponse:
-      type: object
-      required: [deleted, cleanup_pending]
-      properties:
-        deleted:
-          type: boolean
-        cleanup_pending:
-          type: boolean
     UpdateChannelRequest:
       type: object
       properties:

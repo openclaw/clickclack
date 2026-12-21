@@ -899,8 +899,7 @@ export interface paths {
     get?: never;
     put?: never;
     post?: never;
-    /** Permanently delete one archived channel as its human workspace owner */
-    delete: operations["deleteChannel"];
+    delete?: never;
     options?: never;
     head?: never;
     patch: operations["updateChannel"];
@@ -1931,14 +1930,6 @@ export interface components {
       channel_id?: string;
       name: string;
     };
-    DeleteChannelRequest: {
-      confirm_channel_id: string;
-      confirm_name: string;
-    };
-    DeleteChannelResponse: {
-      deleted: boolean;
-      cleanup_pending: boolean;
-    };
     UpdateChannelRequest: {
       name?: string;
       /** @description Presentation-only title. Send an empty string to clear it; longer values are truncated to 200 Unicode code points. */
@@ -2360,6 +2351,18 @@ export interface components {
         };
       };
     };
+    /** @description Channel missing or in a workspace the caller does not belong to */
+    ChannelNotFound: {
+      headers: {
+        [name: string]: unknown;
+      };
+      content: {
+        "application/json": {
+          /** @enum {string} */
+          error: "channel not found";
+        };
+      };
+    };
   };
   parameters: {
     workspace_id: string;
@@ -2395,6 +2398,7 @@ export interface operations {
           "application/json": components["schemas"]["ChannelAudience"];
         };
       };
+      404: components["responses"]["ChannelNotFound"];
     };
   };
   setChannelAudience: {
@@ -2424,6 +2428,7 @@ export interface operations {
           };
         };
       };
+      404: components["responses"]["ChannelNotFound"];
     };
   };
   listPersonalFollowups: {
@@ -4626,53 +4631,6 @@ export interface operations {
       };
     };
   };
-  deleteChannel: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        channel_id: components["parameters"]["channel_id"];
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["DeleteChannelRequest"];
-      };
-    };
-    responses: {
-      /** @description Channel deleted, with physical upload cleanup status */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["DeleteChannelResponse"];
-        };
-      };
-      /** @description Human workspace owner required */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Channel not found */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Stale confirmation, active channel or protected channel */
-      409: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
   updateChannel: {
     parameters: {
       query?: never;
@@ -4695,6 +4653,7 @@ export interface operations {
         };
         content?: never;
       };
+      404: components["responses"]["ChannelNotFound"];
     };
   };
   listMessages: {
@@ -4726,18 +4685,7 @@ export interface operations {
           "application/json": components["schemas"]["MessagePage"];
         };
       };
-      /** @description Channel missing or outside the signed-in user’s workspaces */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            /** @enum {string} */
-            error: "channel not found";
-          };
-        };
-      };
+      404: components["responses"]["ChannelNotFound"];
     };
   };
   createMessage: {
@@ -4769,6 +4717,7 @@ export interface operations {
         };
         content?: never;
       };
+      404: components["responses"]["ChannelNotFound"];
     };
   };
   getChannelNotificationSettings: {
@@ -4791,6 +4740,7 @@ export interface operations {
           "application/json": components["schemas"]["ChannelNotificationSettings"];
         };
       };
+      404: components["responses"]["ChannelNotFound"];
     };
   };
   updateChannelNotificationSettings: {
@@ -4817,6 +4767,7 @@ export interface operations {
           "application/json": components["schemas"]["ChannelNotificationSettings"];
         };
       };
+      404: components["responses"]["ChannelNotFound"];
     };
   };
   markChannelRead: {
@@ -4841,6 +4792,7 @@ export interface operations {
         };
         content?: never;
       };
+      404: components["responses"]["ChannelNotFound"];
     };
   };
   listPinnedMessages: {
@@ -4867,6 +4819,7 @@ export interface operations {
           };
         };
       };
+      404: components["responses"]["ChannelNotFound"];
     };
   };
   pinMessage: {
@@ -4893,6 +4846,7 @@ export interface operations {
           "application/json": components["schemas"]["PinMessageResponse"];
         };
       };
+      404: components["responses"]["ChannelNotFound"];
     };
   };
   unpinMessage: {
@@ -4918,6 +4872,7 @@ export interface operations {
           };
         };
       };
+      404: components["responses"]["ChannelNotFound"];
     };
   };
   getMessageByNonce: {
@@ -5631,6 +5586,7 @@ export interface operations {
         };
         content?: never;
       };
+      404: components["responses"]["ChannelNotFound"];
     };
   };
   slashCommand: {
@@ -5655,6 +5611,7 @@ export interface operations {
         };
         content?: never;
       };
+      404: components["responses"]["ChannelNotFound"];
     };
   };
 }

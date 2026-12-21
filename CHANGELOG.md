@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Answer an unknown channel ID, or a channel in a workspace the caller does not belong to, with `404 channel not found` on channel and webhook routes, instead of `400` (sessions) or `403` (bots) with `sql: no rows in result set`. Thanks @KrasimirKralev.
+
 ## 0.12.0 - 2026-12-21
 
 **Highlights:** Workspace owners can now permanently delete archived channels. This release also fixes a security issue in the desktop packager’s property-list parser.

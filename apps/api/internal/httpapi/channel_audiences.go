@@ -17,6 +17,9 @@ func (s *Server) getChannelAudience(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusForbidden, errors.New("channel audiences require a workspace owner session"))
 		return
 	}
+	if !s.requireBotChannelWorkspace(w, r, act, chi.URLParam(r, "channel_id")) {
+		return
+	}
 	audience, err := s.store.GetChannelAudience(r.Context(), chi.URLParam(r, "channel_id"), act.user.ID)
 	writeResult(w, audience, err)
 }
@@ -28,6 +31,9 @@ func (s *Server) setChannelAudience(w http.ResponseWriter, r *http.Request) {
 	}
 	if act.botTokenID != "" || act.user.Kind != "human" {
 		writeError(w, http.StatusForbidden, errors.New("channel audiences require a workspace owner session"))
+		return
+	}
+	if !s.requireBotChannelWorkspace(w, r, act, chi.URLParam(r, "channel_id")) {
 		return
 	}
 	var body struct {

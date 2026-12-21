@@ -4,18 +4,11 @@ import (
 	"context"
 	"database/sql"
 	"errors"
-	"fmt"
-	"regexp"
 	"strings"
-	"unicode/utf8"
 
 	"github.com/openclaw/clickclack/apps/api/internal/store"
 	"github.com/openclaw/clickclack/apps/api/internal/store/sqlite/storedb"
 )
-
-const maxBotCommands = 100
-
-var botCommandPattern = regexp.MustCompile(`^/[a-z0-9_-]{1,32}$`)
 
 func (s *Store) SetBotCommands(ctx context.Context, workspaceID, botUserID string, commands []store.BotCommandInput) ([]store.BotCommand, error) {
 	workspaceID = strings.TrimSpace(workspaceID)
@@ -26,7 +19,7 @@ func (s *Store) SetBotCommands(ctx context.Context, workspaceID, botUserID strin
 	if botUserID == "" {
 		return nil, errors.New("bot_user_id is required")
 	}
-	normalized, err := normalizeBotCommands(commands)
+	normalized, err := store.NormalizeBotCommands(commands)
 	if err != nil {
 		return nil, err
 	}
@@ -121,41 +114,6 @@ func (s *Store) ListBotCommands(ctx context.Context, workspaceID, requesterID st
 		})
 	}
 	return out, nil
-}
-
-func normalizeBotCommands(commands []store.BotCommandInput) ([]store.BotCommandInput, error) {
-	if len(commands) > maxBotCommands {
-		return nil, fmt.Errorf("commands must contain at most %d entries", maxBotCommands)
-	}
-	normalized := make([]store.BotCommandInput, 0, len(commands))
-	seen := make(map[string]struct{}, len(commands))
-	for i, input := range commands {
-		command := normalizeSlashCommand(input.Command)
-		if !botCommandPattern.MatchString(command) {
-			return nil, fmt.Errorf("commands[%d].command must match %s after normalization", i, botCommandPattern)
-		}
-		description := strings.TrimSpace(input.Description)
-		if description == "" {
-			return nil, fmt.Errorf("commands[%d].description is required", i)
-		}
-		if utf8.RuneCountInString(description) > 100 {
-			return nil, fmt.Errorf("commands[%d].description must be at most 100 characters", i)
-		}
-		argsHint := strings.TrimSpace(input.ArgsHint)
-		if utf8.RuneCountInString(argsHint) > 100 {
-			return nil, fmt.Errorf("commands[%d].args_hint must be at most 100 characters", i)
-		}
-		if _, exists := seen[command]; exists {
-			return nil, fmt.Errorf("commands[%d].command duplicates %s", i, command)
-		}
-		seen[command] = struct{}{}
-		normalized = append(normalized, store.BotCommandInput{
-			Command:     command,
-			Description: description,
-			ArgsHint:    argsHint,
-		})
-	}
-	return normalized, nil
 }
 
 func storeBotCommand(row storedb.BotCommand) store.BotCommand {

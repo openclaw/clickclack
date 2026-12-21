@@ -4,7 +4,6 @@ import (
 	"context"
 	"database/sql"
 	"errors"
-	"net/url"
 	"strings"
 
 	"github.com/openclaw/clickclack/apps/api/internal/store"
@@ -29,11 +28,11 @@ func (s *Store) CreateSlashCommand(ctx context.Context, input store.CreateSlashC
 	if workspaceID == "" {
 		return store.SlashCommand{}, errors.New("workspace_id is required")
 	}
-	command := normalizeSlashCommand(input.Command)
+	command := store.NormalizeSlashCommand(input.Command)
 	if command == "" {
 		return store.SlashCommand{}, errors.New("command is required")
 	}
-	callbackURL, err := normalizeCallbackURL(input.CallbackURL)
+	callbackURL, err := store.NormalizeCallbackURL(input.CallbackURL)
 	if err != nil {
 		return store.SlashCommand{}, err
 	}
@@ -161,7 +160,7 @@ func (s *Store) RotateSlashCommandSecret(ctx context.Context, commandID, request
 }
 
 func (s *Store) GetSlashCommandForChannel(ctx context.Context, channelID, command, requesterID string) (store.SlashCommand, error) {
-	command = normalizeSlashCommand(command)
+	command = store.NormalizeSlashCommand(command)
 	tx, err := s.db.BeginTx(ctx, &sql.TxOptions{ReadOnly: true})
 	if err != nil {
 		return store.SlashCommand{}, err
@@ -264,29 +263,6 @@ func requireWorkspaceBotTx(ctx context.Context, tx *sql.Tx, workspaceID, botUser
 		return errors.New("bot_user_id must refer to a bot in the workspace")
 	}
 	return nil
-}
-
-func normalizeSlashCommand(command string) string {
-	command = strings.ToLower(strings.TrimSpace(command))
-	if command == "" {
-		return ""
-	}
-	if !strings.HasPrefix(command, "/") {
-		command = "/" + command
-	}
-	return command
-}
-
-func normalizeCallbackURL(value string) (string, error) {
-	value = strings.TrimSpace(value)
-	if value == "" {
-		return "", errors.New("callback_url is required")
-	}
-	parsed, err := url.Parse(value)
-	if err != nil || parsed.Host == "" || (parsed.Scheme != "http" && parsed.Scheme != "https") {
-		return "", errors.New("callback_url must be an http or https URL")
-	}
-	return value, nil
 }
 
 func slashCommandSelect(includeSecret bool) string {

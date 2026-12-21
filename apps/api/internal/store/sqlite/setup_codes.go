@@ -78,7 +78,7 @@ func (s *Store) CreateBotSetupCode(ctx context.Context, input store.CreateBotSet
 	if tokenName == "" {
 		tokenName = "default"
 	}
-	scopes, err := normalizeBotScopes(input.Scopes)
+	scopes, err := store.NormalizeBotScopes(input.Scopes)
 	if err != nil {
 		return store.BotSetupCode{}, err
 	}

@@ -24,6 +24,7 @@
 <script lang="ts">
   import { onDestroy, tick } from "svelte";
   import { Virtualizer, type VirtualizerHandle } from "virtua/svelte";
+  import { ACTIVITY_KEY_SEPARATOR } from "../../lib/chat/agent-progress";
   import { groupMessages, type MessageGroup as Group } from "../../lib/chat/messages";
   import { channelDisplayTitle } from "../../lib/chat/channels";
   import { dmTitle } from "../../lib/chat/people";
@@ -293,11 +294,11 @@
         const content = block.items
           .map((item) =>
             item.type === "commentary"
-              ? `${item.id}\u0000${item.body}`
-              : `${item.id}\u0000${item.name}\u0000${item.detail || ""}\u0000${item.full}`,
+              ? [item.id, item.body].join(ACTIVITY_KEY_SEPARATOR)
+              : [item.id, item.name, item.detail || "", item.full].join(ACTIVITY_KEY_SEPARATOR),
           )
           .join("\u0001");
-        return `${message.id}\u0000${block.final ? "final" : "live"}\u0000${content}`;
+        return [message.id, block.final ? "final" : "live", content].join(ACTIVITY_KEY_SEPARATOR);
       })
       .filter(Boolean)
       .join("\u0002"),

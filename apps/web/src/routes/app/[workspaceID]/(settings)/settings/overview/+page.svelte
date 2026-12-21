@@ -176,7 +176,7 @@
     error = "";
     try {
       await api(`/api/workspaces/${workspace.id}`, { method: "DELETE" });
-      await goto("/app", { invalidateAll: true, replaceState: true });
+      await goto("/app", { refreshAll: true, replace: true });
     } catch (err) {
       error = errorMessage(err);
       deleting = false;

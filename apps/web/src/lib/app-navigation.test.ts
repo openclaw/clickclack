@@ -41,3 +41,19 @@ test("an idle current path stays a no-op after a navigation fails", async () => 
 
   assert.deepEqual(paths, ["/thread"]);
 });
+
+test("chat navigation preserves scroll and focus using SvelteKit 3 options", async () => {
+  const calls: unknown[] = [];
+  const navigate = createAppNavigator(
+    () => "/app/workspace",
+    async (path, options) => {
+      calls.push([path, options]);
+    },
+  );
+  await navigate("/app/workspace/channel");
+  await navigate("/app/workspace/thread", true);
+  assert.deepEqual(calls, [
+    ["/app/workspace/channel", { replace: false, reset: false }],
+    ["/app/workspace/thread", { replace: true, reset: false }],
+  ]);
+});

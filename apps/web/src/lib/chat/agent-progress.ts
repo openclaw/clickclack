@@ -1,5 +1,7 @@
+export const ACTIVITY_KEY_SEPARATOR = String.fromCharCode(0);
+
 export function agentProgressTurnKey(userId: string, turnId: string): string {
-  return `${userId}\u0000${turnId}`;
+  return [userId, turnId].join(ACTIVITY_KEY_SEPARATOR);
 }
 
 export const AGENT_PROGRESS_TTL_MS = 45_000;

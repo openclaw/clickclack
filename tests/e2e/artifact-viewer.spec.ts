@@ -897,6 +897,39 @@ test("bounds PDF canvas dimensions and total backing pixels", () => {
   );
 });
 
+test("previews PDFs without native Map upsert methods", async ({ page }) => {
+  const removeUpserts = `
+    Reflect.deleteProperty(Map.prototype, "getOrInsert");
+    Reflect.deleteProperty(Map.prototype, "getOrInsertComputed");
+  `;
+  await page.addInitScript(removeUpserts);
+  const workerURL = /\/pdf\.worker[^/]*\.mjs(?:\?.*)?$/;
+  let intercepted = false;
+  await page.context().route(workerURL, async (route) => {
+    intercepted = true;
+    const response = await route.fetch();
+    await route.fulfill({ response, body: removeUpserts + (await response.text()) });
+  });
+  const { channel } = await seedArtifacts(page, [
+    { filename: "older-browser.pdf", contentType: "application/pdf", body: minimalPDF() },
+  ]);
+  await page.goto("/app");
+  await waitForAppReady(page);
+  await page.getByRole("link", { name: `# ${channel.name}` }).click();
+  await page.getByRole("button", { name: "Open older-browser.pdf" }).click();
+  const viewer = page.getByRole("complementary", { name: "Artifact viewer" });
+  await expect(viewer.locator("canvas")).toBeVisible();
+  await expect(viewer.getByRole("region", { name: "PDF page 1 text" })).toContainText(
+    "Artifact PDF proof",
+  );
+  expect(intercepted).toBe(true);
+  const pdfWorker = page.workers().find((worker) => workerURL.test(worker.url()));
+  if (!pdfWorker) throw new Error("The PDF worker did not start");
+  expect(
+    await pdfWorker.evaluate(() => typeof Reflect.get(Map.prototype, "getOrInsertComputed")),
+  ).toBe("function");
+});
+
 test("opens safe code, Markdown, PDF, and HTML previews with DOCX download-only", async ({
   page,
 }) => {

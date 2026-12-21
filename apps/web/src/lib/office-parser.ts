@@ -1,6 +1,6 @@
 import { Unzip, UnzipInflate, UnzipPassThrough, type UnzipFile } from "fflate";
 import * as sax from "sax";
-import type { QualifiedAttribute, QualifiedTag } from "sax";
+import type { QualifiedTag } from "sax";
 import {
   OFFICE_ARCHIVE_LIMIT,
   OFFICE_ENTRY_COUNT_LIMIT,
@@ -210,7 +210,6 @@ function parseXML(source: string, part: string, budget: ParseBudget, handlers: X
     throw previewError("This Office file contains an unsupported document type declaration.");
   };
   parser.onopentag = (tag) => {
-    const qualifiedTag = tag as QualifiedTag;
     partElements += 1;
     budget.elements += 1;
     if (partElements > OFFICE_XML_ELEMENT_LIMIT) {
@@ -219,8 +218,8 @@ function parseXML(source: string, part: string, budget: ParseBudget, handlers: X
     if (budget.elements > OFFICE_XML_TOTAL_ELEMENT_LIMIT) {
       throw previewError("This Office file has too much XML structure to preview safely.");
     }
-    openTags.push(qualifiedTag);
-    handlers.open?.(qualifiedTag);
+    openTags.push(tag);
+    handlers.open?.(tag);
   };
   parser.ontext = (text) => handlers.text?.(text);
   parser.oncdata = (text) => handlers.text?.(text);
@@ -240,7 +239,7 @@ function parseXML(source: string, part: string, budget: ParseBudget, handlers: X
 }
 
 function attribute(tag: QualifiedTag, local: string, uri?: string): string {
-  for (const value of Object.values(tag.attributes) as QualifiedAttribute[]) {
+  for (const value of Object.values(tag.attributes)) {
     if (value.local === local && (uri === undefined || value.uri === uri)) return value.value;
   }
   return "";

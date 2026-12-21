@@ -31,7 +31,7 @@
   } from "../../lib/pdf";
   import type { Upload } from "../../lib/types";
   import { formatBytes, uploadURL } from "../../lib/uploads";
-  import pdfWorkerURL from "pdfjs-dist/build/pdf.worker.mjs?url";
+  import pdfWorkerURL from "pdfjs-dist/legacy/build/pdf.worker.min.mjs?url";
 
   type Props = {
     upload: Upload;
@@ -261,7 +261,7 @@
     status = "loading";
     try {
       if (kind === "pdf") {
-        const pdfjs = await import("pdfjs-dist");
+        const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
         if (signal.aborted) return;
         pdfjs.GlobalWorkerOptions.workerSrc = pdfWorkerURL;
         const pdfController = new AbortController();

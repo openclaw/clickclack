@@ -68,6 +68,10 @@ subscribers via the realtime hub.
 
 ## Web thread lifecycle
 
+Opening a thread or resolving its canonical link updates the URL without
+resetting keyboard focus or the page scroll position. The timeline and thread
+pane manage their own scrolling.
+
 The topbar thread control shows guidance above the composer when no thread is
 selected. This guidance and recoverable action errors leave navigation active.
 

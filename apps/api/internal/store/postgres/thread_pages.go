@@ -12,7 +12,7 @@ import (
 )
 
 func (s *Store) GetThreadPage(ctx context.Context, rootMessageID, userID string, req store.ThreadPageRequest) (store.ThreadPage, error) {
-	normalized, _, err := normalizeMessagePageRequest(req.MessagePageRequest)
+	normalized, err := store.NormalizeMessagePageRequest(req.MessagePageRequest)
 	if err != nil {
 		return store.ThreadPage{}, err
 	}

@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/openclaw/clickclack/apps/api/internal/store"
+	"github.com/openclaw/clickclack/apps/api/internal/store/internal/sqlstore"
 	"github.com/openclaw/clickclack/apps/api/internal/store/postgres/storedb"
 )
 
@@ -207,11 +208,7 @@ func (s *Store) ListDirectMessages(ctx context.Context, conversationID, userID s
 	if err := s.requireDirectAccess(ctx, conversationID, userID); err != nil {
 		return store.MessagePage{}, err
 	}
-	return s.listMessagePage(ctx, messagePageScope{
-		where:  "m.direct_conversation_id = $1 AND m.parent_message_id IS NULL",
-		args:   []any{conversationID},
-		userID: userID,
-	}, page)
+	return s.listMessagePage(ctx, sqlstore.DirectMessages(s.db, conversationID), userID, page)
 }
 
 func (s *Store) CreateDirectMessage(ctx context.Context, input store.CreateDirectMessageInput) (store.Message, store.Event, error) {

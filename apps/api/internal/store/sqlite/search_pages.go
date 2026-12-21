@@ -6,6 +6,7 @@ import (
 	"fmt"
 
 	"github.com/openclaw/clickclack/apps/api/internal/store"
+	"github.com/openclaw/clickclack/apps/api/internal/store/internal/sqlstore"
 )
 
 const sqliteSearchCreatedAtKey = `CASE
@@ -151,7 +152,7 @@ func (s *Store) SearchMessagePage(ctx context.Context, page store.SearchPageRequ
 
 	resultRows := make([]store.SearchPageEntry, 0, req.Limit+1)
 	for rows.Next() {
-		row, markedSnippet, err := scanSearchPageRow(rows)
+		row, markedSnippet, err := sqlstore.ScanSearchPageRow(rows)
 		if err != nil {
 			return store.SearchPage{}, err
 		}
@@ -209,66 +210,4 @@ func sqliteSearchScope(ctx context.Context, tx *sql.Tx, req store.SearchPageRequ
 		}
 		return "AND m.direct_conversation_id IS NULL AND m.channel_id IS NOT NULL", nil, nil
 	}
-}
-
-func scanSearchPageRow(row scanner) (store.SearchPageEntry, string, error) {
-	var result store.SearchPageEntry
-	var parentMessageID, editedAt, authorOwnerID, authorFormerHandle, authorDeletedAt, lastReplyAt sql.NullString
-	var channelSeq, threadSeq sql.NullInt64
-	var markedSnippet string
-	err := row.Scan(
-		&result.Hit.ID,
-		&result.Hit.WorkspaceID,
-		&result.Hit.ChannelID,
-		&result.Hit.ChannelName,
-		&result.Hit.DirectConversationID,
-		&result.Hit.Author.ID,
-		&result.Hit.Author.Kind,
-		&authorOwnerID,
-		&result.Hit.Author.DisplayName,
-		&result.Hit.Author.Handle,
-		&result.Hit.Author.AvatarURL,
-		&result.Hit.Author.CreatedAt,
-		&authorFormerHandle,
-		&authorDeletedAt,
-		&parentMessageID,
-		&result.Hit.ThreadRootID,
-		&channelSeq,
-		&threadSeq,
-		&result.Hit.CreatedAt,
-		&result.CursorCreatedAt,
-		&editedAt,
-		&result.Hit.ReplyCount,
-		&lastReplyAt,
-		&result.Rank,
-		&markedSnippet,
-	)
-	if err != nil {
-		return store.SearchPageEntry{}, "", err
-	}
-	if parentMessageID.Valid {
-		result.Hit.ParentMessageID = &parentMessageID.String
-	}
-	if channelSeq.Valid {
-		result.Hit.ChannelSeq = &channelSeq.Int64
-	}
-	if threadSeq.Valid {
-		result.Hit.ThreadSeq = &threadSeq.Int64
-	}
-	if editedAt.Valid {
-		result.Hit.EditedAt = &editedAt.String
-	}
-	if authorOwnerID.Valid {
-		result.Hit.Author.OwnerUserID = authorOwnerID.String
-	}
-	if authorFormerHandle.Valid {
-		result.Hit.Author.FormerHandle = authorFormerHandle.String
-	}
-	if authorDeletedAt.Valid {
-		result.Hit.Author.DeletedAt = &authorDeletedAt.String
-	}
-	if lastReplyAt.Valid {
-		result.Hit.LastReplyAt = &lastReplyAt.String
-	}
-	return result, markedSnippet, nil
 }

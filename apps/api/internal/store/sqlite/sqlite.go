@@ -17,6 +17,7 @@ import (
 	"time"
 
 	"github.com/openclaw/clickclack/apps/api/internal/store"
+	"github.com/openclaw/clickclack/apps/api/internal/store/internal/sqlstore"
 	"github.com/openclaw/clickclack/apps/api/internal/store/sqlite/storedb"
 	_ "modernc.org/sqlite"
 )
@@ -601,17 +602,7 @@ func (s *Store) ListMessages(ctx context.Context, channelID, userID string, page
 	if err := s.requireTopic(ctx, workspaceID, channelID, page.TopicID); err != nil {
 		return store.MessagePage{}, err
 	}
-	where := "m.channel_id = ? AND m.parent_message_id IS NULL"
-	args := []any{channelID}
-	if page.TopicID != "" {
-		where += " AND m.topic_id = ?"
-		args = append(args, strings.TrimSpace(page.TopicID))
-	}
-	return s.listMessagePage(ctx, messagePageScope{
-		where:  where,
-		args:   args,
-		userID: userID,
-	}, page)
+	return s.listMessagePage(ctx, sqlstore.ChannelMessages(s.db, channelID, page.TopicID), userID, page)
 }
 
 func (s *Store) GetMessage(ctx context.Context, messageID, userID string) (store.Message, error) {

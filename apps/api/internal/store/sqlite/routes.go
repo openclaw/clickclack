@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/openclaw/clickclack/apps/api/internal/store"
+	"github.com/openclaw/clickclack/apps/api/internal/store/internal/sqlstore"
 	"github.com/openclaw/clickclack/apps/api/internal/store/sqlite/storedb"
 )
 
@@ -131,7 +132,7 @@ func (s *Store) resolveThreadRouteTarget(ctx context.Context, userID string, wor
 			root, err = s.EnsureThreadRouteID(ctx, userID, root.ID)
 		}
 	} else {
-		root, err = scanMessage(s.db.QueryRowContext(ctx, messageSelect()+`
+		root, err = sqlstore.ScanMessage(s.db.QueryRowContext(ctx, sqlstore.MessageSelect+`
 			WHERE m.workspace_id = ? AND m.route_id = ? AND m.parent_message_id IS NULL`, workspace.ID, targetID))
 		if err == nil {
 			err = s.requireMessageAccess(ctx, root, userID)

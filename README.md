@@ -1,4 +1,4 @@
-# ClickClack 🦞 — Tiny chat. Big claws.
+# ClickClack
 
 [![CI](https://img.shields.io/github/actions/workflow/status/openclaw/clickclack/ci.yml?branch=main&style=flat-square&label=ci)](https://github.com/openclaw/clickclack/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/openclaw/clickclack?style=flat-square)](https://github.com/openclaw/clickclack/releases/latest)
@@ -7,13 +7,13 @@
 
 ![ClickClack banner](docs/assets/readme-banner.jpg)
 
-ClickClack is self-hostable team chat for people, bots, and agents. It combines a Go server, Svelte web app, scriptable CLI, and TypeScript SDK behind one API-first chat service.
+ClickClack is self-hosted team chat for people and bots. The Go server includes the web app and CLI. The TypeScript SDK uses the same API as the web app.
 
 ![ClickClack chat](docs/proof/switchboard-after-chat-light.png)
 
 ## Install
 
-The smallest path is the hosted service: open **[app.clickclack.chat](https://app.clickclack.chat)** in a browser.
+Use [hosted chat](https://app.clickclack.chat) in a browser or run your own server.
 
 For a desktop client or self-hosted server, download the matching artifact from the **[latest GitHub release](https://github.com/openclaw/clickclack/releases/latest)**. Releases contain desktop installers for macOS, Windows, and Linux, plus server archives or packages for macOS, Linux, Windows, and FreeBSD.
 
@@ -21,15 +21,15 @@ For source builds and package details, see the [install guide](docs/install.md).
 
 ## Quick start
 
-After downloading the `clickclack` server binary, start a local instance:
+For a local demo, download the `clickclack` server binary and run it on loopback with a fresh data directory.
 
 ```sh
-./clickclack serve --dev-bootstrap=true
+./clickclack serve --addr 127.0.0.1:8080 --data ./data/demo --dev-bootstrap=true
 ```
 
-Open [http://localhost:8080/app](http://localhost:8080/app). On an empty data directory, development bootstrap creates a local owner, workspace, and channel; data stays in `./data` by default.
+Open [local chat](http://127.0.0.1:8080/app). Development bootstrap creates a local owner, workspace and channel in the empty demo database. Keep it off on shared servers.
 
-The [full quickstart](docs/quickstart.md) continues with real accounts, sessions, channels, and a bot.
+Follow the [quickstart](docs/quickstart.md) to create your own account and post as a bot in a separate database.
 
 ## What runs where
 

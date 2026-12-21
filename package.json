@@ -6,7 +6,7 @@
     "build": "pnpm build:web && pnpm build:sdk && pnpm embed:webassets",
     "build:sdk": "pnpm --filter @clickclack/sdk-ts build",
     "build:web": "pnpm --filter @clickclack/web build",
-    "docs:site": "node scripts/build-docs-site.mjs",
+    "docs:site": "node --test scripts/build-docs-site.test.mjs && node scripts/build-docs-site.mjs",
     "build:desktop": "pnpm --filter @clickclack/desktop build",
     "check": "pnpm check:sqlite-runtime && pnpm test && pnpm test:fakeco-aws && pnpm test:desktop && pnpm typecheck && pnpm -r typecheck && pnpm lint && pnpm fmt:check",
     "check:sqlite-runtime": "bash scripts/check-sqlite-runtime.sh",

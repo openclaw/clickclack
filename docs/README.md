@@ -1,62 +1,45 @@
 ---
 title: ClickClack
-description: A self-hostable chat server with Slack-style threads, an OpenAPI-first surface, embedded SQLite, and a TypeScript SDK. One Go binary. Bring your own pincers.
+description: Run a ClickClack server and use the web app, desktop clients, CLI and TypeScript SDK.
 permalink: /
 ---
 
-# Tiny chat. Big claws.
+# ClickClack
 
-ClickClack is a self-hostable chat server that fits in a single Go binary. SQLite by
-default, an embedded Svelte SPA, Slack-style threads, durable realtime over a
-WebSocket pipe, and a framework-neutral TypeScript SDK so the bots feel at home.
+ClickClack is a self-hostable chat service for people and bots. The Go server
+embeds the web app and uses SQLite and local uploads by default. You can also
+use [hosted chat](https://app.clickclack.chat) or [install a release](install.md).
 
-It's built for small teams, internal tools, communities, and anyone who would
-rather host their own.
+## Local demo
 
-Product domain: [clickclack.chat](https://clickclack.chat). App domain:
-[app.clickclack.chat](https://app.clickclack.chat), with `/app` as the local
-path. Docs domain: [docs.clickclack.chat](https://docs.clickclack.chat).
-
-## Why ClickClack
-
-- **One binary, zero ceremony.** Drop it on a box, point at a data directory,
-  reverse-proxy if you want TLS. SQLite ships inside.
-- **Realtime that recovers.** WebSocket is a pipe; SQLite is the truth. Reconnect
-  with a cursor and you're back, even after a long offline.
-- **Threads that don't nest.** One level deep, on purpose. Discussion stays
-  scannable.
-- **Bots that aren't second-class.** Same auth surface as humans, a typed
-  TypeScript SDK, a scriptable CLI client, and a Mattermost-shaped webhook for
-  drop-in scripts.
-- **Crustacean, lightly.** Lobster mascot, claw reactions, `:molting:` status.
-  Normal controls stay normal.
-
-## Five-minute test drive
+From a [source checkout](install.md#from-source), start a loopback-only server
+with development authentication enabled.
 
 ```sh
-pnpm install
+pnpm install --frozen-lockfile
 pnpm build
-go run ./apps/api/cmd/clickclack serve
-# open http://localhost:8080
+go run ./apps/api/cmd/clickclack serve --addr 127.0.0.1:8080 --data ./data/demo --dev-bootstrap=true
 ```
 
-The dev fallback boots a default user, workspace, and channel so the SPA loads
-into something useful at `/app`. The root path is the product website. Disable
-it for anything that isn't a local clone.
+Open [local chat](http://127.0.0.1:8080/app). An empty demo database starts
+with a local owner, workspace and channel. Development authentication is off
+by default. Keep it off on shared servers.
 
-[Get the full quickstart →](quickstart.html)
+Use the [quickstart](quickstart.md) to create your own account and post as a bot.
 
 ## What's in the box
 
 | Feature | Doc |
 | --- | --- |
 | Channels, messages, topics, pins, mentions, edits | [Messages](features/messages.md) |
-| Slack-style threads, one level deep | [Threads](features/threads.md) |
-| Iframe-ready standalone thread panels | [Embedded threads](features/embedding.md) |
-| Reactions on every message | [Reactions](features/reactions.md) |
+| Threads, one level deep | [Threads](features/threads.md) |
+| Personal message and thread reminders | [Follow-ups](features/followups.md) |
+| Restricted channels | [Channel audiences](features/channel-audiences.md) |
+| Embedded channels and threads | [Embedded threads](features/embedding.md) |
+| Reactions | [Reactions](features/reactions.md) |
 | Realtime over WebSocket with cursor recovery | [Realtime](features/realtime.md) |
-| SQLite FTS5 full-text search | [Search](features/search.md) |
-| Local file uploads + message attachments | [Uploads](features/uploads.md) |
+| Full-text search | [Search](features/search.md) |
+| File uploads and previews | [Uploads](features/uploads.md) |
 | Workspace-scoped direct messages | [Direct messages](features/dms.md) |
 | Human and bot identities | [Bots](features/bots.md) |
 | Creating and installing bot tokens | [Bot installs](bot-installs.md) |
@@ -92,13 +75,3 @@ it for anything that isn't a local clone.
 - [Data model](data-model.md) — tables, IDs, thread invariants.
 - [SPEC.md](https://github.com/openclaw/clickclack/blob/main/SPEC.md) — locked
   V1 decisions, milestones, open questions.
-
-## Status
-
-V1 is in flight. The vertical slice — workspaces, channels, Markdown messages,
-threads, realtime, reactions, search, uploads, DMs, magic-link auth, GitHub
-OAuth, guest-room moderation, Postgres, R2 uploads, and Docker — is
-implemented. Multi-node websocket fanout, federation, voice/video, and full
-Mattermost compatibility are intentionally out of scope.
-
-Made with ✦ and a little brine. The lobster is on duty.

@@ -1,7 +1,3 @@
-// Persisted user preference for opt-in browser notifications. The actual
-// browser permission is separate (Notification.permission). Both must
-// align before notifications fire.
-
 const STORAGE_PREFIX = "clickclack:browser-notifications-enabled:v1:";
 
 function storageKey(userID: string): string {
@@ -26,10 +22,4 @@ export function writeBrowserNotificationsEnabled(userID: string, enabled: boolea
   } catch {
     return false;
   }
-}
-
-export function browserNotificationsActive(userID: string): boolean {
-  if (!userID) return false;
-  if (typeof Notification === "undefined" || Notification.permission !== "granted") return false;
-  return readBrowserNotificationsEnabled(userID);
 }

@@ -6,25 +6,24 @@ description: Ways to get a ClickClack binary running — from-source, Docker, or
 # Install
 
 ClickClack ships as a single Go server binary that embeds the Svelte SPA and SQL
-migrations, plus optional desktop clients for macOS, Windows, and Linux. There
-are three sensible ways to install the server.
+migrations, plus optional desktop clients for macOS, Windows, and Linux.
 
 ## From source
 
-You'll need a recent Go and pnpm 12 (auto-managed via `corepack`).
+Use the [development prerequisites](development.md#prerequisites) and Node.js 24 or newer.
 
 ```sh
 git clone https://github.com/openclaw/clickclack.git
 cd clickclack
-pnpm install
+pnpm install --frozen-lockfile
 pnpm build
-go run ./apps/api/cmd/clickclack serve
-# open http://localhost:8080
+go run ./apps/api/cmd/clickclack serve --addr 127.0.0.1:8080
+# Open http://127.0.0.1:8080/app
 ```
 
 `pnpm build` builds the SPA + the TypeScript SDK and copies
 `apps/web/dist` into `apps/api/internal/webassets/dist` so `go:embed` can
-bake it into the binary. The Go build will fail without that step.
+bake it into the binary. Rebuild these assets after changing the frontend.
 
 To produce a standalone binary instead of `go run`:
 
@@ -49,7 +48,7 @@ tasks:
 
 ```sh
 docker run --rm -v clickclack-data:/app/data clickclack \
-  admin bootstrap --name "Peter" --email steipete@gmail.com
+  admin bootstrap --name "Ari" --email ari@example.test
 ```
 
 ## Pre-built binaries
@@ -92,11 +91,11 @@ and assets baked in. Data lives in whatever directory you pass to `--data`
 ```
 
 The desktop clients connect to that server; they do not replace or bundle it.
-See [Desktop apps](desktop.html) for native features, self-hosted server setup,
+See [Desktop apps](desktop.md) for native features, self-hosted server setup,
 preview installers, and local packaging commands.
 
 ## Next
 
-- [Quickstart](quickstart.html) — the first 5 minutes.
-- [Configuration](configuration.html) — flags, env vars, config file.
-- [Deployment](deployment.html) — reverse proxy, OAuth, backups.
+- [Quickstart](quickstart.md) — the first 5 minutes.
+- [Configuration](configuration.md) — flags, env vars, config file.
+- [Deployment](deployment.md) — reverse proxy, OAuth, backups.

@@ -44,13 +44,9 @@ type databaseStore interface {
 }
 
 func main() {
-	if err := run(); err != nil {
+	if err := runArgs(os.Args); err != nil {
 		log.Fatal(err)
 	}
-}
-
-func run() error {
-	return runArgs(os.Args)
 }
 
 func runArgs(args []string) error {

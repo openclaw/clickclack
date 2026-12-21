@@ -1,111 +1,73 @@
 ---
 title: Quickstart
-description: From a fresh clone to a running ClickClack instance with a real owner, a workspace, a channel, and a bot — in about five minutes.
+description: Start a local ClickClack server, create an owner, and post as a human and a bot.
 ---
 
 # Quickstart
 
-The smallest useful ClickClack: a real owner account, one workspace, one
-channel, a session token in your shell, a bot that posts a message. About five
-minutes.
+Run these commands from a [source checkout](install.md#from-source) in a POSIX shell with
+`jq`. Use a fresh local database so the first account is yours. An existing
+database keeps its original owner when you rerun `admin bootstrap`.
 
-## 1. Boot the server
+## Start the server
+
+In the first terminal, build the client and server and bind to loopback.
+The commands below use a separate directory under `data/`.
 
 ```sh
-pnpm install
+pnpm install --frozen-lockfile
 pnpm build
-go run ./apps/api/cmd/clickclack serve
+mkdir -p ./data
+go build -o ./data/clickclack ./apps/api/cmd/clickclack
+./data/clickclack serve --addr 127.0.0.1:8080 --data ./data/quickstart
 ```
 
-Open `http://localhost:8080` for the product website. Open
-`http://localhost:8080/app` for the chat app with a `Local Captain` user
-already signed in via the dev fallback. That's the empty-dev path — useful for
-poking around, not what you want long-term.
+Leave the server running. Open [the app](http://127.0.0.1:8080/app) for the
+sign-in screen. For a throwaway session that signs in automatically, use the
+[local demo](README.md#local-demo) in a separate directory instead.
 
-## 2. Replace the dev user with a real owner
+## Create an owner and sign in to the CLI
+
+In a second terminal at the repository root, bootstrap the owner, default
+workspace and `general` channel. Use the same data directory as the server.
 
 ```sh
-go run ./apps/api/cmd/clickclack admin bootstrap \
-  --name "Peter" --email steipete@gmail.com
-# prints usr_...
+export CLICKCLACK_SERVER=http://127.0.0.1:8080
+export CLICKCLACK_DATA=./data/quickstart
+OWNER=$(./data/clickclack admin bootstrap --name "Ari" --email ari@example.test)
+TOKEN=$(./data/clickclack admin magic-link create --email ari@example.test)
+SESSION=$(./data/clickclack login --magic-token "$TOKEN" --plain --no-store)
+unset TOKEN
 ```
 
-If the DB already has a user (the dev fallback created one),
-`bootstrap` returns that user's ID instead of making a new one. Reset
-by deleting `data/clickclack.db` if you want a clean slate.
+The one-time token signs in the CLI. The browser has its own session.
+`--no-store` keeps the session out of your saved CLI configuration.
 
-## 3. Mint a session
-
-Magic-link tokens are mintable from the CLI. Generate one and exchange it for
-a session token:
+## Post as the owner
 
 ```sh
-TOKEN=$(go run ./apps/api/cmd/clickclack admin magic-link create \
-  --email steipete@gmail.com --name "Peter")
-
-SESSION=$(go run ./apps/api/cmd/clickclack login \
-  --magic-token "$TOKEN" --plain --no-store)
-# prints ses_...
+CONTEXT=$(CLICKCLACK_TOKEN="$SESSION" ./data/clickclack status --channel general --json)
+WORKSPACE=$(printf '%s' "$CONTEXT" | jq -er .workspace.id)
+CHANNEL=$(printf '%s' "$CONTEXT" | jq -er .channel.id)
+CLICKCLACK_TOKEN="$SESSION" ./data/clickclack send --channel "$CHANNEL" "Hello from Ari"
 ```
 
-That `ses_...` is what bots and CLIs put in `Authorization: Bearer`. The
-browser already has it as the default `cc_session` cookie if you ran consume
-from the SPA. Production deployments can select a stable namespaced cookie.
+## Post as a bot
 
-To store the session for future CLI commands, omit `--no-store`.
-
-## 4. Make a workspace and a channel
-
-You can use the SPA, or hit the API directly:
+Create a service bot in the same workspace. The [SDK example](sdk.md)
+uses the bot's own token to post one message.
 
 ```sh
-WORKSPACE=$(curl -s -X POST http://localhost:8080/api/workspaces \
-  -H "authorization: Bearer $SESSION" \
-  -H 'content-type: application/json' \
-  -d '{"name":"Tide Pool"}' | jq -r .workspace.id)
-
-CHANNEL=$(curl -s -X POST "http://localhost:8080/api/workspaces/$WORKSPACE/channels" \
-  -H "authorization: Bearer $SESSION" \
-  -H 'content-type: application/json' \
-  -d '{"name":"general"}' | jq -r .channel.id)
-
-echo "workspace=$WORKSPACE channel=$CHANNEL"
+BOT=$(./data/clickclack admin bot create --workspace "$WORKSPACE" \
+  --created-by "$OWNER" --name "Demo bot" --handle demo-bot --scopes bot:write --plain)
+CLICKCLACK_URL="$CLICKCLACK_SERVER" CLICKCLACK_TOKEN="$BOT" \
+  CLICKCLACK_CHANNEL_ID="$CHANNEL" CLICKCLACK_TEXT="Hello from the bot" \
+  pnpm --filter @clickclack/example-bot start
+CLICKCLACK_TOKEN="$SESSION" ./data/clickclack messages list --channel "$CHANNEL"
+unset BOT SESSION CONTEXT OWNER WORKSPACE CHANNEL CLICKCLACK_SERVER CLICKCLACK_DATA
 ```
 
-## 5. Post your first message
-
-```sh
-go run ./apps/api/cmd/clickclack \
-  --server http://localhost:8080 \
-  --token "$SESSION" \
-  send --channel "$CHANNEL" "click. clack."
-
-curl -s -X POST "http://localhost:8080/api/channels/$CHANNEL/messages" \
-  -H "authorization: Bearer $SESSION" \
-  -H 'content-type: application/json' \
-  -d '{"body":"click. clack."}' | jq .message.body
-```
-
-Refresh the SPA — the message is there. Now hover it and click the thread
-icon to start a thread; replies stream live over the WebSocket.
-
-## 6. Run the bot example
-
-```sh
-CLICKCLACK_URL=http://localhost:8080 \
-CLICKCLACK_TOKEN="$SESSION" \
-CLICKCLACK_CHANNEL_ID="$CHANNEL" \
-CLICKCLACK_TEXT="clack from a bot" \
-pnpm --filter @clickclack/example-bot start
-```
-
-It posts a single message via the [TypeScript SDK](sdk.md). Use it as a
-template — the SDK is framework-neutral, so the same code runs in Node, Bun,
-Deno, browsers, or Cloudflare Workers.
-
-## Where to go next
-
-- [Architecture](architecture/overview.md) — how the parts fit.
-- [Realtime](features/realtime.md) — cursor recovery and event types.
-- [Auth](features/auth.md) — the five ways to identify a caller.
-- [Deployment](deployment.md) — running this for real, not just on a laptop.
+Check that both messages appear, then stop the server with Ctrl+C. Unsetting
+the variables clears the shell values. It does not revoke issued credentials.
+For a long-lived instance, review [authentication](features/auth.md),
+[bot installs](bot-installs.md), and [deployment](deployment.md).

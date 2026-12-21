@@ -1,18 +1,18 @@
 ---
 read_when:
   - changing backend storage, realtime events, auth, or embedded serving
-  - adding a second database implementation
+  - updating a database adapter
 ---
 
 # Architecture Overview
 
-ClickClack ships as one Go binary serving a Svelte SPA, JSON API, websocket
-endpoint, embedded SQLite migrations, local SQLite data, and local upload
-files.
+The Go server embeds the Svelte web app and database migrations. It serves
+the JSON API, WebSocket endpoint and uploads. SQLite and local files are the
+defaults. You can also use PostgreSQL for durable state and R2 for uploads.
 
-Durable state lives in SQLite. WebSockets are an update pipe only; clients
-recover missed durable events through `GET /api/realtime/events?after_cursor=...`
-or by reconnecting the websocket with a cursor.
+The database stores the event log. Clients recover missed events through
+`GET /api/realtime/events?after_cursor=...` or reconnect to the WebSocket
+with a cursor.
 
 ## Layers
 
@@ -26,7 +26,9 @@ or by reconnecting the websocket with a cursor.
   and JSON export between SQLite and PostgreSQL. Each adapter authorizes the
   conversation before paging and hydrates attachments, threads and reactions.
 - `apps/api/internal/store/sqlite` — SQLite implementation, embedded SQL
-  migrations, search/FTS, backup, JSON export.
+  migrations, full-text search, backup and JSON export.
+- `apps/api/internal/store/postgres` — PostgreSQL implementation, embedded
+  migrations, full-text search and JSON export.
 - `apps/api/internal/realtime` — in-process workspace event hub (`Hub`).
 - `apps/api/internal/config` — flag/env/file resolution.
 - `apps/api/internal/webassets` — `go:embed` for the built SPA.
@@ -37,9 +39,8 @@ or by reconnecting the websocket with a cursor.
 
 ## Storage rules
 
-- SQLite uses `modernc.org/sqlite` and WAL.
-- Foreign keys on; `busy_timeout=5000`.
-- Single writer discipline: `db.SetMaxOpenConns(1)`.
+- SQLite uses `modernc.org/sqlite` with WAL, foreign keys, a five-second busy
+  timeout and one connection (`db.SetMaxOpenConns(1)`).
 - Transactions stay short. Outbox `events` rows are inserted in the same
   commit as the durable write that produced them, so subscribers can't see a
   message that isn't in the DB.

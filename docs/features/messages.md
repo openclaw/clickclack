@@ -96,7 +96,8 @@ It leaves text, attachment and quote drafts, open GIF pickers, autocomplete,
 modified arrow keys, and input-method composition alone. When the loaded history
 has newer messages available, return to the latest messages first. An existing
 edit is revealed without discarding its draft. Saving or cancelling an edit
-started or resumed with `Up` returns focus to the composer.
+started or resumed with `Up` returns focus to the composer. Editing the newest
+reply in a live thread keeps incoming replies in view.
 
 Editing is inline and preserves the exact draft sent to `PATCH`; the server
 continues to own boundary-whitespace normalization. `Ctrl+Enter` or

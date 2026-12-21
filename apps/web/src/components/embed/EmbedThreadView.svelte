@@ -111,7 +111,7 @@
     const current = () => scope === route?.target_id && thread.isCurrent(selection) &&
       editController.session(scope)?.generation === session.generation;
     if (!current()) return;
-    if (!await thread.target({ messageID: session.messageID, threadSeq: session.threadSeq }, current)) return;
+    if (!await thread.revealEdit(session, current)) return;
     for (let attempt = 0; attempt < 4; attempt += 1) {
       await tick();
       if (!current()) return;

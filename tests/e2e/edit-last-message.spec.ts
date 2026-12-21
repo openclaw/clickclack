@@ -231,6 +231,28 @@ for (const surface of ["channel", "embedded channel"] as const) {
 }
 
 for (const surface of ["thread", "embedded thread"] as const) {
+  test(`Up keeps a live ${surface} following the latest reply`, async ({ page }) => {
+    const { root, replies, workspace } = await longThread(page, 25);
+    if (surface === "embedded thread") {
+      await page.goto(`/embed/thread/${workspace.route_id}/${root.route_id}`);
+    }
+    const reply = (id: string) => page.locator(`.reply[data-message-id="${id}"]`);
+    const latest = reply(replies.at(-1).id);
+    await expectInsideThread(latest, page);
+    const composer = page.getByLabel("Reply body", { exact: true });
+    await composer.press("ArrowUp");
+    const editor = latest.getByRole("textbox", { name: "Edit message", exact: true });
+    await expect(editor).toBeFocused();
+    await editor.press("Escape");
+    await expect(composer).toBeFocused();
+    const response = await page.request.post(`/api/messages/${root.id}/thread/replies`, {
+      data: { body: "New arrival" },
+    });
+    expect(response.ok()).toBe(true);
+    await expectInsideThread(reply((await response.json()).message.id), page);
+    await expect(page.getByRole("button", { name: "Jump to latest" })).toHaveCount(0);
+  });
+
   test(`Up leaves an older ${surface} history window alone`, async ({ page }) => {
     test.setTimeout(90_000);
     const { root, replies, workspace } = await longThread(page);

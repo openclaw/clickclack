@@ -899,7 +899,8 @@ export interface paths {
     get?: never;
     put?: never;
     post?: never;
-    delete?: never;
+    /** Permanently delete one archived channel as its human workspace owner */
+    delete: operations["deleteChannel"];
     options?: never;
     head?: never;
     patch: operations["updateChannel"];
@@ -1929,6 +1930,14 @@ export interface components {
     CreateTopicRequest: {
       channel_id?: string;
       name: string;
+    };
+    DeleteChannelRequest: {
+      confirm_channel_id: string;
+      confirm_name: string;
+    };
+    DeleteChannelResponse: {
+      deleted: boolean;
+      cleanup_pending: boolean;
     };
     UpdateChannelRequest: {
       name?: string;
@@ -4624,6 +4633,53 @@ export interface operations {
     responses: {
       /** @description Revoked connected account */
       200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  deleteChannel: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        channel_id: components["parameters"]["channel_id"];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["DeleteChannelRequest"];
+      };
+    };
+    responses: {
+      /** @description Channel deleted, with physical upload cleanup status */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["DeleteChannelResponse"];
+        };
+      };
+      /** @description Human workspace owner required */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Channel not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Stale confirmation, active channel or protected channel */
+      409: {
         headers: {
           [name: string]: unknown;
         };

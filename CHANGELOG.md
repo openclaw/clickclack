@@ -2,8 +2,15 @@
 
 ## Unreleased
 
-- Workspace owners can permanently delete an archived channel after confirming its ID and name. Shared files stay available and connected clients leave the deleted channel. Thanks @tre1d.
+## 0.12.0 - 2026-12-21
 
+**Highlights:** Workspace owners can now permanently delete archived channels. This release also fixes a security issue in the desktop packager’s property-list parser.
+
+**Before upgrading**, take a database backup. PostgreSQL migration 0041 protects shared uploads during channel deletion. SQLite migration 0048 adds indexes for deletion.
+
+Archive the channel first, then confirm its current name and ID in Channel settings. **Deletion is permanent. There is no undo.**
+
+- Workspace owners can permanently delete an archived channel after confirming its ID and name. Shared files stay available and connected clients leave the deleted channel. Thanks @tre1d.
 - Update the desktop packager's property-list parser to a patched release.
 - Development: use the tiny AWS Crabbox class and automatic root disk sizing for routine checks.
 

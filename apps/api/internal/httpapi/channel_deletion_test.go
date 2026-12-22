@@ -193,6 +193,7 @@ func testChannelDeletion(t *testing.T, st store.Store, db *sql.DB) {
 	check(err)
 	removedCursor := archive(ch).Cursor
 	endpoint := server.URL + "/api/channels/" + ch.ID
+	expectStatusAsUser(t, people["outsider"].ID, "GET", endpoint+"/messages?limit=100", nil, http.StatusNotFound)
 	body := func(id, name string) *strings.Reader {
 		return strings.NewReader(fmt.Sprintf(`{"confirm_channel_id":%q,"confirm_name":%q}`, id, name))
 	}
@@ -286,6 +287,7 @@ func testChannelDeletion(t *testing.T, st store.Store, db *sql.DB) {
 	}
 	expectStatus(t, "GET", server.URL+"/api/uploads/"+files["private"].ID, nil, 404)
 	expectStatus(t, "GET", server.URL+"/api/messages/"+root.ID, nil, 404)
+	expectStatus(t, "GET", endpoint+"/messages?limit=100", nil, http.StatusNotFound)
 	expectStatus(t, "DELETE", endpoint, body(ch.ID, ch.Name), 404)
 	jobs, err := st.ListPendingUploadCleanups(ctx, 10)
 	check(err)

@@ -84,6 +84,9 @@ message, thread, and realtime endpoints listed above.
   budgets surface as `429`.
 - An unknown message ID, or one the caller cannot see, surfaces as `404` with
   `message not found` on the `/api/messages/{id}` routes.
+- For a signed-in user, `GET /api/channels/{id}/messages` returns `404` with
+  `channel not found` if the channel is missing or the user is outside the
+  workspace. A reconnecting embed can then clear deleted history and stop retrying.
 
 ## SDK
 

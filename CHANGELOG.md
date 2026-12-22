@@ -11,6 +11,7 @@
 Archive the channel first, then confirm its current name and ID in Channel settings. **Deletion is permanent. There is no undo.**
 
 - Workspace owners can permanently delete an archived channel after confirming its ID and name. Shared files stay available and connected clients leave the deleted channel. Thanks @tre1d.
+- Clear deleted channel history in reconnecting embeds. History requests from signed-in users now return 404 for missing channels and channels outside their workspaces.
 - Update the desktop packager's property-list parser to a patched release.
 - Development: use the tiny AWS Crabbox class and automatic root disk sizing for routine checks.
 

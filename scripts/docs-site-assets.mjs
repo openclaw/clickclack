@@ -155,9 +155,9 @@ main{min-width:0;padding:32px clamp(20px,4.5vw,60px) 96px;max-width:1200px;margi
 :root[data-theme="dark"] .home-cta .btn-primary{background:var(--coral);border-color:var(--coral);color:#0c0805;box-shadow:0 0 0 1px rgba(255,255,255,.12),0 10px 22px -10px var(--coral)}
 :root[data-theme="dark"] .home-cta .btn-primary:hover{background:#ff9a8b;border-color:#ff9a8b;color:#0c0805}
 .home-cta .btn-ghost{padding:11px 17px}
-.home-install{display:flex;align-items:center;gap:12px;background:var(--code-bg);color:var(--code-fg);border-radius:9px;padding:10px 10px 10px 16px;font:500 .9rem/1.2 "JetBrains Mono","SF Mono",ui-monospace,monospace;max-width:36em;border:1px solid var(--code-border);box-shadow:0 6px 18px -10px rgba(60,28,12,.4)}
+.home-install{display:flex;align-items:center;gap:12px;background:var(--code-bg);color:var(--code-fg);border-radius:9px;padding:10px 10px 10px 16px;font:500 .9rem/1.2 "JetBrains Mono","SF Mono",ui-monospace,monospace;max-width:min(36em,100%);border:1px solid var(--code-border);box-shadow:0 6px 18px -10px rgba(60,28,12,.4)}
 .home-install .prompt{color:var(--coral);user-select:none;flex:0 0 auto}
-.home-install code{flex:1;background:transparent;border:0;color:var(--code-fg);font:inherit;padding:0;white-space:pre;overflow:hidden;text-overflow:ellipsis}
+.home-install code{flex:1;background:transparent;border:0;color:var(--code-fg);font:inherit;padding:0;white-space:pre-wrap;overflow-wrap:anywhere}
 .home-install .copy{flex:0 0 auto;background:rgba(255,255,255,.08);color:var(--code-fg);border:1px solid rgba(255,255,255,.16);border-radius:6px;padding:5px 11px;font:600 .72rem/1 "Inter",sans-serif;cursor:pointer;letter-spacing:.04em;transition:background .15s,border-color .15s}
 .home-install .copy:hover{background:rgba(255,255,255,.16)}
 .home-install .copy.copied{background:var(--coral);border-color:var(--coral)}
@@ -210,7 +210,9 @@ body:not(.home) .doc>h1:first-child{display:none}
 .doc pre .hl-cmd{color:var(--hl-keyword);font-weight:600}
 .doc blockquote{margin:1.4em 0;padding:12px 16px;border-left:3px solid var(--coral);background:var(--coral-soft);border-radius:0 9px 9px 0;color:var(--text)}
 .doc blockquote p:last-child{margin-bottom:0}
-.doc table{width:100%;border-collapse:collapse;margin:1.2em 0;font-size:.92em;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.doc .table-scroll{max-width:100%;overflow-x:auto;margin:1.2em 0}
+.doc .table-scroll:focus-visible{outline:2px solid var(--coral);outline-offset:2px}
+.doc table{width:100%;border-collapse:collapse;font-size:.92em;border:1px solid var(--line);border-radius:9px;overflow:hidden}
 .doc th,.doc td{border-bottom:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
 .doc tr:last-child td{border-bottom:0}
 .doc th{font-weight:700;color:var(--ink);background:var(--shell);border-bottom:1px solid var(--line);font-size:.86em;letter-spacing:.01em;text-transform:uppercase}
@@ -278,6 +280,26 @@ document.querySelectorAll('[data-theme-toggle]').forEach(btn=>{btn.addEventListe
 const systemDark=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)');
 function onSystemChange(e){if(storedTheme())return;applyTheme(e.matches?'dark':'light')}
 if(systemDark){if(systemDark.addEventListener)systemDark.addEventListener('change',onSystemChange);else if(systemDark.addListener)systemDark.addListener(onSystemChange)}
+if(typeof ResizeObserver!=='undefined'){
+  const tableObserver=new ResizeObserver(entries=>{
+    for(const {target} of entries){
+      const box=target.closest('.table-scroll');
+      if(box.scrollWidth>box.clientWidth){
+        box.tabIndex=0;
+        box.setAttribute('role','region');
+        box.setAttribute('aria-label','Scrollable table');
+      }else{
+        box.removeAttribute('tabindex');
+        box.removeAttribute('role');
+        box.removeAttribute('aria-label');
+      }
+    }
+  });
+  document.querySelectorAll('.table-scroll').forEach(box=>{
+    tableObserver.observe(box);
+    tableObserver.observe(box.querySelector('table'));
+  });
+}
 const sidebar=document.querySelector('.sidebar');
 const toggle=document.querySelector('.nav-toggle');
 const mobileNav=window.matchMedia('(max-width: 900px)');

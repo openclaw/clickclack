@@ -139,6 +139,8 @@ gate, whose 85% aggregate still covers internal request and business logic.
 Browser and Docker jobs build their own inputs and
 start independently of the language checks.
 
+The docs generator wraps Markdown tables in a horizontally scrollable region. On narrow screens, swipe the table or focus it and use the arrow keys to reach the last column.
+
 Documentation pull requests build and upload the Pages artifact without
 deploying it. On `main`, a separate deployment job waits for that build to
 finish before publishing, avoiding the same-job artifact discovery race.

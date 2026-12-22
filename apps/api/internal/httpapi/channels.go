@@ -142,7 +142,7 @@ func (s *Server) deleteChannel(w http.ResponseWriter, r *http.Request) {
 	})
 	switch {
 	case errors.Is(err, sql.ErrNoRows):
-		writeError(w, http.StatusNotFound, errors.New("channel not found"))
+		writeError(w, http.StatusNotFound, errChannelNotFound)
 		return
 	case errors.Is(err, store.ErrChannelDeletion):
 		writeError(w, http.StatusConflict, err)

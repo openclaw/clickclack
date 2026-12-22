@@ -2360,6 +2360,18 @@ export interface components {
         };
       };
     };
+    /** @description Channel missing or in a workspace the caller does not belong to */
+    ChannelNotFound: {
+      headers: {
+        [name: string]: unknown;
+      };
+      content: {
+        "application/json": {
+          /** @enum {string} */
+          error: "channel not found";
+        };
+      };
+    };
   };
   parameters: {
     workspace_id: string;
@@ -2395,6 +2407,7 @@ export interface operations {
           "application/json": components["schemas"]["ChannelAudience"];
         };
       };
+      404: components["responses"]["ChannelNotFound"];
     };
   };
   setChannelAudience: {
@@ -2424,6 +2437,7 @@ export interface operations {
           };
         };
       };
+      404: components["responses"]["ChannelNotFound"];
     };
   };
   listPersonalFollowups: {
@@ -4695,6 +4709,7 @@ export interface operations {
         };
         content?: never;
       };
+      404: components["responses"]["ChannelNotFound"];
     };
   };
   listMessages: {
@@ -4726,18 +4741,7 @@ export interface operations {
           "application/json": components["schemas"]["MessagePage"];
         };
       };
-      /** @description Channel missing or outside the signed-in user’s workspaces */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            /** @enum {string} */
-            error: "channel not found";
-          };
-        };
-      };
+      404: components["responses"]["ChannelNotFound"];
     };
   };
   createMessage: {
@@ -4769,6 +4773,7 @@ export interface operations {
         };
         content?: never;
       };
+      404: components["responses"]["ChannelNotFound"];
     };
   };
   getChannelNotificationSettings: {
@@ -4791,6 +4796,7 @@ export interface operations {
           "application/json": components["schemas"]["ChannelNotificationSettings"];
         };
       };
+      404: components["responses"]["ChannelNotFound"];
     };
   };
   updateChannelNotificationSettings: {
@@ -4817,6 +4823,7 @@ export interface operations {
           "application/json": components["schemas"]["ChannelNotificationSettings"];
         };
       };
+      404: components["responses"]["ChannelNotFound"];
     };
   };
   markChannelRead: {
@@ -4841,6 +4848,7 @@ export interface operations {
         };
         content?: never;
       };
+      404: components["responses"]["ChannelNotFound"];
     };
   };
   listPinnedMessages: {
@@ -4867,6 +4875,7 @@ export interface operations {
           };
         };
       };
+      404: components["responses"]["ChannelNotFound"];
     };
   };
   pinMessage: {
@@ -4893,6 +4902,7 @@ export interface operations {
           "application/json": components["schemas"]["PinMessageResponse"];
         };
       };
+      404: components["responses"]["ChannelNotFound"];
     };
   };
   unpinMessage: {
@@ -4915,6 +4925,18 @@ export interface operations {
         content: {
           "application/json": {
             event: components["schemas"]["Event"];
+          };
+        };
+      };
+      /** @description Channel or pinned message not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {string} */
+            error: "channel not found" | "pinned message not found";
           };
         };
       };
@@ -5631,6 +5653,7 @@ export interface operations {
         };
         content?: never;
       };
+      404: components["responses"]["ChannelNotFound"];
     };
   };
   slashCommand: {
@@ -5655,6 +5678,7 @@ export interface operations {
         };
         content?: never;
       };
+      404: components["responses"]["ChannelNotFound"];
     };
   };
 }

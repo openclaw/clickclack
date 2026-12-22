@@ -34,12 +34,12 @@ func (s *Server) listMessages(w http.ResponseWriter, r *http.Request) {
 		}
 		page.TopicID = strings.TrimSpace(values[0])
 	}
-	if !s.requireBotChannelWorkspace(w, r, act, chi.URLParam(r, "channel_id")) {
+	if act.botTokenID != "" && !s.requireBotChannelWorkspace(w, r, act, chi.URLParam(r, "channel_id")) {
 		return
 	}
 	messages, err := s.store.ListMessages(r.Context(), chi.URLParam(r, "channel_id"), act.user.ID, page)
 	if errors.Is(err, sql.ErrNoRows) {
-		writeError(w, http.StatusNotFound, errors.New("channel not found"))
+		writeError(w, http.StatusNotFound, errChannelNotFound)
 		return
 	}
 	writeMessagePage(w, messages, err)

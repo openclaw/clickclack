@@ -32,6 +32,8 @@ var ErrInvalidEventDeliveryCursor = errors.New("invalid or stale event delivery 
 // a write. HTTP callers surface it as a 403 or 429 depending on the rule.
 var ErrModerationRestricted = errors.New("moderation restriction")
 
+var ErrChannelDeletion = errors.New("cannot delete channel")
+
 // ErrChannelArchived is returned when a post targets an archived channel.
 var ErrChannelArchived = errors.New("channel is archived; choose an active channel or ask a workspace owner to restore it")
 
@@ -934,6 +936,13 @@ type CreateChannelInput struct {
 	SidebarSection  string
 }
 
+type DeleteChannelInput struct {
+	ChannelID        string
+	ActorUserID      string
+	ConfirmChannelID string
+	ConfirmName      string
+}
+
 type UpdateChannelInput struct {
 	ChannelID       string
 	UserID          string
@@ -1351,6 +1360,7 @@ type Store interface {
 	SetChannelAudience(ctx context.Context, channelID, userID string, audience ChannelAudience) (ChannelAudience, Event, error)
 	GetChannel(ctx context.Context, channelID, userID string) (Channel, error)
 	CreateChannel(ctx context.Context, input CreateChannelInput) (Channel, Event, error)
+	DeleteChannel(ctx context.Context, input DeleteChannelInput) ([]PendingUploadCleanup, Event, error)
 	UpdateChannel(ctx context.Context, input UpdateChannelInput) (Channel, Event, error)
 	ListTopics(ctx context.Context, workspaceID, requesterID string) ([]Topic, error)
 	CreateTopic(ctx context.Context, input CreateTopicInput) (Topic, error)

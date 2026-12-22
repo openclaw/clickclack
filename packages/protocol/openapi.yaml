@@ -1295,6 +1295,30 @@ paths:
         "200":
           description: Revoked connected account
   /api/channels/{channel_id}:
+    delete:
+      operationId: deleteChannel
+      summary: Permanently delete one archived channel as its human workspace owner
+      parameters:
+        - $ref: "#/components/parameters/channel_id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DeleteChannelRequest"
+      responses:
+        "200":
+          description: Channel deleted, with physical upload cleanup status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeleteChannelResponse"
+        "403":
+          description: Human workspace owner required
+        "404":
+          description: Channel not found
+        "409":
+          description: Stale confirmation, active channel or protected channel
     patch:
       operationId: updateChannel
       parameters:
@@ -3149,6 +3173,22 @@ components:
         name:
           type: string
           maxLength: 80
+    DeleteChannelRequest:
+      type: object
+      required: [confirm_channel_id, confirm_name]
+      properties:
+        confirm_channel_id:
+          type: string
+        confirm_name:
+          type: string
+    DeleteChannelResponse:
+      type: object
+      required: [deleted, cleanup_pending]
+      properties:
+        deleted:
+          type: boolean
+        cleanup_pending:
+          type: boolean
     UpdateChannelRequest:
       type: object
       properties:

@@ -125,6 +125,27 @@ func (q *Queries) ChannelAudienceAllowed(ctx context.Context, arg ChannelAudienc
 	return count, err
 }
 
+const channelDeletionOwner = `-- name: ChannelDeletionOwner :one
+SELECT wm.user_id FROM workspace_members wm
+JOIN users u ON u.id = wm.user_id
+JOIN workspaces w ON w.id = wm.workspace_id
+WHERE w.id = $1 AND wm.user_id = $2
+  AND wm.role = 'owner' AND u.kind = 'human'
+FOR NO KEY UPDATE OF wm, w
+`
+
+type ChannelDeletionOwnerParams struct {
+	WorkspaceID string `json:"workspace_id"`
+	UserID      string `json:"user_id"`
+}
+
+func (q *Queries) ChannelDeletionOwner(ctx context.Context, arg ChannelDeletionOwnerParams) (string, error) {
+	row := q.db.QueryRowContext(ctx, channelDeletionOwner, arg.WorkspaceID, arg.UserID)
+	var user_id string
+	err := row.Scan(&user_id)
+	return user_id, err
+}
+
 const channelLastSeq = `-- name: ChannelLastSeq :one
 SELECT CAST(COALESCE(MAX(channel_seq), 0) AS BIGINT) AS last_seq
 FROM messages
@@ -250,6 +271,28 @@ func (q *Queries) ClearMemberTimeout(ctx context.Context, arg ClearMemberTimeout
 		arg.UserID,
 	)
 	return err
+}
+
+const countChannelEvents = `-- name: CountChannelEvents :one
+SELECT COUNT(*) FROM events WHERE channel_id = $1
+`
+
+func (q *Queries) CountChannelEvents(ctx context.Context, channelID sql.NullString) (int64, error) {
+	row := q.db.QueryRowContext(ctx, countChannelEvents, channelID)
+	var count int64
+	err := row.Scan(&count)
+	return count, err
+}
+
+const countChannelMessages = `-- name: CountChannelMessages :one
+SELECT COUNT(*) FROM messages WHERE channel_id = $1
+`
+
+func (q *Queries) CountChannelMessages(ctx context.Context, channelID sql.NullString) (int64, error) {
+	row := q.db.QueryRowContext(ctx, countChannelMessages, channelID)
+	var count int64
+	err := row.Scan(&count)
+	return count, err
 }
 
 const countDesktopOAuthGrants = `-- name: CountDesktopOAuthGrants :one
@@ -511,6 +554,18 @@ func (q *Queries) DeleteAllBotWorkspaceMemberships(ctx context.Context, botUserI
 	return result.RowsAffected()
 }
 
+const deleteArchivedChannel = `-- name: DeleteArchivedChannel :execrows
+DELETE FROM channels WHERE id = $1 AND archived_at IS NOT NULL
+`
+
+func (q *Queries) DeleteArchivedChannel(ctx context.Context, channelID string) (int64, error) {
+	result, err := q.db.ExecContext(ctx, deleteArchivedChannel, channelID)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected()
+}
+
 const deleteBotCommandsForBot = `-- name: DeleteBotCommandsForBot :exec
 DELETE FROM bot_commands
 WHERE workspace_id = $1
@@ -561,6 +616,15 @@ func (q *Queries) DeleteBotSetupCodesForWorkspaceBot(ctx context.Context, arg De
 	return result.RowsAffected()
 }
 
+const deleteChannelEvents = `-- name: DeleteChannelEvents :exec
+DELETE FROM events WHERE channel_id = $1
+`
+
+func (q *Queries) DeleteChannelEvents(ctx context.Context, channelID sql.NullString) error {
+	_, err := q.db.ExecContext(ctx, deleteChannelEvents, channelID)
+	return err
+}
+
 const deleteDesktopOAuthGrant = `-- name: DeleteDesktopOAuthGrant :execrows
 DELETE FROM desktop_oauth_grants
 WHERE id = $1 AND grant_hash = $2
@@ -577,6 +641,53 @@ func (q *Queries) DeleteDesktopOAuthGrant(ctx context.Context, arg DeleteDesktop
 		return 0, err
 	}
 	return result.RowsAffected()
+}
+
+const deleteExclusiveChannelUploads = `-- name: DeleteExclusiveChannelUploads :many
+DELETE FROM uploads
+WHERE id IN (
+  SELECT ma.upload_id FROM message_attachments ma JOIN messages m ON m.id = ma.message_id
+  WHERE m.channel_id = $1
+)
+AND NOT EXISTS (
+  SELECT 1 FROM message_attachments ma JOIN messages m ON m.id = ma.message_id
+  WHERE ma.upload_id = uploads.id AND (m.channel_id IS NULL OR m.channel_id <> $1)
+)
+AND id NOT IN (
+  SELECT unnest(clickclack_upload_ids(m.body || ' ' || m.quoted_body_snapshot)) FROM messages m
+  WHERE m.channel_id IS NULL OR m.channel_id <> $1
+  UNION ALL
+  SELECT unnest(clickclack_upload_ids(u.avatar_url)) FROM users u
+  UNION ALL
+  SELECT unnest(clickclack_upload_ids(w.icon_url)) FROM workspaces w
+  UNION ALL
+  SELECT unnest(clickclack_upload_ids(c.external_url)) FROM channels c
+  WHERE c.id <> $1 AND c.external_url IS NOT NULL
+)
+RETURNING storage_path
+`
+
+func (q *Queries) DeleteExclusiveChannelUploads(ctx context.Context, channelID sql.NullString) ([]string, error) {
+	rows, err := q.db.QueryContext(ctx, deleteExclusiveChannelUploads, channelID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []string
+	for rows.Next() {
+		var storage_path string
+		if err := rows.Scan(&storage_path); err != nil {
+			return nil, err
+		}
+		items = append(items, storage_path)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
 }
 
 const deleteExpiredBotSetupCodes = `-- name: DeleteExpiredBotSetupCodes :execrows
@@ -2314,6 +2425,19 @@ func (q *Queries) GetWorkspaceForSetupClaim(ctx context.Context, workspaceID str
 		&i.CreatedAt,
 	)
 	return i, err
+}
+
+const hasExternalChannelQuotes = `-- name: HasExternalChannelQuotes :one
+SELECT EXISTS(SELECT 1 FROM messages m JOIN messages source ON source.id = m.quoted_message_id
+              WHERE source.channel_id = $1
+                AND (m.channel_id IS NULL OR m.channel_id <> source.channel_id))
+`
+
+func (q *Queries) HasExternalChannelQuotes(ctx context.Context, channelID sql.NullString) (bool, error) {
+	row := q.db.QueryRowContext(ctx, hasExternalChannelQuotes, channelID)
+	var exists bool
+	err := row.Scan(&exists)
+	return exists, err
 }
 
 const hideDirectConversation = `-- name: HideDirectConversation :exec
@@ -5654,6 +5778,29 @@ func (q *Queries) LockChannelForUpdate(ctx context.Context, channelID string) (s
 	return id, err
 }
 
+const lockChannelForWrite = `-- name: LockChannelForWrite :one
+SELECT workspace_id FROM channels WHERE id = $1 FOR KEY SHARE
+`
+
+func (q *Queries) LockChannelForWrite(ctx context.Context, channelID string) (string, error) {
+	row := q.db.QueryRowContext(ctx, lockChannelForWrite, channelID)
+	var workspace_id string
+	err := row.Scan(&workspace_id)
+	return workspace_id, err
+}
+
+const lockChannelUploads = `-- name: LockChannelUploads :exec
+SELECT id FROM uploads WHERE id IN (
+  SELECT ma.upload_id FROM message_attachments ma JOIN messages m ON m.id = ma.message_id
+  WHERE m.channel_id = $1
+) ORDER BY id FOR UPDATE
+`
+
+func (q *Queries) LockChannelUploads(ctx context.Context, channelID sql.NullString) error {
+	_, err := q.db.ExecContext(ctx, lockChannelUploads, channelID)
+	return err
+}
+
 const lockEventRecipient = `-- name: LockEventRecipient :one
 SELECT id FROM users WHERE id = $1 FOR KEY SHARE
 `
@@ -5691,11 +5838,18 @@ func (q *Queries) LockIdentityProviderSubject(ctx context.Context, arg LockIdent
 }
 
 const lockMessageForPinning = `-- name: LockMessageForPinning :one
-SELECT id FROM messages WHERE id = $1 FOR UPDATE
+SELECT id FROM messages
+WHERE id = $1 AND channel_id = $2
+FOR UPDATE
 `
 
-func (q *Queries) LockMessageForPinning(ctx context.Context, messageID string) (string, error) {
-	row := q.db.QueryRowContext(ctx, lockMessageForPinning, messageID)
+type LockMessageForPinningParams struct {
+	MessageID string         `json:"message_id"`
+	ChannelID sql.NullString `json:"channel_id"`
+}
+
+func (q *Queries) LockMessageForPinning(ctx context.Context, arg LockMessageForPinningParams) (string, error) {
+	row := q.db.QueryRowContext(ctx, lockMessageForPinning, arg.MessageID, arg.ChannelID)
 	var id string
 	err := row.Scan(&id)
 	return id, err
@@ -5892,6 +6046,18 @@ func (q *Queries) MembershipRolesForUpdate(ctx context.Context, arg MembershipRo
 		return nil, err
 	}
 	return items, nil
+}
+
+const otherChannelExists = `-- name: OtherChannelExists :one
+SELECT EXISTS(SELECT 1 FROM channels c JOIN channels other ON other.workspace_id = c.workspace_id
+              WHERE c.id = $1 AND other.id <> c.id)
+`
+
+func (q *Queries) OtherChannelExists(ctx context.Context, channelID string) (bool, error) {
+	row := q.db.QueryRowContext(ctx, otherChannelExists, channelID)
+	var exists bool
+	err := row.Scan(&exists)
+	return exists, err
 }
 
 const pinMessage = `-- name: PinMessage :execrows
@@ -6132,6 +6298,32 @@ type RecordChannelAudienceAuditParams struct {
 
 func (q *Queries) RecordChannelAudienceAudit(ctx context.Context, arg RecordChannelAudienceAuditParams) error {
 	_, err := q.db.ExecContext(ctx, recordChannelAudienceAudit,
+		arg.ID,
+		arg.WorkspaceID,
+		arg.ActorUserID,
+		arg.ChannelID,
+		arg.MetadataJson,
+		arg.CreatedAt,
+	)
+	return err
+}
+
+const recordChannelDeletionAudit = `-- name: RecordChannelDeletionAudit :exec
+INSERT INTO audit_log_entries(id,workspace_id,actor_user_id,action,target_type,target_id,metadata_json,created_at)
+VALUES($1,$2,$3,'channel.deleted','channel',$4,$5,$6)
+`
+
+type RecordChannelDeletionAuditParams struct {
+	ID           string `json:"id"`
+	WorkspaceID  string `json:"workspace_id"`
+	ActorUserID  string `json:"actor_user_id"`
+	ChannelID    string `json:"channel_id"`
+	MetadataJson string `json:"metadata_json"`
+	CreatedAt    string `json:"created_at"`
+}
+
+func (q *Queries) RecordChannelDeletionAudit(ctx context.Context, arg RecordChannelDeletionAuditParams) error {
+	_, err := q.db.ExecContext(ctx, recordChannelDeletionAudit,
 		arg.ID,
 		arg.WorkspaceID,
 		arg.ActorUserID,

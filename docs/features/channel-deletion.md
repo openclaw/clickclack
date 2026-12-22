@@ -1,79 +1,96 @@
-# Permanent channel deletion contract
+# Permanent channel deletion
 
-Permanent channel deletion is not available yet. Until this contract has an
-implementation and passing SQLite, PostgreSQL and connected-client proofs, use
-channel archiving. Do not purge a running server's database manually.
+A signed-in human workspace owner can delete one archived channel. In
+**Channel settings**, select **Delete channel**, type the current channel name
+(without `#`) and immutable channel ID, then select **Delete permanently**.
+There is no undo. Archive the channel instead if you may need its history.
 
-The first implementation will delete one archived channel. It will not change
-`DELETE /api/messages/{id}`: individual message deletion keeps cursor-stable
-tombstones. Individual message purge requires its own retention decision.
+## API and safeguards
 
-## Authority and confirmation
+Send the internal ID in both the path and the confirmation. Use `name`, even
+when the channel has a different display title.
 
-Only a signed-in human workspace owner may permanently delete a channel. Bot
-tokens, moderators, ordinary members, guests and outsiders must be refused.
-The request must explicitly confirm the immutable channel ID and current channel
-name. Require the channel to be archived first so a mistaken deletion cannot
-silently race active conversation. Recheck all conditions in the deletion
-transaction. A stale name or unarchived channel must fail without side effects.
+```http
+DELETE /api/channels/chn_example
+Content-Type: application/json
 
-Protect the reserved guest channel, the workspace's last channel, and externally
-managed channels. The owner must retire an external integration's channel mapping
-before the channel becomes eligible. Refuse unsupported references rather than
-leaving an integration pointed at a deleted room.
+{"confirm_channel_id":"chn_example","confirm_name":"launch-room"}
+```
+
+The server rechecks the owner's role, the archived state and both confirmation
+values inside the deletion transaction. Bot tokens, moderators, members, guests
+and outsiders cannot delete channels. A stale name, wrong ID, active channel or
+protected channel returns HTTP 409 without changing the channel.
+
+The reserved guest channel and the workspace's last channel are protected.
+Retire any external integration mapping first. Clear `external_managed` and
+`external_ref` only after the integration has stopped using the channel.
 
 ## Content and retention
 
-Delete channel messages (including replies and tombstones), thread state,
-reactions, pins, read cursors, notification preferences, explicit membership,
-channel-scoped topics and channel route IDs in one transaction. Remove channel
-content from search and delete durable events that contain its content. Do not
-renumber any surviving message sequence or event cursor. A deleted route must
-never resolve to a newly created channel with the same name.
+The transaction removes roots, replies, tombstones, quote snapshots, thread
+state, reactions, pins, personal follow-ups, read cursors, notification settings,
+explicit membership, channel topics, search entries and channel events. An
+outside message quoting this channel blocks deletion. Cross-channel quotes
+would need a redaction policy before that restriction could change.
 
-Retain a metadata-only workspace audit record with actor ID, channel ID, former
-name, deletion time and counts. It must contain no message bodies, filenames,
-quote snapshots or event payloads. Existing audit records retain their normal
-workspace lifetime. The API is not a guarantee of erasure from backups, browser
-caches, exports, already sent notifications or external integration systems.
+Surviving message sequences and event cursors stay unchanged. Old channel and
+thread links stop working, even if someone creates another channel with the
+same name. Individual message deletion still keeps cursor-stable tombstones.
 
-Quote snapshots within the deleted channel disappear with their messages.
-Before deletion, verify that no cross-channel quote snapshot can survive; the
-current quote contract limits quotes to their source channel or thread. Any
-future cross-channel quoting must define redaction before deletion is enabled.
+The workspace audit log retains the actor ID, channel ID, former name, deletion
+time and counts of messages, events and exclusive uploads. It stores no message
+bodies, filenames, quote snapshots or event payloads. Existing audit records
+keep their normal lifetime. Deletion cannot recall backups, browser caches,
+exports, notifications already sent or copies held by external systems.
 
 ## Upload cleanup
 
-Delete an upload only if the deleted channel is its last reference. Preserve
-uploads used by another channel, a DM, a workspace icon or a profile. Unattached
-uploads remain governed by their existing retention policy; do not guess that
-they belonged to the deleted channel.
+Only uploads whose last reference was in this channel are removed. Attachments
+and upload links in other channels or DMs protect the file, as do workspace
+icons and profile avatars. Cleanup recognizes the `/api/uploads/{id}` path in
+surviving messages, quotes, channel links and avatars, including absolute links.
+Because a server can have multiple public names, any host and literal examples
+of that path count as references. For text with relative path segments like
+`../`, cleanup conservatively protects upload IDs at the end of paths in that
+text. This can keep an extra file. Bare IDs do not count.
+A link alone grants no new access.
+Only an attachment in the deleted channel can establish ownership for cleanup.
+A pasted URL cannot authorize deletion of an otherwise unattached file, even
+when its last attachment was removed earlier. Those files keep their existing
+retention policy.
 
-Write cleanup jobs for exclusively referenced uploads in the same database
-transaction, using the existing pending-upload-cleanup mechanism. Commit before
-deleting local files or remote objects. Storage failures must leave a retryable
-job and must not restore the channel or delete shared objects. The final response
-must distinguish committed channel deletion from pending physical cleanup.
+PostgreSQL migration 0041 coordinates message, channel and avatar links with deletion.
+Writes that reference an upload take a shared key lock on it, so deletion waits
+for those transactions before checking references. SQLite already serializes
+these writes with its immediate transaction.
+
+The transaction removes exclusive upload metadata and records pending cleanup
+jobs. Physical deletion starts after commit. HTTP 200 with
+`{"deleted":true,"cleanup_pending":false}` means cleanup completed. If
+`cleanup_pending` is true, the channel and exclusive uploads are already
+inaccessible. The pending jobs can retry local file or object storage cleanup
+without repeating the deletion.
 
 ## Connected clients and replay
 
-Commit a metadata-only `channel.deleted` event to the workspace event stream. Its
-payload identifies only the retired channel. Deliver it to affected connected
-members without requiring access to a channel that no longer exists. Clients
-must remove the sidebar entry and cached channel history, close its thread,
-discard channel drafts and subscriptions, and navigate to an accessible channel
-or an empty workspace view. A stale browser request must not repopulate the view.
+A private workspace event, `channel.deleted`, reaches the former audience and
+workspace owners. Its payload contains only `{"channel_id":"chn_example"}`.
+A client must discard that channel's sidebar entry, history, drafts, subscriptions
+and thread view, ignore stale responses and navigate to an accessible
+conversation or empty workspace. Embedded views close their connection.
 
-Requests for deleted content and uploads must fail after deletion. A reconnect
-whose previous cursor was purged must use the existing invalid-cursor recovery
-path and refresh its authoritative channel list. Test live retirement and
-reconnect recovery; a SQL cascade alone is not completion.
+When deletion removes a replay cursor, the socket closes with code `4001`.
+Refresh the authoritative channel list and active view using the existing
+[realtime recovery flow](realtime.md). If a previously visible channel is
+missing, the list cannot tell a deletion from a loss of access. The app clears
+that channel’s local drafts in either case to prevent sending them elsewhere.
+Drafts and edits from surviving conversations stay intact.
 
-## Required proof
+## Verification
 
-Run the same contract tests against SQLite and PostgreSQL: all six actor roles,
-wrong and stale confirmation, protected channels, rollback, shared uploads,
-retry after storage failure, search and route retirement, audit redaction,
-concurrent writes, active clients and replay after cursor removal. Verify the
-bundled client on synthetic data, including pending requests and thread views.
-Only then expose the permanent-deletion endpoint and owner UI.
+`TestChannelDeletion` runs the same HTTP, database, storage failure, concurrency
+and WebSocket cases against SQLite and PostgreSQL with
+`CLICKCLACK_POSTGRES_TEST_DSN` set. The Playwright tests in
+`tests/e2e/channel-deletion.spec.ts` exercise the bundled client with synthetic
+channels, including a connected thread, embeds and a delayed history response.

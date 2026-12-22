@@ -41,6 +41,13 @@ const message = await client.channels.sendMessage(channels[0].id, {
 await client.channels.markRead(channels[0].id, message.channel_seq ?? 0);
 ```
 
+## Delete an archived channel
+
+With a human workspace owner session, pass the two values the owner confirmed
+to `client.channels.delete(channelId, { confirm_channel_id, confirm_name })`.
+Check `cleanup_pending` on the result. See the
+[deletion safeguards and retention rules](features/channel-deletion.md).
+
 ## Auth
 
 The client sends, in this order:

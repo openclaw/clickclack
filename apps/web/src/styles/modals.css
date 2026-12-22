@@ -380,12 +380,20 @@
 
 .channel-settings-modal {
   width: min(460px, 100%);
+  max-height: calc(100dvh - 40px);
+  overflow-y: auto;
 }
 
 .channel-settings-content {
   display: grid;
   gap: 18px;
   padding: 14px 20px 20px;
+}
+
+.channel-settings-content .field strong {
+  color: var(--text-strong);
+  user-select: text;
+  overflow-wrap: anywhere;
 }
 
 .channel-settings-name {

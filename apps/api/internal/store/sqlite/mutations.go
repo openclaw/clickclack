@@ -121,6 +121,24 @@ func (s *Store) DeleteWorkspace(ctx context.Context, workspaceID, actorUserID st
 	if err != nil {
 		return nil, err
 	}
+	cleanups, err := queueUploadCleanups(ctx, qtx, workspaceID, storagePaths)
+	if err != nil {
+		return nil, err
+	}
+	affected, err := qtx.DeleteWorkspace(ctx, workspaceID)
+	if err != nil {
+		return nil, err
+	}
+	if affected == 0 {
+		return nil, sql.ErrNoRows
+	}
+	if err := tx.Commit(); err != nil {
+		return nil, err
+	}
+	return cleanups, nil
+}
+
+func queueUploadCleanups(ctx context.Context, qtx *storedb.Queries, workspaceID string, storagePaths []string) ([]store.PendingUploadCleanup, error) {
 	cleanups := make([]store.PendingUploadCleanup, 0, len(storagePaths))
 	cleanupTime := now()
 	for _, storagePath := range storagePaths {
@@ -135,16 +153,6 @@ func (s *Store) DeleteWorkspace(ctx context.Context, workspaceID, actorUserID st
 			return nil, err
 		}
 		cleanups = append(cleanups, pendingUploadCleanupFromRow(cleanup))
-	}
-	affected, err := qtx.DeleteWorkspace(ctx, workspaceID)
-	if err != nil {
-		return nil, err
-	}
-	if affected == 0 {
-		return nil, sql.ErrNoRows
-	}
-	if err := tx.Commit(); err != nil {
-		return nil, err
 	}
 	return cleanups, nil
 }

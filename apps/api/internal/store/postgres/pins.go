@@ -2,6 +2,7 @@ package postgres
 
 import (
 	"context"
+	"database/sql"
 	"errors"
 
 	"github.com/openclaw/clickclack/apps/api/internal/store"
@@ -16,7 +17,15 @@ func (s *Store) PinMessage(ctx context.Context, channelID, messageID, userID str
 	defer tx.Rollback()
 
 	qtx := s.q.WithTx(tx)
-	if _, err := qtx.LockMessageForPinning(ctx, messageID); err != nil {
+	if _, err := qtx.LockChannelForUpdate(ctx, channelID); err != nil {
+		return store.PinnedMessage{}, store.Event{}, err
+	}
+	if _, err := qtx.LockMessageForPinning(ctx, storedb.LockMessageForPinningParams{
+		MessageID: messageID, ChannelID: sqlText(channelID),
+	}); err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return store.PinnedMessage{}, store.Event{}, errors.New("message is not in this channel")
+		}
 		return store.PinnedMessage{}, store.Event{}, err
 	}
 	msg, err := getMessageTx(ctx, tx, messageID)
@@ -29,18 +38,10 @@ func (s *Store) PinMessage(ctx context.Context, channelID, messageID, userID str
 	if err := requireNoModerationBlockTx(ctx, tx, msg.WorkspaceID, userID); err != nil {
 		return store.PinnedMessage{}, store.Event{}, err
 	}
-	// These are ordinary validation errors: the HTTP store-error boundary maps
-	// untyped validation failures to 400 (and has request-level coverage).
-	if msg.ChannelID == "" || msg.ChannelID != channelID {
-		return store.PinnedMessage{}, store.Event{}, errors.New("message is not in this channel")
-	}
 	if msg.DeletedAt != nil {
 		return store.PinnedMessage{}, store.Event{}, errors.New("deleted messages cannot be pinned")
 	}
 
-	if _, err := qtx.LockChannelForUpdate(ctx, channelID); err != nil {
-		return store.PinnedMessage{}, store.Event{}, err
-	}
 	existingPinCount, err := qtx.CountPinnedMessage(ctx, storedb.CountPinnedMessageParams{
 		ChannelID: channelID,
 		MessageID: messageID,

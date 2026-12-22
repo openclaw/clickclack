@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Workspace owners can permanently delete an archived channel after confirming its ID and name. Shared files stay available and connected clients leave the deleted channel. Thanks @tre1d.
+
 - Update the desktop packager's property-list parser to a patched release.
 - Development: use the tiny AWS Crabbox class and automatic root disk sizing for routine checks.
 

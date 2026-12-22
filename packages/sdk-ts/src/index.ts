@@ -705,6 +705,11 @@ export class ClickClackClient {
       });
       return data.channel;
     },
+    delete: (channelId: string, confirmation: components["schemas"]["DeleteChannelRequest"]) =>
+      this.request<components["schemas"]["DeleteChannelResponse"]>(
+        `/api/channels/${encodeURIComponent(channelId)}`,
+        { method: "DELETE", body: JSON.stringify(confirmation) },
+      ),
     messages: async (
       channelId: string,
       afterSeqOrOptions: number | MessagePageOptions = 0,

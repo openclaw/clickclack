@@ -83,6 +83,8 @@ POST /api/realtime/ephemeral
 Inserted in the same transaction as the underlying mutation:
 
 - `channel.created`, `channel.updated`
+- [`channel.deleted`](channel-deletion.md), a private workspace event with only
+  the retired channel ID in its payload. A purged cursor requires a full resync.
 - `message.created`, `message.updated`, `message.deleted`
 - `channel.read`, `dm.read`
 - `thread.reply_created`, `thread.state_updated`

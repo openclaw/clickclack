@@ -105,8 +105,8 @@
             <TopicBadge {topic} onSelect={onSelectTopic} />
             <div
               class="pinned-item__body markdown"
-              use:enhanceMarkdown
-              use:enhanceMentions={{ people: mentionPeople, attentionUserID: mentionAttentionUserID }}
+              {@attach enhanceMarkdown}
+              {@attach (node) => enhanceMentions(node, { people: mentionPeople, attentionUserID: mentionAttentionUserID })}
             >{@html markdown(message.body)}</div>
             {#if message.attachments?.length}
               <div class="attachment-grid">

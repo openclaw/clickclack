@@ -78,8 +78,8 @@
         {#if entry.item.type === "commentary"}
           <div
             class="markdown preamble-body"
-            use:enhanceMarkdown
-            use:enhanceMentions={{ people: mentionPeople, attentionUserID: mentionAttentionUserID }}
+            {@attach enhanceMarkdown}
+            {@attach (node) => enhanceMentions(node, { people: mentionPeople, attentionUserID: mentionAttentionUserID })}
           >
             {@html markdown(entry.item.body)}
           </div>
@@ -111,8 +111,8 @@
                 {#if full.text}
                   <div
                     class="markdown preamble-tool-full-body"
-                    use:enhanceMarkdown
-                    use:enhanceMentions={{ people: mentionPeople, attentionUserID: mentionAttentionUserID }}
+                    {@attach enhanceMarkdown}
+                    {@attach (node) => enhanceMentions(node, { people: mentionPeople, attentionUserID: mentionAttentionUserID })}
                   >
                     {@html markdown(full.text)}
                   </div>

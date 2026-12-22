@@ -50,7 +50,7 @@
   bind:this={scrimRef}
   class="copy-link-scrim"
   role="presentation"
-  use:portal
+  {@attach portal}
   onkeydown={handleKeydown}
 >
   <button

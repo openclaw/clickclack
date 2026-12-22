@@ -525,7 +525,7 @@
 
   function openProfileDialog(node: HTMLDialogElement) {
     node.showModal();
-    return { destroy: () => node.close() };
+    return () => node.close();
   }
 
   onMount(() => {
@@ -654,7 +654,7 @@
   <dialog
     class="embed-profile thread open"
     aria-label="Profile"
-    use:openProfileDialog
+    {@attach openProfileDialog}
     onclose={() => (selectedProfile = null)}
   >
     <ProfilePane profile={selectedProfile} currentUser={user} onClose={() => (selectedProfile = null)} />

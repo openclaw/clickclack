@@ -238,7 +238,9 @@ two-step upload-then-attach flow.
 The web client renders image, video, audio, PDF, and text attachments as
 compact preview cards where safe, and links other attachments as authenticated
 download cards. Clicking an inline image attachment, or an image inside
-rendered Markdown, opens an in-app image viewer with an Open original link.
+rendered Markdown, opens an in-app viewer. The whole image fits the available
+space even when you rotate your phone. Choose **Open original** to view the
+full-resolution file.
 Markdown image URLs, including animated GIF URLs, render inline through the
 same sanitized Markdown path.
 

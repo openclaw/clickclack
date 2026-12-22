@@ -10,13 +10,16 @@ test("opens conversation and thread images in an accessible lightbox", async ({ 
   const { route } = await createGeneralChannel(page, "Image Viewer");
   await page.goto(route);
   await waitForAppReady(page);
+  const png = await page.evaluate(() => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 1024;
+    canvas.height = 1024;
+    return canvas.toDataURL().split(",")[1];
+  });
   await page.getByLabel("Upload file").setInputFiles({
     name: filename,
     mimeType: "image/png",
-    buffer: Buffer.from(
-      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/p9sAAAAASUVORK5CYII=",
-      "base64",
-    ),
+    buffer: Buffer.from(png, "base64"),
   });
   await expect(page.getByText(filename)).toBeVisible();
   await page.getByLabel("Message body").fill(messageText);
@@ -45,7 +48,8 @@ test("opens conversation and thread images in an accessible lightbox", async ({ 
   await expect(displayedImage).toBeVisible();
   await expect
     .poll(() => displayedImage.evaluate((image: HTMLImageElement) => image.naturalWidth))
-    .toBeGreaterThan(0);
+    .toBe(1024);
+  await expect(displayedImage).toBeInViewport({ ratio: 1 });
   const uploadedImageURL = await displayedImage.getAttribute("src");
   expect(uploadedImageURL).toMatch(/\/api\/uploads\//);
   await expect(openOriginal).toHaveAttribute("href", uploadedImageURL!);
@@ -72,6 +76,13 @@ test("opens conversation and thread images in an accessible lightbox", async ({ 
     .poll(() => displayedImage.evaluate((image: HTMLImageElement) => image.naturalWidth))
     .toBeGreaterThan(0);
   await expect(openOriginal).toHaveAttribute("href", uploadedImageURL!);
+
+  const desktop = page.viewportSize()!;
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(displayedImage).toBeInViewport({ ratio: 1 });
+  await page.setViewportSize({ width: 844, height: 390 });
+  await expect(displayedImage).toBeInViewport({ ratio: 1 });
+  await page.setViewportSize(desktop);
 
   await page.locator(".image-viewer-scrim > .modal-backdrop").click({ position: { x: 4, y: 4 } });
   await expect(dialog).toHaveCount(0);

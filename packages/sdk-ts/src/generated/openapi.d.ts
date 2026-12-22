@@ -4726,6 +4726,18 @@ export interface operations {
           "application/json": components["schemas"]["MessagePage"];
         };
       };
+      /** @description Channel missing or outside the signed-in user’s workspaces */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {string} */
+            error: "channel not found";
+          };
+        };
+      };
     };
   };
   createMessage: {

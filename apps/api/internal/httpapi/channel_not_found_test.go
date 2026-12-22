@@ -1,7 +1,6 @@
 package httpapi
 
 import (
-	"context"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -14,8 +13,20 @@ import (
 
 func TestChannelRoutesAnswerUnknownAndHiddenChannelsWithNotFound(t *testing.T) {
 	t.Parallel()
-	ctx := context.Background()
-	st := newEmptyHTTPStore(t)
+	t.Run("SQLite", func(t *testing.T) {
+		testChannelNotFound(t, newEmptyHTTPStore(t))
+	})
+	t.Run("PostgreSQL", func(t *testing.T) {
+		st, _ := newIsolatedPostgresHTTPTestStore(t)
+		if err := st.Migrate(t.Context()); err != nil {
+			t.Fatal(err)
+		}
+		testChannelNotFound(t, st)
+	})
+}
+
+func testChannelNotFound(t *testing.T, st store.Store) {
+	ctx := t.Context()
 	owner, err := st.EnsureBootstrap(ctx, "Owner", "channel-not-found@example.test")
 	if err != nil {
 		t.Fatal(err)
@@ -76,7 +87,7 @@ func TestChannelRoutesAnswerUnknownAndHiddenChannelsWithNotFound(t *testing.T) {
 		{http.MethodDelete, "/api/channels/", "/pins/msg_missing", "", false},
 		{http.MethodPost, "/api/channels/", "/read", `{"seq":1}`, false},
 		{http.MethodPost, "/api/hooks/mattermost/", "", `{"text":"hello"}`, false},
-		{http.MethodPost, "/api/hooks/slash/", "", "", false},
+		{http.MethodPost, "/api/hooks/slash/", "?text=hello", "", false},
 	}
 	callers := []struct {
 		name string
@@ -105,6 +116,7 @@ func TestChannelRoutesAnswerUnknownAndHiddenChannelsWithNotFound(t *testing.T) {
 		}
 		return resp.StatusCode, strings.TrimSpace(string(payload))
 	}
+	expectStatusAsUser(t, owner.ID, http.MethodPut, server.URL+"/api/channels/"+channels[0].ID+"/audience", strings.NewReader(`{"restricted":true,"member_user_ids":["usr_missing"]}`), http.StatusBadRequest)
 	for _, caller := range callers {
 		for _, channelID := range []string{"chn_missing", hidden.ID} {
 			for _, route := range routes {

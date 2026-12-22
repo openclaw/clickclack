@@ -1515,7 +1515,14 @@ paths:
                   event:
                     $ref: "#/components/schemas/Event"
         "404":
-          $ref: "#/components/responses/ChannelNotFound"
+          description: Channel or pinned message not found
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [error]
+                properties:
+                  error: { type: string, enum: ["channel not found", "pinned message not found"] }
   /api/messages/by-nonce:
     get:
       operationId: getMessageByNonce

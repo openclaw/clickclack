@@ -2,7 +2,8 @@
 
 ## Unreleased
 
-- Answer an unknown channel ID, or a channel in a workspace the caller does not belong to, with `404 channel not found` on channel and webhook routes, instead of `400` (sessions) or `403` (bots) with `sql: no rows in result set`. Thanks @KrasimirKralev.
+- Print the binary version with `clickclack --version` as well as `clickclack version`.
+- Return `404 channel not found` for missing channels and channels outside the caller’s workspaces on channel updates, message, pin, read, notification, audience and webhook routes. Thanks @KrasimirKralev.
 
 ## 0.12.0 - 2026-12-21
 

@@ -160,7 +160,7 @@ Commands:
   admin      bootstrap, FakeCo seed, user create, member add, invite create, bot create, events prune, magic-link create, webpush keygen
   backup     write a SQLite backup file
   export     write a JSON dump to a file or stdout
-  version    print the binary version
+  version    print the binary version (also --version)
   help       show this help
   login      consume a magic-link token and store/print a session token
   logout     revoke the stored session and remove stored client credentials

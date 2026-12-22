@@ -97,6 +97,9 @@ func (s *Store) SetChannelAudience(ctx context.Context, channelID, userID string
 	}
 	for _, id := range ids {
 		role, err := memberRoleTx(ctx, tx, workspaceID, id)
+		if errors.Is(err, sql.ErrNoRows) {
+			return store.ChannelAudience{}, store.Event{}, errors.New("unknown channel audience member")
+		}
 		if err != nil {
 			return store.ChannelAudience{}, store.Event{}, err
 		}

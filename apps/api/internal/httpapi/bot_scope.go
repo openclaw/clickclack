@@ -49,8 +49,9 @@ func (s *Server) requireBotChannelWorkspace(w http.ResponseWriter, r *http.Reque
 		writeError(w, http.StatusNotFound, errChannelNotFound)
 		return false
 	}
-	if act.botTokenID == "" {
-		return true
+	if err != nil && act.botTokenID == "" {
+		writeStoreError(w, err)
+		return false
 	}
 	return s.requireBotWorkspace(w, act, channel.WorkspaceID, err)
 }

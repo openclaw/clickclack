@@ -4928,7 +4928,18 @@ export interface operations {
           };
         };
       };
-      404: components["responses"]["ChannelNotFound"];
+      /** @description Channel or pinned message not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {string} */
+            error: "channel not found" | "pinned message not found";
+          };
+        };
+      };
     };
   };
   getMessageByNonce: {

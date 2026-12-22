@@ -85,9 +85,10 @@ message, thread, and realtime endpoints listed above.
 - An unknown message ID, or one the caller cannot see, surfaces as `404` with
   `message not found` on the `/api/messages/{id}` routes.
 - An unknown channel ID, or one in a workspace the caller does not belong to,
-  surfaces as `404` with `channel not found` on the `/api/channels/{id}` and
-  `/api/hooks/*/{channel_id}` routes. A reconnecting embed can then clear deleted
-  history and stop retrying.
+  returns `404` with `channel not found` on channel updates, history, posts, pins,
+  read receipts, notification settings, audiences and incoming webhooks. A
+  reconnecting embed can then clear deleted history and stop retrying. Channel
+  deletion still requires a human owner and returns `403` for non-owners.
 
 ## SDK
 

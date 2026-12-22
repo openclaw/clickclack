@@ -1,10 +1,12 @@
 package httpapi
 
 import (
+	"database/sql"
 	"errors"
+	"net/http"
+
 	"github.com/go-chi/chi/v5"
 	"github.com/openclaw/clickclack/apps/api/internal/store"
-	"net/http"
 )
 
 func (s *Server) getChannelAudience(w http.ResponseWriter, r *http.Request) {
@@ -17,10 +19,11 @@ func (s *Server) getChannelAudience(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusForbidden, errors.New("channel audiences require a workspace owner session"))
 		return
 	}
-	if !s.requireBotChannelWorkspace(w, r, act, chi.URLParam(r, "channel_id")) {
+	audience, err := s.store.GetChannelAudience(r.Context(), chi.URLParam(r, "channel_id"), act.user.ID)
+	if errors.Is(err, sql.ErrNoRows) {
+		writeError(w, http.StatusNotFound, errChannelNotFound)
 		return
 	}
-	audience, err := s.store.GetChannelAudience(r.Context(), chi.URLParam(r, "channel_id"), act.user.ID)
 	writeResult(w, audience, err)
 }
 func (s *Server) setChannelAudience(w http.ResponseWriter, r *http.Request) {
@@ -31,9 +34,6 @@ func (s *Server) setChannelAudience(w http.ResponseWriter, r *http.Request) {
 	}
 	if act.botTokenID != "" || act.user.Kind != "human" {
 		writeError(w, http.StatusForbidden, errors.New("channel audiences require a workspace owner session"))
-		return
-	}
-	if !s.requireBotChannelWorkspace(w, r, act, chi.URLParam(r, "channel_id")) {
 		return
 	}
 	var body struct {
@@ -49,6 +49,10 @@ func (s *Server) setChannelAudience(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	audience, event, err := s.store.SetChannelAudience(r.Context(), chi.URLParam(r, "channel_id"), act.user.ID, store.ChannelAudience{Restricted: *body.Restricted, MemberUserIDs: *body.MemberUserIDs})
+	if errors.Is(err, sql.ErrNoRows) {
+		writeError(w, http.StatusNotFound, errChannelNotFound)
+		return
+	}
 	if err == nil {
 		s.publishEvent(r.Context(), event)
 	}

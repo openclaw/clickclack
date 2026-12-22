@@ -2,10 +2,14 @@
 
 ## Unreleased
 
+## 0.13.0 - 2026-12-22
+
+**Highlights:** Image attachments now fit the screen, even on phones in landscape. Install scripts can check the binary version with `clickclack --version`.
+
+- Show the whole image when opening an attachment in a conversation or thread, including on phones in landscape. Thanks @alexmart.
 - Print the binary version with `clickclack --version` as well as `clickclack version`.
 - Return `404 channel not found` for missing channels and channels outside the caller’s workspaces on channel updates, message, pin, read, notification, audience and webhook routes. Thanks @KrasimirKralev.
 - Keep wide reference tables scrollable and the install command’s Copy button visible on phones in the documentation.
-- Show the whole image when opening an attachment in a conversation or thread, including on phones in landscape. Thanks @alexmart.
 
 ## 0.12.0 - 2026-12-21
 

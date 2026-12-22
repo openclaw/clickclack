@@ -531,6 +531,7 @@
 
 .image-viewer-stage {
   display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   place-items: center;
   min-height: 0;
   padding: 18px;

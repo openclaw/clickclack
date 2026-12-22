@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Print the binary version with `clickclack --version` as well as `clickclack version`.
+
 ## 0.12.0 - 2026-12-21
 
 **Highlights:** Workspace owners can now permanently delete archived channels. This release also fixes a security issue in the desktop packager’s property-list parser.

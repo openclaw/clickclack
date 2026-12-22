@@ -27,6 +27,16 @@ func TestDispatchArgsDefaultsNoArgumentInvocationToServe(t *testing.T) {
 	}
 }
 
+func TestVersionFlagMatchesVersionCommand(t *testing.T) {
+	want := fmt.Sprintf("clickclack %s (%s, %s)\n", version, commit, date)
+	for _, arg := range []string{"version", "--version"} {
+		got := captureStdout(t, func() error { return runArgs([]string{"clickclack", arg}) })
+		if got != want {
+			t.Fatalf("%s printed %q, want %q", arg, got, want)
+		}
+	}
+}
+
 func TestExportDataPreservesExistingOutputOnFailure(t *testing.T) {
 	dir := t.TempDir()
 	dbPath := filepath.Join(dir, "empty.db")

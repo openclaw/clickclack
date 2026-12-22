@@ -62,7 +62,7 @@ func runArgs(args []string) error {
 		return backup(cmdArgs)
 	case "export":
 		return exportData(cmdArgs)
-	case "version":
+	case "version", "--version":
 		fmt.Printf("clickclack %s (%s, %s)\n", version, commit, date)
 		return nil
 	default:

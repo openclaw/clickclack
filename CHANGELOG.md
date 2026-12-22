@@ -4,6 +4,7 @@
 
 - Print the binary version with `clickclack --version` as well as `clickclack version`.
 - Return `404 channel not found` for missing channels and channels outside the caller’s workspaces on channel updates, message, pin, read, notification, audience and webhook routes. Thanks @KrasimirKralev.
+- Keep wide reference tables scrollable and the install command’s Copy button visible on phones in the documentation.
 
 ## 0.12.0 - 2026-12-21
 

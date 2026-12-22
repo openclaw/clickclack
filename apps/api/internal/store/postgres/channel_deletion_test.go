@@ -79,3 +79,54 @@ func TestChannelDeletionWaitsForUploadLinks(t *testing.T) {
 		})
 	}
 }
+
+func TestChannelDeletionWaitsForEditingMessage(t *testing.T) {
+	f := newEventOrderFixture(t)
+	ctx, cancel := context.WithTimeout(t.Context(), 15*time.Second)
+	defer cancel()
+	ch, _, err := f.st.CreateChannel(ctx, store.CreateChannelInput{WorkspaceID: f.workspace.ID, UserID: f.owner.ID, Name: "retiring"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	msg, _, err := f.st.CreateMessage(ctx, store.CreateMessageInput{ChannelID: ch.ID, AuthorID: f.owner.ID, Body: "original"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	archived := true
+	if _, _, err = f.st.UpdateChannel(ctx, store.UpdateChannelInput{ChannelID: ch.ID, UserID: f.owner.ID, Archived: &archived}); err != nil {
+		t.Fatal(err)
+	}
+
+	blocker := mustBeginPostgresTx(t, ctx, f.st.db)
+	if _, err := blocker.ExecContext(ctx, "SELECT id FROM messages WHERE id=$1 FOR UPDATE", msg.ID); err != nil {
+		t.Fatal(err)
+	}
+	if _, _, err := f.st.PinMessage(ctx, f.channel.ID, msg.ID, f.owner.ID); err == nil || err.Error() != "message is not in this channel" {
+		t.Fatalf("mismatched pin should reject without locking the other channel's message: %v", err)
+	}
+	edited := make(chan error, 1)
+	go func() {
+		_, _, err := f.st.UpdateMessage(ctx, store.UpdateMessageInput{MessageID: msg.ID, UserID: f.owner.ID, Body: "revised"})
+		edited <- err
+	}()
+	waitForBlockedPostgresQuery(t, ctx, f.st.db, "UpdateMessageBody")
+	deleted := make(chan error, 1)
+	go func() {
+		_, _, err := f.st.DeleteChannel(ctx, store.DeleteChannelInput{ChannelID: ch.ID, ActorUserID: f.owner.ID, ConfirmChannelID: ch.ID, ConfirmName: ch.Name})
+		deleted <- err
+	}()
+	waitForBlockedPostgresQuery(t, ctx, f.st.db, "LockChannelForUpdate")
+	if err := blocker.Commit(); err != nil {
+		t.Fatal(err)
+	}
+	if err := <-edited; err != nil {
+		t.Fatal(err)
+	}
+	if err := <-deleted; err != nil {
+		t.Fatal(err)
+	}
+	var remaining int
+	if err := f.st.db.QueryRowContext(ctx, "SELECT COUNT(*) FROM events WHERE channel_id=$1", ch.ID).Scan(&remaining); err != nil || remaining != 0 {
+		t.Fatalf("residual channel events %d: %v", remaining, err)
+	}
+}

@@ -1470,7 +1470,9 @@ ON CONFLICT(channel_id, message_id) DO NOTHING;
 SELECT id FROM channels WHERE id = sqlc.arg(channel_id) FOR UPDATE;
 
 -- name: LockMessageForPinning :one
-SELECT id FROM messages WHERE id = sqlc.arg(message_id) FOR UPDATE;
+SELECT id FROM messages
+WHERE id = sqlc.arg(message_id) AND channel_id = sqlc.arg(channel_id)
+FOR UPDATE;
 
 -- name: CountPinnedMessages :one
 SELECT COUNT(*)
@@ -2157,8 +2159,8 @@ SELECT id FROM uploads WHERE id IN (
   WHERE m.channel_id = sqlc.arg(channel_id)
 ) ORDER BY id FOR UPDATE;
 
--- name: LockEventChannel :one
-SELECT id FROM channels WHERE id = sqlc.arg(channel_id) FOR KEY SHARE;
+-- name: LockChannelForWrite :one
+SELECT workspace_id FROM channels WHERE id = sqlc.arg(channel_id) FOR KEY SHARE;
 
 -- name: DeleteExclusiveChannelUploads :many
 DELETE FROM uploads

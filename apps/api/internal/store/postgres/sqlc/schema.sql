@@ -660,20 +660,28 @@ CREATE FUNCTION clickclack_upload_ids(content text) RETURNS text[]
 LANGUAGE plpgsql IMMUTABLE STRICT AS $$
 DECLARE
   letter text;
+  prefix text := '(?:^|[^[:alnum:]_./-])(?://[^/?#[:space:]<>]+)?/api/uploads';
 BEGIN
   IF content !~ 'upl|&#|&percnt;|%[0-9a-fA-F]{2}' THEN
     RETURN ARRAY[]::text[];
   END IF;
-  content := replace(replace(replace(content, '\_', '_'), '&lowbar;', '_'), '&UnderBar;', '_');
-  content := replace(replace(content, '&sol;', '/'), chr(92), '/');
+  content := regexp_replace(content, '\\([[:punct:]])', '\1', 'g');
+  content := replace(replace(content, '&period;', '.'), '&bsol;', '/');
+  content := replace(replace(content, '&lowbar;', '_'), '&UnderBar;', '_');
+  content := regexp_replace(replace(content, chr(92), '/'), '&sol;|&#0*47;|&#x0*2f;', '/', 'gi');
   content := regexp_replace(content, '&percnt;|&#0*37;|&#x0*25;', '%', 'gi');
   IF strpos(content, '&#') > 0 OR content ~ '%[0-9a-fA-F]{2}' THEN
-    FOR letter IN SELECT regexp_split_to_table('abcdefghijklmnopqrstuvwxyz0123456789_/', '')
+    FOR letter IN SELECT regexp_split_to_table('abcdefghijklmnopqrstuvwxyz0123456789_.', '')
     LOOP
       content := regexp_replace(content, '&#0*' || ascii(letter) || ';|&#x0*' ||
         to_hex(ascii(letter)) || ';|%' || to_hex(ascii(letter)), letter, 'gi');
     END LOOP;
   END IF;
-  RETURN ARRAY(SELECT parts[1] FROM regexp_matches(content, '/api/(?:\./|[^/?#[:space:]]+/\.\./)*uploads/(?:\./|[^/?#[:space:]]+/\.\./)*(upl_[a-z0-9]{26})\.*(?:$|[^a-zA-Z0-9_.-])', 'g') AS link(parts));
+  IF strpos(content, './') > 0 THEN
+    prefix := '';
+  END IF;
+  RETURN ARRAY(
+    SELECT parts[1] FROM regexp_matches(content, prefix || '/(upl_[a-z0-9]{26})\.*(?=$|[^a-zA-Z0-9_./-])', 'g') AS link(parts)
+  );
 END;
 $$;

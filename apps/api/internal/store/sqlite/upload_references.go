@@ -12,7 +12,12 @@ import (
 )
 
 var escapedByte = regexp.MustCompile(`%[0-9a-fA-F]{2}`)
-var linkedUploadID = regexp.MustCompile(`/api/(?:\./|[^/?#[:space:]]+/\.\./)*uploads/(?:\./|[^/?#[:space:]]+/\.\./)*(upl_[a-z0-9]{26})\.*(?:$|[^a-zA-Z0-9_.-])`)
+
+const uploadPathEnd = `/(upl_[a-z0-9]{26})\.*(?:$|[^a-zA-Z0-9_./-])`
+
+var uploadPath = regexp.MustCompile(`(?:^|[^[:alnum:]_./-])(?://[^/?#[:space:]<>]+)?/api/uploads` + uploadPathEnd)
+var uploadPathWithTraversal = regexp.MustCompile(uploadPathEnd)
+var markdownEscape = regexp.MustCompile(`\\([[:punct:]])`)
 
 func init() {
 	modernsqlite.MustRegisterDeterministicScalarFunction(
@@ -22,18 +27,30 @@ func init() {
 			if !strings.Contains(text, "upl") && !strings.ContainsAny(text, "&%") {
 				return "[]", nil
 			}
-			text = strings.ReplaceAll(html.UnescapeString(text), `\_`, "_")
+			text = markdownEscape.ReplaceAllString(text, "$1")
+			text = strings.ReplaceAll(html.UnescapeString(text), `\`, "/")
 			text = escapedByte.ReplaceAllStringFunc(text, func(value string) string {
 				decoded, _ := url.PathUnescape(value)
+				if !strings.Contains("abcdefghijklmnopqrstuvwxyz0123456789_.", decoded) {
+					return value
+				}
 				return decoded
 			})
-			matches := linkedUploadID.FindAllStringSubmatch(strings.ReplaceAll(text, `\`, "/"), -1)
-			if len(matches) == 0 {
-				return "[]", nil
+			pattern := uploadPath
+			if strings.Contains(text, "./") {
+				pattern = uploadPathWithTraversal
 			}
-			ids := make([]string, len(matches))
-			for i, match := range matches {
-				ids[i] = match[1]
+			ids := []string{}
+			for {
+				match := pattern.FindStringSubmatchIndex(text)
+				if match == nil {
+					break
+				}
+				ids = append(ids, text[match[2]:match[3]])
+				text = text[match[3]:]
+			}
+			if len(ids) == 0 {
+				return "[]", nil
 			}
 			encoded, err := json.Marshal(ids)
 			return string(encoded), err

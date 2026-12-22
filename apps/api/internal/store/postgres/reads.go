@@ -22,7 +22,7 @@ func (s *Store) MarkChannelRead(ctx context.Context, channelID, userID string, s
 	}
 	defer tx.Rollback()
 	qtx := s.q.WithTx(tx)
-	workspaceID, err := qtx.GetChannelWorkspace(ctx, channelID)
+	workspaceID, err := qtx.LockChannelForWrite(ctx, channelID)
 	if err != nil {
 		return store.ReadReceipt{}, store.Event{}, err
 	}

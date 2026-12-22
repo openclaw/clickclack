@@ -51,7 +51,9 @@ and upload links in other channels or DMs protect the file, as do workspace
 icons and profile avatars. Cleanup recognizes the `/api/uploads/{id}` path in
 surviving messages, quotes, channel links and avatars, including absolute links.
 Because a server can have multiple public names, any host and literal examples
-of that path count as references. Bare IDs and other paths do not count.
+of that path count as references. For text with relative path segments like
+`../`, cleanup conservatively protects upload IDs at the end of paths in that
+text. This can keep an extra file. Bare IDs do not count.
 A link alone grants no new access.
 Only an attachment in the deleted channel can establish ownership for cleanup.
 A pasted URL cannot authorize deletion of an otherwise unattached file, even

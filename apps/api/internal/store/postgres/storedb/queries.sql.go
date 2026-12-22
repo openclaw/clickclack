@@ -5778,6 +5778,17 @@ func (q *Queries) LockChannelForUpdate(ctx context.Context, channelID string) (s
 	return id, err
 }
 
+const lockChannelForWrite = `-- name: LockChannelForWrite :one
+SELECT workspace_id FROM channels WHERE id = $1 FOR KEY SHARE
+`
+
+func (q *Queries) LockChannelForWrite(ctx context.Context, channelID string) (string, error) {
+	row := q.db.QueryRowContext(ctx, lockChannelForWrite, channelID)
+	var workspace_id string
+	err := row.Scan(&workspace_id)
+	return workspace_id, err
+}
+
 const lockChannelUploads = `-- name: LockChannelUploads :exec
 SELECT id FROM uploads WHERE id IN (
   SELECT ma.upload_id FROM message_attachments ma JOIN messages m ON m.id = ma.message_id
@@ -5788,17 +5799,6 @@ SELECT id FROM uploads WHERE id IN (
 func (q *Queries) LockChannelUploads(ctx context.Context, channelID sql.NullString) error {
 	_, err := q.db.ExecContext(ctx, lockChannelUploads, channelID)
 	return err
-}
-
-const lockEventChannel = `-- name: LockEventChannel :one
-SELECT id FROM channels WHERE id = $1 FOR KEY SHARE
-`
-
-func (q *Queries) LockEventChannel(ctx context.Context, channelID string) (string, error) {
-	row := q.db.QueryRowContext(ctx, lockEventChannel, channelID)
-	var id string
-	err := row.Scan(&id)
-	return id, err
 }
 
 const lockEventRecipient = `-- name: LockEventRecipient :one
@@ -5838,11 +5838,18 @@ func (q *Queries) LockIdentityProviderSubject(ctx context.Context, arg LockIdent
 }
 
 const lockMessageForPinning = `-- name: LockMessageForPinning :one
-SELECT id FROM messages WHERE id = $1 FOR UPDATE
+SELECT id FROM messages
+WHERE id = $1 AND channel_id = $2
+FOR UPDATE
 `
 
-func (q *Queries) LockMessageForPinning(ctx context.Context, messageID string) (string, error) {
-	row := q.db.QueryRowContext(ctx, lockMessageForPinning, messageID)
+type LockMessageForPinningParams struct {
+	MessageID string         `json:"message_id"`
+	ChannelID sql.NullString `json:"channel_id"`
+}
+
+func (q *Queries) LockMessageForPinning(ctx context.Context, arg LockMessageForPinningParams) (string, error) {
+	row := q.db.QueryRowContext(ctx, lockMessageForPinning, arg.MessageID, arg.ChannelID)
 	var id string
 	err := row.Scan(&id)
 	return id, err

@@ -158,7 +158,7 @@ func testChannelDeletion(t *testing.T, st store.Store, db *sql.DB) {
 		check(err)
 	}
 	files := map[string]store.Upload{}
-	for _, name := range []string{"private", "shared", "dm", "icon", "profile", "linked", "other-space", "absolute-icon", "channel-link", "unattached"} {
+	for _, name := range []string{"private", "shared", "dm", "icon", "profile", "linked", "other-space", "absolute-icon", "channel-link", "reference-link", "first", "second", "third", "fourth", "autolink", "angle", "unattached"} {
 		u := uploadFileAsUser(t, owner.ID, server.URL+"/api/uploads", ws.ID, name+".txt", "file "+name)
 		files[name], err = st.GetUpload(ctx, u.ID, owner.ID)
 		check(err)
@@ -170,14 +170,19 @@ func testChannelDeletion(t *testing.T, st store.Store, db *sql.DB) {
 	check(err)
 	attach(reply, files["private"])
 	attach(survivor, files["shared"])
-	post(keep.ID, "[link](/api/uploads/"+files["linked"].ID+")")
+	post(keep.ID, "[../../../api//../uploads/"+files["first"].ID+" /api/uploads/"+files["second"].ID+"]")
+	post(keep.ID, "|/docs|/api/uploads/"+files["third"].ID+"|/api/uploads/"+files["fourth"].ID+"|")
+	post(keep.ID, "[file]\n\n[file]: </api/uploads/old drafts/../"+files["angle"].ID+">")
+	post(keep.ID, "<https://example.test/help><https://example.test/api/uploads/"+files["autolink"].ID+">")
+	post(keep.ID, "[home](/home)[link](/old%20folder%2Fchild/../archive\\]\\(2025\\)/../api\\/uploads/"+files["linked"].ID+")")
+	post(keep.ID, "[download][/docs]\n\n[/docs]://chat.example/api/uploads/John's-draft|old/&period;&period;/"+files["reference-link"].ID)
 	other, err := st.CreateWorkspace(ctx, store.CreateWorkspaceInput{Name: "Other"}, owner.ID)
 	check(err)
 	room, _, err := st.CreateChannel(ctx, store.CreateChannelInput{WorkspaceID: other.ID, Name: "notes", UserID: owner.ID})
 	check(err)
-	post(room.ID, "[shared](https://example.test/api/uploads/old/.././"+strings.Replace(files["other-space"].ID, "upl_", "u&#112;l&#95;", 1)+")")
-	post(keep.ID, "Bare identifier "+files["private"].ID+" /other/"+files["private"].ID+" /api/uploads/"+files["private"].ID+".txt")
-	target := "https://example.test/api/uploads/" + files["channel-link"].ID
+	post(room.ID, "[shared](https://example.test/api/%2e/uploads/a/b/../.././"+strings.Replace(files["other-space"].ID, "upl_", "u&#112;l&#95;", 1)+")")
+	post(keep.ID, "Bare identifier "+files["private"].ID+" /docs/api/uploads/"+files["private"].ID+" /api/uploads/"+files["private"].ID+".txt")
+	target := "https://example.test/api/uploads/" + files["private"].ID + "/../" + files["channel-link"].ID
 	_, _, err = st.UpdateChannel(ctx, store.UpdateChannelInput{ChannelID: keep.ID, UserID: owner.ID, ExternalURL: &target})
 	check(err)
 	attach(direct, files["dm"])

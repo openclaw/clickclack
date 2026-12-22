@@ -634,6 +634,9 @@ func requireMessageAccessTx(ctx context.Context, tx *sql.Tx, message store.Messa
 	if message.DirectConversationID != "" {
 		return requireDirectAccessTx(ctx, tx, message.DirectConversationID, userID)
 	}
+	if _, err := storedb.New(tx).LockChannelForWrite(ctx, message.ChannelID); err != nil {
+		return err
+	}
 	return requireGuestChannelAccessTx(ctx, tx, message.WorkspaceID, message.ChannelID, userID)
 }
 
@@ -644,7 +647,7 @@ func (s *Store) CreateMessage(ctx context.Context, input store.CreateMessageInpu
 	}
 	defer tx.Rollback()
 	qtx := s.q.WithTx(tx)
-	workspaceID, err := qtx.GetChannelWorkspace(ctx, input.ChannelID)
+	workspaceID, err := qtx.LockChannelForWrite(ctx, input.ChannelID)
 	if err != nil {
 		return store.Message{}, store.Event{}, err
 	}

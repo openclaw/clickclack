@@ -2031,3 +2031,58 @@ ORDER BY wm.user_id;
 -- name: RecordChannelAudienceAudit :exec
 INSERT INTO audit_log_entries(id,workspace_id,actor_user_id,action,target_type,target_id,metadata_json,created_at)
 VALUES(sqlc.arg(id),sqlc.arg(workspace_id),sqlc.arg(actor_user_id),'channel.audience_updated','channel',sqlc.arg(channel_id),sqlc.arg(metadata_json),sqlc.arg(created_at));
+
+-- name: ChannelDeletionOwner :one
+SELECT wm.user_id FROM workspace_members wm
+JOIN users u ON u.id = wm.user_id
+JOIN workspaces w ON w.id = wm.workspace_id
+WHERE w.id = sqlc.arg(workspace_id) AND wm.user_id = sqlc.arg(user_id)
+  AND wm.role = 'owner' AND u.kind = 'human';
+
+-- name: OtherChannelExists :one
+SELECT EXISTS(SELECT 1 FROM channels c JOIN channels other ON other.workspace_id = c.workspace_id
+              WHERE c.id = sqlc.arg(channel_id) AND other.id <> c.id);
+
+-- name: HasExternalChannelQuotes :one
+SELECT EXISTS(SELECT 1 FROM messages m JOIN messages source ON source.id = m.quoted_message_id
+              WHERE source.channel_id = sqlc.arg(channel_id)
+                AND (m.channel_id IS NULL OR m.channel_id <> source.channel_id));
+
+-- name: CountChannelMessages :one
+SELECT COUNT(*) FROM messages WHERE channel_id = sqlc.arg(channel_id);
+
+-- name: DeleteExclusiveChannelUploads :many
+DELETE FROM uploads
+WHERE id IN (
+  SELECT ma.upload_id FROM message_attachments ma JOIN messages m ON m.id = ma.message_id
+  WHERE m.channel_id = sqlc.arg(channel_id)
+)
+AND NOT EXISTS (
+  SELECT 1 FROM message_attachments ma JOIN messages m ON m.id = ma.message_id
+  WHERE ma.upload_id = uploads.id AND (m.channel_id IS NULL OR m.channel_id <> sqlc.arg(channel_id))
+)
+AND id NOT IN (
+  SELECT ref.value FROM messages m, json_each(clickclack_upload_ids(m.body || ' ' || m.quoted_body_snapshot)) ref
+  WHERE m.channel_id IS NULL OR m.channel_id <> sqlc.arg(channel_id)
+  UNION ALL
+  SELECT ref.value FROM users u, json_each(clickclack_upload_ids(u.avatar_url)) ref
+  UNION ALL
+  SELECT ref.value FROM workspaces w, json_each(clickclack_upload_ids(w.icon_url)) ref
+  UNION ALL
+  SELECT ref.value FROM channels c, json_each(clickclack_upload_ids(c.external_url)) ref
+  WHERE c.id <> sqlc.arg(channel_id) AND c.external_url IS NOT NULL
+)
+RETURNING storage_path;
+
+-- name: CountChannelEvents :one
+SELECT COUNT(*) FROM events WHERE channel_id = sqlc.arg(channel_id);
+
+-- name: DeleteChannelEvents :exec
+DELETE FROM events WHERE channel_id = sqlc.arg(channel_id);
+
+-- name: DeleteArchivedChannel :execrows
+DELETE FROM channels WHERE id = sqlc.arg(channel_id) AND archived_at IS NOT NULL;
+
+-- name: RecordChannelDeletionAudit :exec
+INSERT INTO audit_log_entries(id,workspace_id,actor_user_id,action,target_type,target_id,metadata_json,created_at)
+VALUES(sqlc.arg(id),sqlc.arg(workspace_id),sqlc.arg(actor_user_id),'channel.deleted','channel',sqlc.arg(channel_id),sqlc.arg(metadata_json),sqlc.arg(created_at));

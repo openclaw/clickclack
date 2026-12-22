@@ -197,6 +197,7 @@
   }
 
   function handleLoadError(error: unknown) {
+    if (error instanceof APIError && error.status === 404) messageBody = "";
     clearChannel();
     if (error instanceof WorkspaceUnavailableError) {
       viewState = "forbidden";
@@ -371,6 +372,10 @@
 
   async function handleRealtimeEvent(event: RealtimeEvent, isCurrent: () => boolean) {
     if (!channel || eventChannelID(event) !== channel.id) return;
+    if (event.type === "channel.deleted") {
+      handleLoadError(new APIError(404, "Channel not found"));
+      return;
+    }
     if (event.type === "message.created") {
       const eventSeq = event.seq || event.payload.seq || 0;
       if (eventSeq > 0 && eventSeq <= newestSeq) return;

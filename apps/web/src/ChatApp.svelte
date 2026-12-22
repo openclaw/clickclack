@@ -93,6 +93,7 @@
   const editController = new MessageEditController(revealEditSession);
   let workspaces: Workspace[] = [];
   let channels: Channel[] = [];
+  const knownChannelIDs = new Map<string, Set<string>>();
   let topics: Topic[] = [];
   let channelNotifPreference: ChannelNotificationPreference | null = null;
   let channelNotifPreferences = new Map<string, ChannelNotificationPreference>();
@@ -144,6 +145,7 @@
   let shellElement: HTMLElement | null = null;
   let artifactModalInertElements = new Set<HTMLElement>();
   let messageBody = "";
+  let messageDraftChannelID = "";
   let workspaceName = "";
   let channelName = "";
   let directMemberID = "";
@@ -162,6 +164,7 @@
   let searchRequestID = 0;
   let pendingUpload: Upload | null = null;
   let uploadWorkspaceID = "";
+  let uploadChannelID = "";
   let uploadController: AbortController | null = null;
 
   $: if (uploadWorkspaceID && uploadWorkspaceID !== selectedWorkspaceID) clearPendingUpload();
@@ -567,6 +570,31 @@
         error,
         archived ? "Could not archive channel" : "Could not restore channel",
       );
+    } finally {
+      channelSettingsSaving = false;
+    }
+  }
+
+  async function deleteSelectedChannel(confirmID: string, confirmName: string) {
+    const channel = selectedChannel;
+    const workspaceID = selectedWorkspaceID;
+    if (!channel || !canManageSelectedChannel || channelSettingsSaving) return;
+    channelSettingsSaving = true;
+    channelSettingsError = "";
+    try {
+      const result = await api<{ cleanup_pending: boolean }>(`/api/channels/${channel.id}`, {
+        method: "DELETE",
+        body: JSON.stringify({ confirm_channel_id: confirmID, confirm_name: confirmName }),
+      });
+      if (workspaceID !== selectedWorkspaceID) return;
+      await retireChannel(channel.id);
+      if (result.cleanup_pending) {
+        composerNotice = { kind: "ephemeral", text: "Channel deleted. File cleanup will retry." };
+      }
+    } catch (error) {
+      if (selectedChannelID === channel.id) {
+        channelSettingsError = readableAPIError(error, "Could not delete channel");
+      }
     } finally {
       channelSettingsSaving = false;
     }
@@ -1034,13 +1062,73 @@
     await navigateToApp(workspaceID);
   }
 
+  function discardChannelState(channelID: string): boolean {
+    messageWindows.delete(channelID);
+    scrollMemory.delete(channelID);
+    unreadMarkers.delete(channelID);
+    notificationMessageSeqs.delete(channelID);
+    for (const [nonce, outgoing] of outgoingMessages) {
+      if (outgoing.draft.channelID === channelID) outgoingMessages.delete(nonce);
+    }
+    thread.retireChannel(channelID);
+    editController.deleteSession(channelID);
+    topicsLoadSerial += 1;
+    topics = topics.filter((topic) => topic.channel_id !== channelID);
+    resetSearch();
+    window.dispatchEvent(new Event("clickclack:audience-changed"));
+    if (messageDraftChannelID === channelID) {
+      messageBody = "";
+      messageDraftChannelID = "";
+    }
+    if (uploadChannelID === channelID) clearPendingUpload();
+    if (replyTarget?.channel_id === channelID) clearReplyTarget();
+    if (selectedChannelID !== channelID) return false;
+    routeApplySerial += 1;
+    messageLoadGeneration += 1;
+    pinnedMessagesLoadSerial += 1;
+    messageRequests.clear();
+    selectedChannelID = "";
+    channelSettingsOpen = false;
+    clearRoutePanelState();
+    resetTopicStateForConversation("");
+    composerNotice = null;
+    reactionController.clear();
+    pendingDeleteMessage = null;
+    pinnedMessages = [];
+    selectedImage = null;
+    closeArtifactViewer();
+    commitMessageWindow("", { messages: [], oldest_seq: 0, newest_seq: 0, has_older: false, has_newer: false }, "replace");
+    return true;
+  }
+
+  async function retireChannel(channelID: string) {
+    const known = knownChannelIDs.get(selectedWorkspaceID)?.delete(channelID);
+    if (!known && !channels.some((channel) => channel.id === channelID) && selectedChannelID !== channelID) return;
+    channelsLoadSerial += 1;
+    channels = channels.filter((channel) => channel.id !== channelID);
+    if (discardChannelState(channelID)) {
+      await navigateToApp(selectedWorkspaceID, defaultTargetID(), true);
+    }
+  }
+
   async function loadChannels(loadInitialMessages = true, selectFallback = true, resetSidePanel = true) {
     const workspaceID = selectedWorkspaceID;
     if (!workspaceID) return;
     const serial = ++channelsLoadSerial;
     const data = await api<{ channels: Channel[] }>(`/api/workspaces/${workspaceID}/channels`);
     if (serial !== channelsLoadSerial || workspaceID !== selectedWorkspaceID) return;
+    const remaining = new Set(data.channels.map((channel) => channel.id));
+    const previous = knownChannelIDs.get(workspaceID);
+    knownChannelIDs.set(workspaceID, remaining);
     channels = data.channels;
+    let needsFallback = false;
+    for (const id of previous || []) {
+      if (!remaining.has(id) && discardChannelState(id)) needsFallback = true;
+    }
+    if (needsFallback) {
+      await navigateToApp(workspaceID, defaultTargetID(), true);
+      return;
+    }
     if (selectFallback) {
       selectedChannelID =
         channels.find((channel) => channel.id === selectedChannelID)?.id ||
@@ -1219,6 +1307,7 @@
         body: JSON.stringify({ name: channelName, kind: "public" })
       });
       if (workspaceID === selectedWorkspaceID && !channels.some((channel) => channel.id === data.channel.id)) {
+        knownChannelIDs.get(workspaceID)?.add(data.channel.id);
         channels = [...channels, data.channel];
       }
       if (!isCurrent()) return;
@@ -2393,7 +2482,10 @@
         text: err instanceof APIError && err.message ? messageFromAPIError(err) : `${command} failed`,
       };
       // Give the draft back so the invocation isn't lost.
-      if (!messageBody.trim()) messageBody = draftBody;
+      if (!messageBody.trim()) {
+        messageDraftChannelID = channelID;
+        messageBody = draftBody;
+      }
     }
   }
 
@@ -2444,7 +2536,10 @@
     }
     if (currentConversationKey() !== draft.viewKey) return;
     if (activeTopicFilterID && draft.topicID !== activeTopicFilterID) {
-      if (!messageBody.trim()) messageBody = draft.body;
+      if (!messageBody.trim()) {
+        messageDraftChannelID = draft.channelID || "";
+        messageBody = draft.body;
+      }
       composerNotice = {
         kind: "error",
         text: `${notice} Clear the active topic filter to recover the draft.`,
@@ -3000,6 +3095,7 @@
     uploadController?.abort();
     uploadController = null;
     uploadWorkspaceID = "";
+    uploadChannelID = "";
     pendingUpload = null;
   }
 
@@ -3013,6 +3109,7 @@
     const controller = new AbortController();
     uploadController = controller;
     uploadWorkspaceID = workspaceID;
+    uploadChannelID = selectedChannelID;
     composerNotice = null;
     const isCurrent = () => uploadController === controller && !controller.signal.aborted && selectedWorkspaceID === workspaceID;
     try {
@@ -3274,6 +3371,10 @@
     }
     if (event.type === "followup.updated") {
       window.dispatchEvent(new Event("clickclack:followups-changed"));
+      return;
+    }
+    if (event.type === "channel.deleted" && event.workspace_id === selectedWorkspaceID) {
+      if (event.payload.channel_id) await retireChannel(event.payload.channel_id);
       return;
     }
     if (event.type === "channel.audience_updated" && event.workspace_id === selectedWorkspaceID) {
@@ -4208,6 +4309,7 @@
       {mentionPeople}
       onValue={(value) => {
         const previous = messageBody;
+        messageDraftChannelID = selectedChannelID;
         messageBody = value;
         if (value.trim() && value !== previous) notifyComposerTyping();
         else if (!value.trim()) stopTyping();
@@ -4375,6 +4477,8 @@
 {#if channelSettingsOpen && selectedChannel}
   <ChannelSettingsModal
     channel={selectedChannel}
+    canDelete={user?.kind === "human" && selectedChannel.name !== "guest" && !selectedChannel.external_managed && !selectedChannel.external_ref}
+    onDelete={(id, name) => void deleteSelectedChannel(id, name)}
     saving={channelSettingsSaving}
     error={channelSettingsError}
     onClose={closeModal}

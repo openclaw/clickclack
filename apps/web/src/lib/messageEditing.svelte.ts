@@ -232,7 +232,7 @@ export class MessageEditController {
     this.sessions = next;
   }
 
-  private deleteSession(scope: string) {
+  deleteSession(scope: string) {
     if (!this.sessions.has(scope)) return;
     const next = new Map(this.sessions);
     next.delete(scope);

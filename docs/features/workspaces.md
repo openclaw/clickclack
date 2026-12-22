@@ -101,8 +101,11 @@ Archived channels retain their history and identity, but reject new messages,
 thread replies, and other posting activity with HTTP `409` and a clear
 `channel is archived` error. Restore one with `PATCH /api/channels/{channel_id}`
 and `{"archived": false}`; it keeps the same ID and links. Creating another
-channel is a separate operation and allocates a new ID. There is no channel
-purge endpoint.
+channel is a separate operation and allocates a new ID.
+
+A human owner can [permanently delete an archived channel](channel-deletion.md)
+in channel settings or with `DELETE /api/channels/{channel_id}`. Both paths
+require explicit confirmation of the current name and immutable ID.
 
 The web app, including the embedded channel and thread views, disables the
 message and thread-reply composers in an archived channel and shows "This
@@ -184,7 +187,3 @@ first direct conversation.
 Channel access can be restricted with the owner-managed [channel audience API](channel-audiences.md). Audience-management UI is not implemented yet.
 - Arbitrary HTTP member invites/additions.
 - Channel descriptions.
-
-Permanent single-channel deletion is not implemented. Its approved first-step
-[retention and retirement contract](channel-deletion.md) defines the required
-authority, protected channels, upload cleanup and connected-client proof.

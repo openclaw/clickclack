@@ -245,6 +245,7 @@ func (s *Server) Handler() http.Handler {
 		r.Get("/channels/{channel_id}/audience", s.getChannelAudience)
 		r.Put("/channels/{channel_id}/audience", s.setChannelAudience)
 		r.Patch("/channels/{channel_id}", s.updateChannel)
+		r.Delete("/channels/{channel_id}", s.deleteChannel)
 		r.Get("/channels/{channel_id}/messages", s.listMessages)
 		r.Post("/channels/{channel_id}/messages", s.createMessage)
 		r.Get("/channels/{channel_id}/notification-settings", s.getChannelNotificationSettings)

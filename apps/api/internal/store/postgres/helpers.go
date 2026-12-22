@@ -143,6 +143,11 @@ func insertEventWithRecipientsAndMentions(ctx context.Context, tx *sql.Tx, works
 		return store.Event{}, err
 	}
 	q := storedb.New(tx)
+	if channelID != "" {
+		if _, err := q.LockEventChannel(ctx, channelID); err != nil {
+			return store.Event{}, err
+		}
+	}
 	// Appending finalizes the transaction: domain writes and any other blocking
 	// locks must precede it. Acquire FK parent locks before the workspace fence,
 	// so a parent FOR UPDATE owner can still append and commit without deadlock.

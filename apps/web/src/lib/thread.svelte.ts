@@ -6,6 +6,7 @@ import type { Message, RealtimeEvent, ThreadPage, ThreadState, User } from "./ty
 type ThreadSelection = { messageID: string; context: string };
 type Submission = { body: string; quotedMessageID?: string; nonce: string };
 type ReplyDraft = {
+  channelID?: string;
   body: string;
   quote: Message | null;
   sending: boolean;
@@ -67,6 +68,11 @@ export class ThreadController {
       selection !== null && this.selection === selection && selection.context === this.context()
     );
   }
+  retireChannel(channelID: string) {
+    if (this.root?.channel_id === channelID) this.close();
+    this.drafts = new Map([...this.drafts].filter(([, draft]) => draft.channelID !== channelID));
+  }
+
   close() {
     this.selection = null;
     this.window++;
@@ -432,7 +438,9 @@ export class ThreadController {
   }
 
   private patchDraft(id: string, patch: Partial<ReplyDraft>) {
+    if (!this.drafts.has(id) && this.selection?.messageID !== id) return;
     const draft = {
+      channelID: this.root?.channel_id,
       body: "",
       quote: null,
       sending: false,

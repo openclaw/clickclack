@@ -143,6 +143,9 @@
   }
 
   function handleLoadError(error: unknown) {
+    if (error instanceof APIError && error.status === 404 && route?.parent_type === "channel" && route.parent_id) {
+      thread.retireChannel(route.parent_id);
+    }
     clearThread();
     if (error instanceof WorkspaceUnavailableError) {
       viewState = "forbidden";
@@ -249,6 +252,10 @@
   }
 
   async function handleRealtimeEvent(event: RealtimeEvent, isCurrent: () => boolean) {
+    if (event.type === "channel.deleted" && event.payload.channel_id === route?.parent_id) {
+      handleLoadError(new APIError(404, "Channel not found"));
+      return;
+    }
     if (
       event.type === "channel.updated" &&
       (event.channel_id || event.payload.channel_id) === route?.parent_id

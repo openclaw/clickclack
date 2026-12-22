@@ -648,3 +648,32 @@ CREATE TABLE channel_members (
  PRIMARY KEY(channel_id,user_id),
  FOREIGN KEY(workspace_id,user_id) REFERENCES workspace_members(workspace_id,user_id) ON DELETE CASCADE
 );
+
+CREATE INDEX idx_messages_parent_message_id ON messages(parent_message_id) WHERE parent_message_id IS NOT NULL;
+CREATE INDEX idx_messages_quoted_message_id ON messages(quoted_message_id) WHERE quoted_message_id IS NOT NULL;
+CREATE INDEX idx_pinned_messages_message_id ON pinned_messages(message_id);
+CREATE INDEX idx_personal_followups_message_id ON personal_followups(message_id);
+CREATE INDEX idx_event_delivery_attempts_event_id ON event_delivery_attempts(event_id);
+CREATE INDEX idx_events_channel_id ON events(channel_id) WHERE channel_id IS NOT NULL;
+
+CREATE FUNCTION clickclack_upload_ids(content text) RETURNS text[]
+LANGUAGE plpgsql IMMUTABLE STRICT AS $$
+DECLARE
+  letter text;
+BEGIN
+  IF content !~ 'upl|&#|&percnt;|%[0-9a-fA-F]{2}' THEN
+    RETURN ARRAY[]::text[];
+  END IF;
+  content := replace(replace(replace(content, '\_', '_'), '&lowbar;', '_'), '&UnderBar;', '_');
+  content := replace(replace(content, '&sol;', '/'), chr(92), '/');
+  content := regexp_replace(content, '&percnt;|&#0*37;|&#x0*25;', '%', 'gi');
+  IF strpos(content, '&#') > 0 OR content ~ '%[0-9a-fA-F]{2}' THEN
+    FOR letter IN SELECT regexp_split_to_table('abcdefghijklmnopqrstuvwxyz0123456789_/', '')
+    LOOP
+      content := regexp_replace(content, '&#0*' || ascii(letter) || ';|&#x0*' ||
+        to_hex(ascii(letter)) || ';|%' || to_hex(ascii(letter)), letter, 'gi');
+    END LOOP;
+  END IF;
+  RETURN ARRAY(SELECT parts[1] FROM regexp_matches(content, '/api/(?:\./|[^/?#[:space:]]+/\.\./)*uploads/(?:\./|[^/?#[:space:]]+/\.\./)*(upl_[a-z0-9]{26})\.*(?:$|[^a-zA-Z0-9_.-])', 'g') AS link(parts));
+END;
+$$;

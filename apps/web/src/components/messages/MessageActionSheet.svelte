@@ -129,7 +129,7 @@
   bind:this={scrimRef}
   class="message-sheet-scrim"
   role="presentation"
-  use:portal
+  {@attach portal}
   onkeydown={handleKeydown}
 >
   <button

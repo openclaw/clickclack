@@ -197,25 +197,23 @@ export function enhanceMarkdown(node: HTMLElement) {
   observer.observe(node, { childList: true, subtree: true });
   decorate();
 
-  return {
-    destroy() {
-      destroyed = true;
-      observer.disconnect();
-      for (const wrapper of tables.keys()) releaseTable(wrapper);
-      for (const timer of timers.values()) window.clearTimeout(timer);
-      for (const [image, state] of decorated) {
-        state.replay.removeEventListener("click", state.onReplay);
-        delete (image as EnhancedGIFImage)[animatedURLKey];
-        image.src = state.originalSrc;
-        if (state.wrapper.parentNode) {
-          state.wrapper.replaceWith(image);
-        } else if (state.originalParent && image.parentNode !== state.originalParent) {
-          state.originalParent.insertBefore(image, state.originalNextSibling);
-        }
+  return () => {
+    destroyed = true;
+    observer.disconnect();
+    for (const wrapper of tables.keys()) releaseTable(wrapper);
+    for (const timer of timers.values()) window.clearTimeout(timer);
+    for (const [image, state] of decorated) {
+      state.replay.removeEventListener("click", state.onReplay);
+      delete (image as EnhancedGIFImage)[animatedURLKey];
+      image.src = state.originalSrc;
+      if (state.wrapper.parentNode) {
+        state.wrapper.replaceWith(image);
+      } else if (state.originalParent && image.parentNode !== state.originalParent) {
+        state.originalParent.insertBefore(image, state.originalNextSibling);
       }
-      decorated.clear();
-      timers.clear();
-      plays.clear();
-    },
+    }
+    decorated.clear();
+    timers.clear();
+    plays.clear();
   };
 }

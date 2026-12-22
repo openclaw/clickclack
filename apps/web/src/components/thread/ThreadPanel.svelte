@@ -697,8 +697,8 @@
       {:else}
         <div
           class="markdown"
-          use:enhanceMarkdown
-          use:enhanceMentions={{ people: mentionPeople, attentionUserID: mentionAttentionUserID }}
+          {@attach enhanceMarkdown}
+          {@attach (node) => enhanceMentions(node, { people: mentionPeople, attentionUserID: mentionAttentionUserID })}
         >{@html markdown(root.body)}</div>
         {#if root.edited_at}
           <span class="message-edit__indicator" title="Edited {time(root.edited_at)}">(edited)</span>
@@ -861,8 +861,8 @@
             <QuoteBlock message={reply} onJump={onJumpToQuote} />
             <div
               class="markdown"
-              use:enhanceMarkdown
-              use:enhanceMentions={{ people: mentionPeople, attentionUserID: mentionAttentionUserID }}
+              {@attach enhanceMarkdown}
+              {@attach (node) => enhanceMentions(node, { people: mentionPeople, attentionUserID: mentionAttentionUserID })}
             >{@html markdown(reply.body)}</div>
             {#if reply.edited_at}
               <span class="message-edit__indicator" title="Edited {time(reply.edited_at)}">(edited)</span>

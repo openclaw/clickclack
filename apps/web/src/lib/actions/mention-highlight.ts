@@ -99,27 +99,16 @@ function renderMentionHighlights(
 }
 
 export function enhanceMentions(node: HTMLElement, options: MentionHighlightOptions = {}) {
-  let targets = mentionTargets(options.people ?? []);
-  let attentionUserID = options.attentionUserID ?? "";
-  let observer: MutationObserver | undefined;
+  const targets = mentionTargets(options.people ?? []);
+  const attentionUserID = options.attentionUserID ?? "";
+  const observer = new MutationObserver(render);
 
-  const render = () => {
-    observer?.disconnect();
+  function render() {
+    observer.disconnect();
     renderMentionHighlights(node, targets, attentionUserID);
-    observer?.observe(node, { childList: true, subtree: true });
-  };
+    observer.observe(node, { childList: true, subtree: true });
+  }
 
-  observer = new MutationObserver(() => render());
   render();
-
-  return {
-    update(nextOptions: MentionHighlightOptions = {}) {
-      targets = mentionTargets(nextOptions.people ?? []);
-      attentionUserID = nextOptions.attentionUserID ?? "";
-      render();
-    },
-    destroy() {
-      observer?.disconnect();
-    },
-  };
+  return () => observer.disconnect();
 }

@@ -1,5 +1,6 @@
 <script lang="ts">
   import { tick } from "svelte";
+  import { fromAction } from "svelte/attachments";
   import { autoGrow } from "../../lib/actions/autogrow";
   import { avatarInitial, handleLabel } from "../../lib/chat/people";
   import { formatBytes, isImageUpload, uploadURL } from "../../lib/uploads";
@@ -373,7 +374,7 @@
       <textarea
         bind:this={input}
         value={value}
-        use:autoGrow={value}
+        {@attach fromAction(autoGrow, () => value)}
         rows="1"
         {placeholder}
         aria-label={ariaLabel}

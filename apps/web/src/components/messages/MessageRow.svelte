@@ -173,11 +173,7 @@
 
   function openThreadOnClick(node: HTMLElement) {
     node.addEventListener("click", openThreadFromRow);
-    return {
-      destroy() {
-        node.removeEventListener("click", openThreadFromRow);
-      },
-    };
+    return () => node.removeEventListener("click", openThreadFromRow);
   }
 
   // ---- Hover toolbar: quick reacts + full picker + ⋮ overflow menu ----
@@ -640,7 +636,7 @@
   class:menu-open={showMenu || showReactPicker}
   class:actions-flip={actionsFlipped}
   data-message-id={message.id}
-  use:openThreadOnClick
+  {@attach openThreadOnClick}
   onpointerdown={handleRowPointerDown}
   oncontextmenu={handleRowContextMenu}
   onmouseenter={() => {
@@ -681,8 +677,8 @@
     <QuoteBlock {message} onJump={onJumpToQuote} />
     <div
       class="markdown"
-      use:enhanceMarkdown
-      use:enhanceMentions={{ people: mentionPeople, attentionUserID: mentionAttentionUserID }}
+      {@attach enhanceMarkdown}
+      {@attach (node) => enhanceMentions(node, { people: mentionPeople, attentionUserID: mentionAttentionUserID })}
     >{@html markdown(message.body)}</div>
     {#if message.edited_at}
       <span class="message-edit__indicator" title="Edited {time(message.edited_at)}">(edited)</span>

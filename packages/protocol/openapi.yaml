@@ -1377,6 +1377,15 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/MessagePage"
+        "404":
+          description: Channel missing or outside the signed-in user’s workspaces
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [error]
+                properties:
+                  error: { type: string, enum: ["channel not found"] }
     post:
       operationId: createMessage
       parameters:

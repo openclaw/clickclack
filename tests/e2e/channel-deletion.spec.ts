@@ -126,7 +126,6 @@ test("a purged cursor forces an authoritative refresh and a stale page cannot re
 
 test("embedded channel and thread retire on deletion", async ({ page, context }) => {
   const { workspace, channel, room, message } = await fixture(page);
-  const thread = await context.newPage();
   const snapshot = await page.request.get(`/api/messages/${message.id}/thread`);
   const { root } = await snapshot.json();
   const marker = await page.request.post(`/api/channels/${channel.id}/messages`, {
@@ -134,8 +133,9 @@ test("embedded channel and thread retire on deletion", async ({ page, context })
   });
   expect(marker.ok()).toBe(true);
   await page.goto(`/embed/channel/${workspace.route_id}/${room.route_id}`);
-  await thread.goto(`/embed/thread/${workspace.route_id}/${root.route_id}`);
   await expect(page.getByText("Launch checklist", { exact: true })).toBeVisible();
+  const thread = await context.newPage();
+  await thread.goto(`/embed/thread/${workspace.route_id}/${root.route_id}`);
   await expect(thread.getByText("The launch is complete.", { exact: true })).toBeVisible();
   const response = await page.request.delete(`/api/channels/${room.id}`, {
     data: { confirm_channel_id: room.id, confirm_name: room.name },

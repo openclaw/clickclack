@@ -126,22 +126,11 @@ jobs:
         run: pnpm -r typecheck
 
       - name: Verify embedded app build is current and repeatable
-        id: embedded-web
         run: |
           pnpm build
-          printf 'built=true\n' >> "$GITHUB_OUTPUT"
           git diff --exit-code -- apps/api/internal/webassets/dist
           pnpm build
           git diff --exit-code -- apps/api/internal/webassets/dist
-
-      - name: Capture embedded web build for dependency migration
-        if: failure() && steps.embedded-web.outputs.built == 'true'
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: oxfmt-084-embedded-web-build
-          path: apps/api/internal/webassets/dist/
-          if-no-files-found: error
-          retention-days: 1
 
       - name: Build docs site
         run: pnpm docs:site

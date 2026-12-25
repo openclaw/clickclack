@@ -284,8 +284,8 @@ importers:
         specifier: ^5.63.0
         version: 5.63.0
       virtua:
-        specifier: 0.54.0
-        version: 0.54.0(svelte@5.63.0)
+        specifier: 0.56.1
+        version: 0.56.1(svelte@5.63.0)
       vite:
         specifier: ^8.4.4
         version: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)
@@ -2747,20 +2747,23 @@ packages:
   util-deprecate@1.0.2:
     resolution: {integrity: sha512-EPD5q1uXyFxJpCrLnCc1nHnq3gOa6DZBocAIiI2TaSCA7VCJ1UJDMagCzIkXNsUYfD1daK//LTEQ8xiIbrHtcw==}
 
-  virtua@0.54.0:
-    resolution: {integrity: sha512-8nGGrDhX61MDVeqgyIaWrJqhRm9z2Nqa1WDqt0tk1m+ZWrvLesMP0iL0vL6xNsLCF2jE2ohwY+PqufdbVmRgEw==}
+  virtua@0.56.1:
+    resolution: {integrity: sha512-pCKkmsGmflf0V9ZdTsDbSDiHAKJb7Etdcmso7guwOiOUKibqawnjURlBHFRPbW+wAA/dEgy05z+kJ7eyYzUnjg==}
     peerDependencies:
       '@angular/common': '>=20.0.0'
       '@angular/core': '>=20.0.0'
+      '@solidjs/web': '>=2.0'
       react: '>=16.14.0'
       react-dom: '>=16.14.0'
-      solid-js: '>=1.0'
+      solid-js: '>=2.0'
       svelte: '>=5.0'
       vue: '>=3.2'
     peerDependenciesMeta:
       '@angular/common':
         optional: true
       '@angular/core':
+        optional: true
+      '@solidjs/web':
         optional: true
       react:
         optional: true
@@ -5095,7 +5098,7 @@ snapshots:
 
   util-deprecate@1.0.2: {}
 
-  virtua@0.54.0(svelte@5.63.0):
+  virtua@0.56.1(svelte@5.63.0):
     optionalDependencies:
       svelte: 5.63.0
 

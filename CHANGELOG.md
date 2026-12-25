@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Development: schedule dependency updates with the existing two-day npm cooldown and a seven-day cooldown for Go modules, Docker images, and GitHub Actions.
+
 ## 0.13.0 - 2026-12-22
 
 **Highlights:** Image attachments now fit the screen, even on phones in landscape. Install scripts can check the binary version with `clickclack --version`.

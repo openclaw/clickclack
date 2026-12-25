@@ -282,8 +282,9 @@
   }
 
   function menuItems() {
-    return [...(menuWrap?.querySelectorAll<HTMLButtonElement>('[role="menuitem"]:not(:disabled)') ?? [])]
-      .filter((item) => item.getClientRects().length > 0);
+    return [
+      ...(menuWrap?.querySelectorAll<HTMLButtonElement>('[role="menuitem"]:not(:disabled)') ?? []),
+    ].filter((item) => item.getClientRects().length > 0);
   }
 
   function handleMenuKeydown(event: KeyboardEvent) {
@@ -632,7 +633,7 @@
   class:before-final-message={precedesFinalMessage}
   class:after-preamble={followsPreamble}
   class:can-open-thread={canOpenThread}
-  class:editing={editing}
+  class:editing
   class:menu-open={showMenu || showReactPicker}
   class:actions-flip={actionsFlipped}
   data-message-id={message.id}
@@ -673,247 +674,329 @@
         />
       {/if}
     {:else}
-    <TopicBadge {topic} onSelect={onSelectTopic} />
-    <QuoteBlock {message} onJump={onJumpToQuote} />
-    <div
-      class="markdown"
-      {@attach enhanceMarkdown}
-      {@attach (node) => enhanceMentions(node, { people: mentionPeople, attentionUserID: mentionAttentionUserID })}
-    >{@html markdown(message.body)}</div>
-    {#if message.edited_at}
-      <span class="message-edit__indicator" title="Edited {time(message.edited_at)}">(edited)</span>
-    {/if}
-    {#if !isPending && !isFailed}
-      <ReactionsBar
-        messageId={message.id}
-        reactions={reactionController.reactionsFor(message)}
-        pending={reactionController.pending(message.id)}
-        error={reactionController.error(message.id)}
-        disabled={reactionsDisabled || !currentUserID}
-        onToggle={(emoji) => react(emoji)}
-      />
-    {/if}
-    {#if message.attachments?.length}
-      <div class="attachment-grid" aria-label="Attachments">
-        {#each message.attachments as attachment (attachment.id)}
-          <MediaAttachment
-            upload={attachment}
-            url={uploadURL(attachment)}
-            onOpenImage={onOpenImage}
-            onOpenArtifact={onOpenArtifact}
-          />
-        {/each}
-      </div>
-    {/if}
-    {#if isFailed}
-      <div class="message-failed" role="alert">
-        <span class="message-failed__label">Couldn't send.</span>
-        {#if onRetry}
-          <button type="button" class="message-failed__action" onclick={() => onRetry?.(message)}>Retry</button>
-        {/if}
-        {#if onDiscard}
-          <button type="button" class="message-failed__action message-failed__action--ghost" onclick={() => onDiscard?.(message)}>Discard</button>
-        {/if}
-      </div>
-    {/if}
-    {/if}
-    {#if canOpenThread}
-    <button
-      type="button"
-      class:has-replies={hasThreadReplies}
-      class:is-open={isThreadOpen}
-      class="thread-hint tooltip"
-      data-tooltip={threadSummary(message, selectedThreadID)}
-      aria-label={threadSummary(message, selectedThreadID)}
-      onclick={() => onOpenThread(message)}
-    >
-      <svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true">
-        <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M21 12a8 8 0 0 1-11.6 7.16L3 21l1.84-6.4A8 8 0 1 1 21 12Z"/>
-      </svg>
-      {#if hasThreadReplies || isThreadOpen}
-        <span>{threadActivityLabel(message)}</span>
-        {#if threadTime}
-          <time datetime={message.thread_state?.last_reply_at}>{threadTime}</time>
-        {/if}
-      {/if}
-    </button>
-    {/if}
-  </div>
-  {#if !preambleBlock && !isDeleted}
-  <div class="message-actions" aria-label="Message actions">
-    {#if copyStatus}
-      <span
-        class="message-copy-status"
-        class:is-error={copyStatus === "failed"}
-        role="status"
-        aria-live="polite"
-      >{copyStatus === "copied" ? "Copied" : "Couldn't copy"}</span>
-    {/if}
-    {#each QUICK_REACTS as emoji}
-      <button
-        type="button"
-        class="message-action-react tooltip"
-        aria-label={`React with ${emoji}`}
-        data-tooltip={`React with ${emoji}`}
-        disabled={cannotReact}
-        onclick={() => quickReact(emoji)}
-      >{emoji}</button>
-    {/each}
-    <div class="picker-wrapper" bind:this={reactPickerWrap}>
-      <button
-        bind:this={addReactionButton}
-        type="button"
-        aria-label="Add reaction"
-        class="tooltip"
-        data-tooltip="Add reaction"
-        aria-controls={reactPickerId}
-        aria-expanded={showReactPicker}
-        disabled={cannotReact}
-        onclick={toggleReactPicker}
+      <TopicBadge {topic} onSelect={onSelectTopic} />
+      <QuoteBlock {message} onJump={onJumpToQuote} />
+      <div
+        class="markdown"
+        {@attach enhanceMarkdown}
+        {@attach (node) =>
+          enhanceMentions(node, { people: mentionPeople, attentionUserID: mentionAttentionUserID })
+        }
       >
-        <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
-          <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-            <circle cx="12" cy="12" r="9"/>
-            <path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/>
-          </g>
-        </svg>
-      </button>
-      {#if showReactPicker}
-        <EmojiPicker
-          id={reactPickerId}
-          placement={reactPickerUp ? "above-right" : "below"}
-          disabled={cannotReact}
-          onPick={chooseToolbarReaction}
-          onEscape={closeReactPicker}
+        {@html markdown(message.body)}
+      </div>
+      {#if message.edited_at}
+        <span class="message-edit__indicator" title="Edited {time(message.edited_at)}">
+          (edited)
+        </span>
+      {/if}
+      {#if !isPending && !isFailed}
+        <ReactionsBar
+          messageId={message.id}
+          reactions={reactionController.reactionsFor(message)}
+          pending={reactionController.pending(message.id)}
+          error={reactionController.error(message.id)}
+          disabled={reactionsDisabled || !currentUserID}
+          onToggle={(emoji) => react(emoji)}
         />
       {/if}
-    </div>
-    <span class="action-sep" aria-hidden="true"></span>
-    <button
-      type="button"
-      aria-label="Open thread"
-      class="message-action-thread tooltip"
-      data-tooltip={threadSummary(message, selectedThreadID)}
-      disabled={isPending || isFailed}
-      onclick={() => onOpenThread(message)}
-    >
-      <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
-        <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M21 12a8 8 0 0 1-11.6 7.16L3 21l1.84-6.4A8 8 0 1 1 21 12Z"/>
-      </svg>
-    </button>
-    <button
-      type="button"
-      aria-label="Reply"
-      class="message-action-reply tooltip"
-      data-tooltip="Reply"
-      disabled={isPending || isFailed}
-      onclick={() => onReply(message, replyContext)}
-    >
-      <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
-        <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M9 17 4 12l5-5M4 12h11a5 5 0 0 1 5 5v3"/>
-      </svg>
-    </button>
-    <span class="action-sep" aria-hidden="true"></span>
-    <div class="message-more" bind:this={menuWrap}>
-      <button
-        bind:this={moreButton}
-        type="button"
-        aria-label="More actions"
-        class="message-actions-trigger"
-        class:tooltip={!coarsePointer}
-        class:tooltip-align-end={!coarsePointer}
-        data-tooltip={coarsePointer ? undefined : "More actions"}
-        aria-haspopup={coarsePointer ? "dialog" : "menu"}
-        aria-controls={coarsePointer ? actionSheetId : undefined}
-        aria-expanded={coarsePointer ? showActionSheet : showMenu}
-        disabled={isPending || isFailed}
-        onclick={handleMoreActions}
-      >
-        <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
-          <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-            <circle cx="12" cy="5" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="12" cy="19" r="1.2"/>
-          </g>
-        </svg>
-      </button>
-      {#if showMenu}
-        <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-        <div
-          class="message-menu"
-          class:above={menuUp}
-          role="menu"
-          aria-label="More actions"
-          tabindex="-1"
-          onkeydown={handleMenuKeydown}
-        >
-          <button type="button" role="menuitem" onclick={copyMessageText}>
-            <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
-              <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>
-              </g>
-            </svg>
-            Copy text
-          </button>
-          {#if currentUserID && message.channel_id && !isPending && !isFailed}<FollowupActions {message} />{/if}
-          {#if channelID && onCopyLink}
+      {#if message.attachments?.length}
+        <div class="attachment-grid" aria-label="Attachments">
+          {#each message.attachments as attachment (attachment.id)}
+            <MediaAttachment
+              upload={attachment}
+              url={uploadURL(attachment)}
+              {onOpenImage}
+              {onOpenArtifact}
+            />
+          {/each}
+        </div>
+      {/if}
+      {#if isFailed}
+        <div class="message-failed" role="alert">
+          <span class="message-failed__label">Couldn't send.</span>
+          {#if onRetry}
+            <button type="button" class="message-failed__action" onclick={() => onRetry?.(message)}>
+              Retry
+            </button>
+          {/if}
+          {#if onDiscard}
             <button
               type="button"
-              role="menuitem"
-              disabled={copyLinkStatus === "pending"}
-              onclick={() => void menuCopyLink()}
+              class="message-failed__action message-failed__action--ghost"
+              onclick={() => onDiscard?.(message)}
             >
-              <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
-                <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
-              </svg>
-              {copyLinkStatus === "pending" ? "Creating link…" : "Copy link"}
-            </button>
-            {#if copyLinkStatus === "failed"}<span class="message-menu-error" role="status">Couldn't create link</span>{/if}
-          {/if}
-          {#if channelID && onTogglePin}
-            <button type="button" role="menuitem" disabled={pinSaving} onclick={menuTogglePin}>
-              <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
-                <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m14 4 6 6-4 4v5l-2 2-5-5-4 4-1-1 4-4-5-5 2-2h5l4-4Z"/>
-              </svg>
-              {pinned ? "Unpin message" : "Pin message"}
-            </button>
-            {#if pinError}<span class="message-menu-error" role="status">{pinError}</span>{/if}
-          {/if}
-          {#if canEditMessage && editController && editScope && !editing}
-            <div class="menu-sep" role="separator"></div>
-            <button type="button" role="menuitem" onclick={menuEdit}>
-              <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
-                <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
-              </svg>
-              Edit message
-            </button>
-          {/if}
-          {#if canDeleteMessage && onDeleteMessage}
-            <div class="menu-sep" role="separator"></div>
-            <button
-              type="button"
-              role="menuitem"
-              class="menu-danger"
-              aria-label="Delete message"
-              disabled={deleting}
-              onclick={menuDelete}
-            >
-              <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
-                <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 6h18M8 6V4h8v2m-1 5v6M9 11v6m-3-11 1 14h10l1-14"/>
-              </svg>
-              Delete message…
+              Discard
             </button>
           {/if}
         </div>
       {/if}
-    </div>
+    {/if}
+    {#if canOpenThread}
+      <button
+        type="button"
+        class:has-replies={hasThreadReplies}
+        class:is-open={isThreadOpen}
+        class="thread-hint tooltip"
+        data-tooltip={threadSummary(message, selectedThreadID)}
+        aria-label={threadSummary(message, selectedThreadID)}
+        onclick={() => onOpenThread(message)}
+      >
+        <svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true">
+          <path
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M21 12a8 8 0 0 1-11.6 7.16L3 21l1.84-6.4A8 8 0 1 1 21 12Z"
+          />
+        </svg>
+        {#if hasThreadReplies || isThreadOpen}
+          <span>{threadActivityLabel(message)}</span>
+          {#if threadTime}
+            <time datetime={message.thread_state?.last_reply_at}>{threadTime}</time>
+          {/if}
+        {/if}
+      </button>
+    {/if}
   </div>
+  {#if !preambleBlock && !isDeleted}
+    <div class="message-actions" aria-label="Message actions">
+      {#if copyStatus}
+        <span
+          class="message-copy-status"
+          class:is-error={copyStatus === "failed"}
+          role="status"
+          aria-live="polite"
+        >
+          {copyStatus === "copied" ? "Copied" : "Couldn't copy"}
+        </span>
+      {/if}
+      {#each QUICK_REACTS as emoji}
+        <button
+          type="button"
+          class="message-action-react tooltip"
+          aria-label={`React with ${emoji}`}
+          data-tooltip={`React with ${emoji}`}
+          disabled={cannotReact}
+          onclick={() => quickReact(emoji)}
+        >
+          {emoji}
+        </button>
+      {/each}
+      <div class="picker-wrapper" bind:this={reactPickerWrap}>
+        <button
+          bind:this={addReactionButton}
+          type="button"
+          aria-label="Add reaction"
+          class="tooltip"
+          data-tooltip="Add reaction"
+          aria-controls={reactPickerId}
+          aria-expanded={showReactPicker}
+          disabled={cannotReact}
+          onclick={toggleReactPicker}
+        >
+          <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
+            <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01" />
+            </g>
+          </svg>
+        </button>
+        {#if showReactPicker}
+          <EmojiPicker
+            id={reactPickerId}
+            placement={reactPickerUp ? "above-right" : "below"}
+            disabled={cannotReact}
+            onPick={chooseToolbarReaction}
+            onEscape={closeReactPicker}
+          />
+        {/if}
+      </div>
+      <span class="action-sep" aria-hidden="true"></span>
+      <button
+        type="button"
+        aria-label="Open thread"
+        class="message-action-thread tooltip"
+        data-tooltip={threadSummary(message, selectedThreadID)}
+        disabled={isPending || isFailed}
+        onclick={() => onOpenThread(message)}
+      >
+        <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
+          <path
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M21 12a8 8 0 0 1-11.6 7.16L3 21l1.84-6.4A8 8 0 1 1 21 12Z"
+          />
+        </svg>
+      </button>
+      <button
+        type="button"
+        aria-label="Reply"
+        class="message-action-reply tooltip"
+        data-tooltip="Reply"
+        disabled={isPending || isFailed}
+        onclick={() => onReply(message, replyContext)}
+      >
+        <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
+          <path
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M9 17 4 12l5-5M4 12h11a5 5 0 0 1 5 5v3"
+          />
+        </svg>
+      </button>
+      <span class="action-sep" aria-hidden="true"></span>
+      <div class="message-more" bind:this={menuWrap}>
+        <button
+          bind:this={moreButton}
+          type="button"
+          aria-label="More actions"
+          class="message-actions-trigger"
+          class:tooltip={!coarsePointer}
+          class:tooltip-align-end={!coarsePointer}
+          data-tooltip={coarsePointer ? undefined : "More actions"}
+          aria-haspopup={coarsePointer ? "dialog" : "menu"}
+          aria-controls={coarsePointer ? actionSheetId : undefined}
+          aria-expanded={coarsePointer ? showActionSheet : showMenu}
+          disabled={isPending || isFailed}
+          onclick={handleMoreActions}
+        >
+          <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
+            <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <circle cx="12" cy="5" r="1.2" />
+              <circle cx="12" cy="12" r="1.2" />
+              <circle cx="12" cy="19" r="1.2" />
+            </g>
+          </svg>
+        </button>
+        {#if showMenu}
+          <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
+          <div
+            class="message-menu"
+            class:above={menuUp}
+            role="menu"
+            aria-label="More actions"
+            tabindex="-1"
+            onkeydown={handleMenuKeydown}
+          >
+            <button type="button" role="menuitem" onclick={copyMessageText}>
+              <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
+                <g
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <rect x="9" y="9" width="11" height="11" rx="2" />
+                  <path d="M5 15V5a2 2 0 0 1 2-2h10" />
+                </g>
+              </svg>
+              Copy text
+            </button>
+            {#if currentUserID && message.channel_id && !isPending && !isFailed}
+              <FollowupActions {message} />
+            {/if}
+            {#if channelID && onCopyLink}
+              <button
+                type="button"
+                role="menuitem"
+                disabled={copyLinkStatus === "pending"}
+                onclick={() => void menuCopyLink()}
+              >
+                <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
+                  <path
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"
+                  />
+                </svg>
+                {copyLinkStatus === "pending" ? "Creating link…" : "Copy link"}
+              </button>
+              {#if copyLinkStatus === "failed"}
+                <span class="message-menu-error" role="status">Couldn't create link</span>
+              {/if}
+            {/if}
+            {#if channelID && onTogglePin}
+              <button type="button" role="menuitem" disabled={pinSaving} onclick={menuTogglePin}>
+                <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
+                  <path
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="m14 4 6 6-4 4v5l-2 2-5-5-4 4-1-1 4-4-5-5 2-2h5l4-4Z"
+                  />
+                </svg>
+                {pinned ? "Unpin message" : "Pin message"}
+              </button>
+              {#if pinError}<span class="message-menu-error" role="status">{pinError}</span>{/if}
+            {/if}
+            {#if canEditMessage && editController && editScope && !editing}
+              <div class="menu-sep" role="separator"></div>
+              <button type="button" role="menuitem" onclick={menuEdit}>
+                <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
+                  <path
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"
+                  />
+                </svg>
+                Edit message
+              </button>
+            {/if}
+            {#if canDeleteMessage && onDeleteMessage}
+              <div class="menu-sep" role="separator"></div>
+              <button
+                type="button"
+                role="menuitem"
+                class="menu-danger"
+                aria-label="Delete message"
+                disabled={deleting}
+                onclick={menuDelete}
+              >
+                <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
+                  <path
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M3 6h18M8 6V4h8v2m-1 5v6M9 11v6m-3-11 1 14h10l1-14"
+                  />
+                </svg>
+                Delete message…
+              </button>
+            {/if}
+          </div>
+        {/if}
+      </div>
+    </div>
   {/if}
   {#if showActionSheet}
     <MessageActionSheet
       id={actionSheetId}
-      followupMessage={currentUserID && message.channel_id && !isPending && !isFailed ? message : undefined}
+      followupMessage={
+        currentUserID && message.channel_id && !isPending && !isFailed ? message : undefined
+      }
       canReact={!cannotReact}
       canReply={!isPending && !isFailed}
-      canOpenThread={canOpenThread}
+      {canOpenThread}
       canEdit={canEditMessage && Boolean(editController) && Boolean(editScope) && !editing}
       canPin={Boolean(channelID && onTogglePin)}
       {pinned}

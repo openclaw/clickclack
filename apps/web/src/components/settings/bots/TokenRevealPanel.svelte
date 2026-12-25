@@ -196,8 +196,8 @@
       {:else}
         <h3 class="ws-bots__reveal-title">Your new token is ready</h3>
         <p class="ws-bots__reveal-hint">
-          Copy it now. ClickClack stores only a hash, so this is the last time the raw token is visible.
-          If you lose it, mint a new one and revoke this one.
+          Copy it now. ClickClack stores only a hash, so this is the last time the raw token is
+          visible. If you lose it, mint a new one and revoke this one.
         </p>
       {/if}
     </div>
@@ -208,7 +208,11 @@
       <div class="ws-bots__reveal-snippet-header">
         <span class="ws-bots__reveal-label">Add to OpenClaw</span>
         {#if setupCode && !codeExpired}
-          <button type="button" class="ws-btn ws-btn--primary" onclick={() => copyTo(codeSnippet, "code")}>
+          <button
+            type="button"
+            class="ws-btn ws-btn--primary"
+            onclick={() => copyTo(codeSnippet, "code")}
+          >
             {copied === "code" ? "Copied" : "Copy command"}
           </button>
         {/if}
@@ -243,25 +247,17 @@
   {/if}
 
   {#if codeMode || ((configSnippetBuilder || shellSnippetBuilder) && token)}
-  <div class="ws-bots__reveal-field">
-    <span class="ws-bots__reveal-label">OpenClaw account shape</span>
-    <div class="ws-bots__setup-mode" role="group" aria-label="OpenClaw account shape">
-      <button
-        type="button"
-        class:is-active={mode === "single"}
-        onclick={() => (mode = "single")}
-      >
-        Single bot
-      </button>
-      <button
-        type="button"
-        class:is-active={mode === "named"}
-        onclick={() => (mode = "named")}
-      >
-        Named account
-      </button>
+    <div class="ws-bots__reveal-field">
+      <span class="ws-bots__reveal-label">OpenClaw account shape</span>
+      <div class="ws-bots__setup-mode" role="group" aria-label="OpenClaw account shape">
+        <button type="button" class:is-active={mode === "single"} onclick={() => (mode = "single")}>
+          Single bot
+        </button>
+        <button type="button" class:is-active={mode === "named"} onclick={() => (mode = "named")}>
+          Named account
+        </button>
+      </div>
     </div>
-  </div>
   {/if}
 
   {#if !codeMode && token}
@@ -292,11 +288,7 @@
           {#if shellSnippetBuilder}
             <div class="ws-bots__reveal-snippet-header">
               <span class="ws-bots__reveal-label">Add to OpenClaw with the token</span>
-              <button
-                type="button"
-                class="ws-btn"
-                onclick={() => copyTo(shellSnippet, "shell")}
-              >
+              <button type="button" class="ws-btn" onclick={() => copyTo(shellSnippet, "shell")}>
                 {copied === "shell" ? "Copied" : "Copy commands"}
               </button>
             </div>
@@ -310,11 +302,7 @@
           {#if configSnippetBuilder}
             <div class="ws-bots__reveal-snippet-header">
               <span class="ws-bots__reveal-label">OpenClaw config</span>
-              <button
-                type="button"
-                class="ws-btn"
-                onclick={() => copyTo(configSnippet, "config")}
-              >
+              <button type="button" class="ws-btn" onclick={() => copyTo(configSnippet, "config")}>
                 {copied === "config" ? "Copied" : "Copy config"}
               </button>
             </div>
@@ -365,7 +353,12 @@
   </label>
 
   <div class="ws-bots__reveal-actions">
-    <button type="button" class="ws-btn ws-btn--primary" disabled={!acknowledged} onclick={onDismiss}>
+    <button
+      type="button"
+      class="ws-btn ws-btn--primary"
+      disabled={!acknowledged}
+      onclick={onDismiss}
+    >
       Done
     </button>
   </div>

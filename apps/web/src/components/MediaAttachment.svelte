@@ -1,5 +1,10 @@
 <script lang="ts">
-  import { artifactContentType, artifactKindLabel, artifactPreviewLimit, classifyArtifact } from "../lib/artifacts";
+  import {
+    artifactContentType,
+    artifactKindLabel,
+    artifactPreviewLimit,
+    classifyArtifact,
+  } from "../lib/artifacts";
   import { formatBytes } from "../lib/uploads";
   import type { Upload } from "../lib/types";
 
@@ -59,7 +64,6 @@
     started = true;
     void videoEl.play();
   }
-
 </script>
 
 {#if isImage}
@@ -212,7 +216,12 @@
     </a>
   </div>
 {:else}
-  <a class="file-attachment" href={url} download={upload.filename} aria-label={`Download ${upload.filename}`}>
+  <a
+    class="file-attachment"
+    href={url}
+    download={upload.filename}
+    aria-label={`Download ${upload.filename}`}
+  >
     <span class="file-icon" aria-hidden="true">↧</span>
     <span>
       <strong>{upload.filename}</strong>

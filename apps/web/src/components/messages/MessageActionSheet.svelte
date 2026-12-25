@@ -77,9 +77,11 @@
       return;
     }
     if (event.key !== "Tab" || !sheetRef) return;
-    const focusable = [...sheetRef.querySelectorAll<HTMLElement>(
-      'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
-    )].filter((element) => !element.inert && element.getClientRects().length > 0);
+    const focusable = [
+      ...sheetRef.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      ),
+    ].filter((element) => !element.inert && element.getClientRects().length > 0);
     if (focusable.length === 0) {
       event.preventDefault();
       sheetRef.focus();
@@ -87,10 +89,16 @@
     }
     const first = focusable[0];
     const last = focusable[focusable.length - 1];
-    if (event.shiftKey && (document.activeElement === first || !sheetRef.contains(document.activeElement))) {
+    if (
+      event.shiftKey &&
+      (document.activeElement === first || !sheetRef.contains(document.activeElement))
+    ) {
       event.preventDefault();
       last.focus();
-    } else if (!event.shiftKey && (document.activeElement === last || !sheetRef.contains(document.activeElement))) {
+    } else if (
+      !event.shiftKey &&
+      (document.activeElement === last || !sheetRef.contains(document.activeElement))
+    ) {
       event.preventDefault();
       first.focus();
     }
@@ -156,33 +164,52 @@
           aria-label={`React with ${emoji}`}
           disabled={!canReact}
           onclick={() => runAndClose(() => onReact(emoji), true)}
-        >{emoji}</button>
+        >
+          {emoji}
+        </button>
       {/each}
     </div>
     <div class="sheet-actions">
       {#if showOpenThread}
-        <button
-          type="button"
-          disabled={!canOpenThread}
-          onclick={() => runAndClose(onOpenThread)}
-        >
+        <button type="button" disabled={!canOpenThread} onclick={() => runAndClose(onOpenThread)}>
           <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-            <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M21 12a8 8 0 0 1-11.6 7.16L3 21l1.84-6.4A8 8 0 1 1 21 12Z"/>
+            <path
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M21 12a8 8 0 0 1-11.6 7.16L3 21l1.84-6.4A8 8 0 1 1 21 12Z"
+            />
           </svg>
           Open thread
         </button>
       {/if}
       <button type="button" disabled={!canReply} onclick={() => runAndClose(onReply)}>
         <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-          <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M9 17 4 12l5-5M4 12h11a5 5 0 0 1 5 5v3"/>
+          <path
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M9 17 4 12l5-5M4 12h11a5 5 0 0 1 5 5v3"
+          />
         </svg>
         Reply
       </button>
       {#if followupMessage}<FollowupActions message={followupMessage} menu={false} />{/if}
       <button type="button" onclick={onCopy}>
         <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-          <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>
+          <g
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <rect x="9" y="9" width="11" height="11" rx="2" />
+            <path d="M5 15V5a2 2 0 0 1 2-2h10" />
           </g>
         </svg>
         Copy text
@@ -192,24 +219,42 @@
             class:is-error={copyStatus === "failed"}
             role="status"
             aria-live="polite"
-          >{copyStatus === "copied" ? "Copied" : "Couldn't copy"}</span>
+          >
+            {copyStatus === "copied" ? "Copied" : "Couldn't copy"}
+          </span>
         {/if}
       </button>
       {#if canCopyLink && onCopyLink}
         <button type="button" disabled={copyLinkStatus === "pending"} onclick={onCopyLink}>
           <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-            <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+            <path
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"
+            />
           </svg>
           {copyLinkStatus === "pending" ? "Creating link…" : "Copy link"}
           {#if copyLinkStatus === "failed"}
-            <span class="sheet-copy-status is-error" role="status" aria-live="polite">Couldn't create link</span>
+            <span class="sheet-copy-status is-error" role="status" aria-live="polite">
+              Couldn't create link
+            </span>
           {/if}
         </button>
       {/if}
       {#if canPin && onTogglePin}
         <button type="button" disabled={pinning} onclick={onTogglePin}>
           <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-            <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m14 4 6 6-4 4v5l-2 2-5-5-4 4-1-1 4-4-5-5 2-2h5l4-4Z"/>
+            <path
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="m14 4 6 6-4 4v5l-2 2-5-5-4 4-1-1 4-4-5-5 2-2h5l4-4Z"
+            />
           </svg>
           {pinned ? "Unpin message" : "Pin message"}
         </button>
@@ -220,7 +265,14 @@
       {#if canEdit}
         <button type="button" onclick={() => runAndClose(onEdit)}>
           <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-            <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
+            <path
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"
+            />
           </svg>
           Edit message
         </button>
@@ -234,7 +286,14 @@
           onclick={() => runAndClose(onDelete)}
         >
           <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-            <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 6h18M8 6V4h8v2m-1 5v6M9 11v6m-3-11 1 14h10l1-14"/>
+            <path
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M3 6h18M8 6V4h8v2m-1 5v6M9 11v6m-3-11 1 14h10l1-14"
+            />
           </svg>
           Delete message…
         </button>

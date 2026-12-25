@@ -62,16 +62,37 @@
     <div>
       <h2 class="pinned-panel__title">
         <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-          <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m14 4 6 6-4 4v5l-2 2-5-5-4 4-1-1 4-4-5-5 2-2h5l4-4Z" />
+          <path
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="m14 4 6 6-4 4v5l-2 2-5-5-4 4-1-1 4-4-5-5 2-2h5l4-4Z"
+          />
         </svg>
         Pinned Messages
         <span class="pinned-panel__count">{messages.length} / {maxPins} pinned</span>
       </h2>
-      <p class="pinned-panel__limit">Shared across this channel, with a maximum of {maxPins} messages.</p>
+      <p class="pinned-panel__limit">
+        Shared across this channel, with a maximum of {maxPins} messages.
+      </p>
     </div>
-    <button type="button" class="pinned-panel__close" aria-label="Close pinned panel" onclick={onClose}>
+    <button
+      type="button"
+      class="pinned-panel__close"
+      aria-label="Close pinned panel"
+      onclick={onClose}
+    >
       <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-        <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M18 6 6 18M6 6l12 12" />
+        <path
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          d="M18 6 6 18M6 6l12 12"
+        />
       </svg>
     </button>
   </header>
@@ -83,69 +104,99 @@
       <div class="pinned-panel__status pinned-panel__status--error">{error}</div>
     {:else}
       {#if actionError}
-        <div class="pinned-panel__status pinned-panel__status--error" role="status">{actionError}</div>
+        <div class="pinned-panel__status pinned-panel__status--error" role="status">
+          {actionError}
+        </div>
       {/if}
       {#if messages.length === 0}
         <div class="pinned-panel__empty">
-        <svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true">
-          <path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="m14 4 6 6-4 4v5l-2 2-5-5-4 4-1-1 4-4-5-5 2-2h5l4-4Z" />
-        </svg>
-        <p>No pinned messages</p>
-        <p class="pinned-panel__hint">Pin important messages to keep them easily accessible.</p>
+          <svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true">
+            <path
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="m14 4 6 6-4 4v5l-2 2-5-5-4 4-1-1 4-4-5-5 2-2h5l4-4Z"
+            />
+          </svg>
+          <p>No pinned messages</p>
+          <p class="pinned-panel__hint">Pin important messages to keep them easily accessible.</p>
         </div>
       {:else}
         <div class="pinned-panel__list">
-        {#each messages as message (message.id)}
-          {@const topic = topics.find((candidate) => candidate.id === message.topic_id)}
-          <div class="pinned-panel__item" data-message-id={message.id}>
-            <div class="pinned-item__meta">
-              <span class="pinned-item__author">{message.author?.display_name || "Unknown"}</span>
-              <time class="pinned-item__time">{time(message.created_at)}</time>
-            </div>
-            <TopicBadge {topic} onSelect={onSelectTopic} />
-            <div
-              class="pinned-item__body markdown"
-              {@attach enhanceMarkdown}
-              {@attach (node) => enhanceMentions(node, { people: mentionPeople, attentionUserID: mentionAttentionUserID })}
-            >{@html markdown(message.body)}</div>
-            {#if message.attachments?.length}
-              <div class="attachment-grid">
-                {#each message.attachments as attachment (attachment.id)}
-                  <MediaAttachment
-                    upload={attachment}
-                    url={uploadURL(attachment)}
-                    onOpenImage={onOpenImage}
-                    onOpenArtifact={onOpenArtifact}
-                  />
-                {/each}
+          {#each messages as message (message.id)}
+            {@const topic = topics.find((candidate) => candidate.id === message.topic_id)}
+            <div class="pinned-panel__item" data-message-id={message.id}>
+              <div class="pinned-item__meta">
+                <span class="pinned-item__author">{message.author?.display_name || "Unknown"}</span>
+                <time class="pinned-item__time">{time(message.created_at)}</time>
               </div>
-            {/if}
-            <div class="pinned-item__actions">
-              <button
-                type="button"
-                class="pinned-item__action"
-                aria-label="Open thread"
-                onclick={() => onOpenThread(message)}
+              <TopicBadge {topic} onSelect={onSelectTopic} />
+              <div
+                class="pinned-item__body markdown"
+                {@attach enhanceMarkdown}
+                {@attach (node) =>
+                  enhanceMentions(node, {
+                    people: mentionPeople,
+                    attentionUserID: mentionAttentionUserID,
+                  })
+                }
               >
-                <svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true">
-                  <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M21 12a8 8 0 0 1-11.6 7.16L3 21l1.84-6.4A8 8 0 1 1 21 12Z"/>
-                </svg>
-              </button>
-              <button
-                type="button"
-                class="pinned-item__action pinned-item__action--danger"
-                aria-label="Unpin message"
-                title="Unpin"
-                disabled={unpinningMessageIDs.has(message.id)}
-                onclick={() => unpinMessage(message)}
-              >
-                <svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true">
-                  <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m14 4 6 6-4 4v5l-2 2-5-5-4 4-1-1 4-4-5-5 2-2h5l4-4Z"/>
-                </svg>
-              </button>
+                {@html markdown(message.body)}
+              </div>
+              {#if message.attachments?.length}
+                <div class="attachment-grid">
+                  {#each message.attachments as attachment (attachment.id)}
+                    <MediaAttachment
+                      upload={attachment}
+                      url={uploadURL(attachment)}
+                      {onOpenImage}
+                      {onOpenArtifact}
+                    />
+                  {/each}
+                </div>
+              {/if}
+              <div class="pinned-item__actions">
+                <button
+                  type="button"
+                  class="pinned-item__action"
+                  aria-label="Open thread"
+                  onclick={() => onOpenThread(message)}
+                >
+                  <svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true">
+                    <path
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      d="M21 12a8 8 0 0 1-11.6 7.16L3 21l1.84-6.4A8 8 0 1 1 21 12Z"
+                    />
+                  </svg>
+                </button>
+                <button
+                  type="button"
+                  class="pinned-item__action pinned-item__action--danger"
+                  aria-label="Unpin message"
+                  title="Unpin"
+                  disabled={unpinningMessageIDs.has(message.id)}
+                  onclick={() => unpinMessage(message)}
+                >
+                  <svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true">
+                    <path
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      d="m14 4 6 6-4 4v5l-2 2-5-5-4 4-1-1 4-4-5-5 2-2h5l4-4Z"
+                    />
+                  </svg>
+                </button>
+              </div>
             </div>
-          </div>
-        {/each}
+          {/each}
         </div>
       {/if}
     {/if}
@@ -209,7 +260,7 @@
   }
 
   .pinned-panel__close:hover {
-    background: var(--hover, rgba(0,0,0,0.06));
+    background: var(--hover, rgba(0, 0, 0, 0.06));
   }
 
   .pinned-panel__body {
@@ -325,11 +376,13 @@
     background: transparent;
     cursor: pointer;
     color: var(--text-muted, #888);
-    transition: background 0.1s, color 0.1s;
+    transition:
+      background 0.1s,
+      color 0.1s;
   }
 
   .pinned-item__action:hover {
-    background: var(--hover, rgba(0,0,0,0.06));
+    background: var(--hover, rgba(0, 0, 0, 0.06));
     color: var(--text, #1a1a1a);
   }
 

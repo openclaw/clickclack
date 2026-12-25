@@ -72,9 +72,7 @@
   let label = $derived(artifactKindLabel(kind));
   let url = $derived(uploadURL(upload));
   let canToggleSource = $derived(
-    (kind === "markdown" || kind === "html") &&
-      status === "ready" &&
-      structuredPreviewAvailable,
+    (kind === "markdown" || kind === "html") && status === "ready" && structuredPreviewAvailable,
   );
 
   function previewTooLargeMessage(limit: number): string {
@@ -88,17 +86,7 @@
     const sanitizedContent = DOMPurify.sanitize(template.content, {
       RETURN_DOM_FRAGMENT: true,
       USE_PROFILES: { html: true },
-      FORBID_TAGS: [
-        "base",
-        "embed",
-        "form",
-        "iframe",
-        "link",
-        "meta",
-        "object",
-        "script",
-        "style",
-      ],
+      FORBID_TAGS: ["base", "embed", "form", "iframe", "link", "meta", "object", "script", "style"],
       FORBID_ATTR: ["action", "formaction", "srcset", "style", "xlink:href"],
     });
     for (const element of sanitizedContent.querySelectorAll<HTMLElement>("*")) {
@@ -157,7 +145,9 @@
       if ("<[]>*_`-+.!#>|~".includes(character)) {
         tokens += 1;
         if (tokens > STRUCTURED_TOKEN_LIMIT) {
-          throw new StructuredPreviewLimitError("Structured preview exceeded the safe complexity limit.");
+          throw new StructuredPreviewLimitError(
+            "Structured preview exceeded the safe complexity limit.",
+          );
         }
       }
     }
@@ -457,14 +447,18 @@
         renderTask = page.render({ canvasContext: context, viewport });
         await renderTask.promise;
         if (pdfImageLimitExceeded) {
-          throw new Error("PDF page content could not be rendered completely within safety limits.");
+          throw new Error(
+            "PDF page content could not be rendered completely within safety limits.",
+          );
         }
       } catch (error) {
-        if (!cancelled && !(error instanceof Error && error.name === "RenderingCancelledException")) {
+        if (
+          !cancelled &&
+          !(error instanceof Error && error.name === "RenderingCancelledException")
+        ) {
           cleanupPDF?.();
           status = "error";
-          errorMessage =
-            error instanceof Error ? error.message : "Could not render this PDF page.";
+          errorMessage = error instanceof Error ? error.message : "Could not render this PDF page.";
         }
       } finally {
         clearTimeout(renderTimer);
@@ -512,10 +506,7 @@
         rows: [] as { number: number; values: string[] }[],
         clipped: false,
       };
-    const actualMaxColumn = Math.max(
-      1,
-      ...sheet.cells.map((cell) => columnNumber(cell.reference)),
-    );
+    const actualMaxColumn = Math.max(1, ...sheet.cells.map((cell) => columnNumber(cell.reference)));
     const actualMaxRow = Math.max(1, ...sheet.cells.map((cell) => rowNumber(cell.reference)));
     const maxColumn = Math.min(100, actualMaxColumn);
     const maxRow = Math.min(1_000, Math.floor(10_000 / maxColumn), actualMaxRow);
@@ -542,14 +533,44 @@
   <div class="artifact-viewer__actions">
     {#if canToggleSource}
       <div class="artifact-viewer__segmented" aria-label={`${label} view`}>
-        <button type="button" class:active={mode === "preview"} aria-pressed={mode === "preview"} onclick={() => (mode = "preview")}>Preview</button>
-        <button type="button" class:active={mode === "source"} aria-pressed={mode === "source"} onclick={() => (mode = "source")}>Source</button>
+        <button
+          type="button"
+          class:active={mode === "preview"}
+          aria-pressed={mode === "preview"}
+          onclick={() => (mode = "preview")}
+        >
+          Preview
+        </button>
+        <button
+          type="button"
+          class:active={mode === "source"}
+          aria-pressed={mode === "source"}
+          onclick={() => (mode = "source")}
+        >
+          Source
+        </button>
       </div>
     {/if}
-    <a href={url} download={upload.filename} aria-label={`Download ${upload.filename}`} title="Download">
-      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 4v12m0 0 4-4m-4 4-4-4M5 20h14" /></svg>
+    <a
+      href={url}
+      download={upload.filename}
+      aria-label={`Download ${upload.filename}`}
+      title="Download"
+    >
+      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+        <path
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          d="M12 4v12m0 0 4-4m-4 4-4-4M5 20h14"
+        />
+      </svg>
     </a>
-    <button type="button" aria-label="Close artifact viewer" title="Close" onclick={onClose}>×</button>
+    <button type="button" aria-label="Close artifact viewer" title="Close" onclick={onClose}>
+      ×
+    </button>
   </div>
 </header>
 
@@ -570,27 +591,55 @@
     </div>
   {:else if status === "error"}
     <div class="artifact-viewer__state artifact-viewer__state--error" role="alert">
-      <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M12 3 2.8 20h18.4L12 3Z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 9v5m0 3h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">
+        <path d="M12 3 2.8 20h18.4L12 3Z" fill="none" stroke="currentColor" stroke-width="1.8" />
+        <path d="M12 9v5m0 3h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+      </svg>
       <strong>Preview unavailable</strong>
       <p>{errorMessage}</p>
       <a href={url} download={upload.filename}>Download original</a>
     </div>
   {:else if kind === "unsupported"}
     <div class="artifact-viewer__state">
-      <svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><path d="M6 3h8l4 4v14H6V3Z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M14 3v5h5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+      <svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true">
+        <path d="M6 3h8l4 4v14H6V3Z" fill="none" stroke="currentColor" stroke-width="1.6" />
+        <path d="M14 3v5h5" fill="none" stroke="currentColor" stroke-width="1.6" />
+      </svg>
       <strong>No preview for this file type</strong>
       <p>You can still download the original file.</p>
       <a href={url} download={upload.filename}>Download original</a>
     </div>
   {:else if kind === "pdf" && pdfDocument}
     <div class="artifact-viewer__pdf-toolbar" aria-label="PDF controls">
-      <button type="button" disabled={pdfPage <= 1 || pdfRendering} onclick={() => (pdfPage -= 1)}>Previous</button>
+      <button type="button" disabled={pdfPage <= 1 || pdfRendering} onclick={() => (pdfPage -= 1)}>
+        Previous
+      </button>
       <span>Page {pdfPage} of {pdfDocument.numPages}</span>
-      <button type="button" disabled={pdfPage >= pdfDocument.numPages || pdfRendering} onclick={() => (pdfPage += 1)}>Next</button>
+      <button
+        type="button"
+        disabled={pdfPage >= pdfDocument.numPages || pdfRendering}
+        onclick={() => (pdfPage += 1)}
+      >
+        Next
+      </button>
       <span class="artifact-viewer__toolbar-divider" aria-hidden="true"></span>
-      <button type="button" aria-label="Zoom out" disabled={pdfScale <= 0.6 || pdfRendering} onclick={() => (pdfScale = Math.max(0.6, pdfScale - 0.2))}>−</button>
+      <button
+        type="button"
+        aria-label="Zoom out"
+        disabled={pdfScale <= 0.6 || pdfRendering}
+        onclick={() => (pdfScale = Math.max(0.6, pdfScale - 0.2))}
+      >
+        −
+      </button>
       <span>{Math.round(pdfScale * 100)}%</span>
-      <button type="button" aria-label="Zoom in" disabled={pdfScale >= 2 || pdfRendering} onclick={() => (pdfScale = Math.min(2, pdfScale + 0.2))}>+</button>
+      <button
+        type="button"
+        aria-label="Zoom in"
+        disabled={pdfScale >= 2 || pdfRendering}
+        onclick={() => (pdfScale = Math.min(2, pdfScale + 0.2))}
+      >
+        +
+      </button>
     </div>
     <!-- svelte-ignore a11y_no_noninteractive_tabindex (zoomed PDF stage must be keyboard-scrollable) -->
     <div
@@ -607,45 +656,109 @@
     </div>
   {:else if kind === "spreadsheet" && spreadsheet}
     <div class="artifact-viewer__office-toolbar" aria-label="Workbook controls">
-      <span>{spreadsheet.sheets.length} {spreadsheet.sheets.length === 1 ? "sheet" : "sheets"}</span>
+      <span>
+        {spreadsheet.sheets.length} {spreadsheet.sheets.length === 1 ? "sheet" : "sheets"}
+      </span>
       <span>Raw cached values; number and date formatting omitted</span>
-      {#if spreadsheet.hiddenSheets > 0}<span>{spreadsheet.hiddenSheets} hidden {spreadsheet.hiddenSheets === 1 ? "sheet" : "sheets"} omitted</span>{/if}
-      {#if spreadsheet.unsupportedSheets > 0}<span>{spreadsheet.unsupportedSheets} non-worksheet {spreadsheet.unsupportedSheets === 1 ? "sheet" : "sheets"} omitted</span>{/if}
+      {#if spreadsheet.hiddenSheets > 0}
+        <span>
+          {spreadsheet.hiddenSheets} hidden
+          {spreadsheet.hiddenSheets === 1 ? "sheet" : "sheets"} omitted
+        </span>
+      {/if}
+      {#if spreadsheet.unsupportedSheets > 0}
+        <span>
+          {spreadsheet.unsupportedSheets} non-worksheet
+          {spreadsheet.unsupportedSheets === 1 ? "sheet" : "sheets"} omitted
+        </span>
+      {/if}
     </div>
-    <div class="artifact-viewer__spreadsheet" role="region" aria-label={`${spreadsheet.sheets[activeSheet].name} worksheet`} tabindex="0">
+    <div
+      class="artifact-viewer__spreadsheet"
+      role="region"
+      aria-label={`${spreadsheet.sheets[activeSheet].name} worksheet`}
+      tabindex="0"
+    >
       <table>
-        <thead><tr><th class="row-heading" aria-label="Row numbers"></th>{#each spreadsheetGrid.columns as column}<th scope="col">{column}</th>{/each}</tr></thead>
-        <tbody>{#each spreadsheetGrid.rows as row}<tr><th class="row-heading" scope="row">{row.number}</th>{#each row.values as value}<td>{value}</td>{/each}</tr>{/each}</tbody>
+        <thead>
+          <tr>
+            <th class="row-heading" aria-label="Row numbers"></th>
+            {#each spreadsheetGrid.columns as column}<th scope="col">{column}</th>{/each}
+          </tr>
+        </thead>
+        <tbody>
+          {#each spreadsheetGrid.rows as row}
+            <tr>
+              <th class="row-heading" scope="row">{row.number}</th>
+              {#each row.values as value}<td>{value}</td>{/each}
+            </tr>
+          {/each}
+        </tbody>
       </table>
       {#if spreadsheetGrid.clipped || spreadsheet.sheets[activeSheet].truncated}
-        <p class="artifact-viewer__grid-note">Preview is limited to 10,000 cells, the first 1,000 rows, and the first 100 columns. Download the original to inspect omitted cells.</p>
+        <p class="artifact-viewer__grid-note">
+          Preview is limited to 10,000 cells, the first 1,000 rows, and the first 100 columns.
+          Download the original to inspect omitted cells.
+        </p>
       {/if}
     </div>
     <div class="artifact-viewer__sheet-tabs" role="tablist" aria-label="Worksheets">
       {#each spreadsheet.sheets as sheet, index}
-        <button type="button" role="tab" aria-selected={activeSheet === index} class:active={activeSheet === index} onclick={() => (activeSheet = index)}>{sheet.name}</button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeSheet === index}
+          class:active={activeSheet === index}
+          onclick={() => (activeSheet = index)}
+        >
+          {sheet.name}
+        </button>
       {/each}
     </div>
   {:else if kind === "presentation" && presentation}
     <div class="artifact-viewer__office-toolbar" aria-label="Slide controls">
-      <button type="button" disabled={activeSlide === 0} onclick={() => (activeSlide -= 1)}>Previous</button>
+      <button type="button" disabled={activeSlide === 0} onclick={() => (activeSlide -= 1)}>
+        Previous
+      </button>
       <span>Slide {activeSlide + 1} of {presentation.slides.length}</span>
-      <button type="button" disabled={activeSlide >= presentation.slides.length - 1} onclick={() => (activeSlide += 1)}>Next</button>
+      <button
+        type="button"
+        disabled={activeSlide >= presentation.slides.length - 1}
+        onclick={() => (activeSlide += 1)}
+      >
+        Next
+      </button>
     </div>
     <div class="artifact-viewer__slide-stage">
-      <article class="artifact-viewer__slide" aria-label={`Slide ${activeSlide + 1}: ${presentation.slides[activeSlide].title}`}>
+      <article
+        class="artifact-viewer__slide"
+        aria-label={`Slide ${activeSlide + 1}: ${presentation.slides[activeSlide].title}`}
+      >
         {#each presentation.slides[activeSlide].paragraphs as paragraph, index}
           {#if index === 0}<h2>{paragraph}</h2>{:else}<p>{paragraph}</p>{/if}
         {/each}
       </article>
-      <p class="artifact-viewer__office-note">Text outline only. Visuals, layout, animations, and speaker notes are omitted.</p>
-      {#if presentation.hiddenSlides > 0}<p class="artifact-viewer__office-note">{presentation.hiddenSlides} hidden {presentation.hiddenSlides === 1 ? "slide" : "slides"} omitted.</p>{/if}
-      {#if presentation.truncated}<p class="artifact-viewer__office-note">Some slide content was omitted by preview limits.</p>{/if}
+      <p class="artifact-viewer__office-note">
+        Text outline only. Visuals, layout, animations, and speaker notes are omitted.
+      </p>
+      {#if presentation.hiddenSlides > 0}
+        <p class="artifact-viewer__office-note">
+          {presentation.hiddenSlides} hidden
+          {presentation.hiddenSlides === 1 ? "slide" : "slides"} omitted.
+        </p>
+      {/if}
+      {#if presentation.truncated}
+        <p class="artifact-viewer__office-note">
+          Some slide content was omitted by preview limits.
+        </p>
+      {/if}
     </div>
   {:else if kind === "html" && mode === "preview" && renderedHTML}
     <article class="artifact-viewer__document artifact-viewer__html">{@html renderedHTML}</article>
   {:else if kind === "markdown" && mode === "preview"}
-    <article class="artifact-viewer__document artifact-viewer__markdown">{@html renderedHTML}</article>
+    <article class="artifact-viewer__document artifact-viewer__markdown">
+      {@html renderedHTML}
+    </article>
   {:else if kind === "code"}
     <pre class="artifact-viewer__source"><code class="hljs">{@html highlightedSource}</code></pre>
   {:else}

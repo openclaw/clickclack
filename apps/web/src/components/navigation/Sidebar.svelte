@@ -1,5 +1,11 @@
 <script lang="ts">
-  import { channelOrderStorageKey, parseChannelOrder, receiveChannelOrder, resolveChannelOrder, saveChannelOrder as persistChannelOrder } from "../../lib/channel-order";
+  import {
+    channelOrderStorageKey,
+    parseChannelOrder,
+    receiveChannelOrder,
+    resolveChannelOrder,
+    saveChannelOrder as persistChannelOrder,
+  } from "../../lib/channel-order";
   import Avatar from "../avatar/Avatar.svelte";
   import { api, apiResourceURL } from "../../lib/api";
   import { avatarHue, directConversationForUser, handleLabel } from "../../lib/chat/people";
@@ -70,13 +76,21 @@
 
   type SectionState = { channels: boolean; directMessages: boolean; people: boolean };
   const SECTION_STORAGE_PREFIX = "clickclack:sidebar-sections:v1:";
-  const DEFAULT_SECTION_STATE: SectionState = { channels: true, directMessages: true, people: true };
+  const DEFAULT_SECTION_STATE: SectionState = {
+    channels: true,
+    directMessages: true,
+    people: true,
+  };
   let sections = $state<SectionState>({ ...DEFAULT_SECTION_STATE });
 
   function isSectionState(value: unknown): value is SectionState {
     if (!value || typeof value !== "object") return false;
     const candidate = value as Record<string, unknown>;
-    return typeof candidate.channels === "boolean" && typeof candidate.directMessages === "boolean" && typeof candidate.people === "boolean";
+    return (
+      typeof candidate.channels === "boolean" &&
+      typeof candidate.directMessages === "boolean" &&
+      typeof candidate.people === "boolean"
+    );
   }
 
   function loadSections(id: string): SectionState {
@@ -95,7 +109,10 @@
     sections = { ...sections, [section]: !sections[section] };
     if (!workspaceID) return;
     try {
-      window.localStorage.setItem(`${SECTION_STORAGE_PREFIX}${workspaceID}`, JSON.stringify(sections));
+      window.localStorage.setItem(
+        `${SECTION_STORAGE_PREFIX}${workspaceID}`,
+        JSON.stringify(sections),
+      );
     } catch {
       // Storage is an enhancement; disclosures still work when it is unavailable.
     }
@@ -138,7 +155,9 @@
   });
 
   function shouldHandleClientNavigation(event: MouseEvent): boolean {
-    return event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
+    return (
+      event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey
+    );
   }
 </script>
 
@@ -146,54 +165,69 @@
 
 <aside class="sidebar" aria-label="Channels and DMs">
   {#if showHeader}
-  <header class="workspace-header">
-    <button
-      type="button"
-      class="workspace-menu"
-      aria-label="Workspace settings"
-      title="Workspace settings"
-      onclick={onOpenWorkspaceSettings}
-    >
-      {#if workspaceIconURL}
-        <img class="workspace-header-icon" src={apiResourceURL(workspaceIconURL)} alt="" />
-      {/if}
-      <span class="workspace-name">
-        <strong>
-          <span class="workspace-name-label">{workspaceName || "Pick a workspace"}</span>
-          <svg class="workspace-menu-caret" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true">
-            <path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" />
-          </svg>
-        </strong>
-        {#if !connected}
-          <span class="presence">Connecting…</span>
-        {/if}
-      </span>
-    </button>
-    <div class="workspace-header-actions">
+    <header class="workspace-header">
       <button
         type="button"
-        class="sidebar-collapse"
-        aria-label={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
-        title={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
-        onclick={onToggleCollapse}
+        class="workspace-menu"
+        aria-label="Workspace settings"
+        title="Workspace settings"
+        onclick={onOpenWorkspaceSettings}
       >
-        <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
-          <path
-            fill="none"
-            stroke="currentColor"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            stroke-width="2"
-            d={sidebarCollapsed ? "m9 6 6 6-6 6" : "m15 6-6 6 6 6"}
-          />
-        </svg>
+        {#if workspaceIconURL}
+          <img class="workspace-header-icon" src={apiResourceURL(workspaceIconURL)} alt="" />
+        {/if}
+        <span class="workspace-name">
+          <strong>
+            <span class="workspace-name-label">{workspaceName || "Pick a workspace"}</span>
+            <svg
+              class="workspace-menu-caret"
+              viewBox="0 0 24 24"
+              width="13"
+              height="13"
+              aria-hidden="true"
+            >
+              <path
+                d="m6 9 6 6 6-6"
+                fill="none"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2.2"
+              />
+            </svg>
+          </strong>
+          {#if !connected}
+            <span class="presence">Connecting…</span>
+          {/if}
+        </span>
       </button>
-    </div>
-  </header>
+      <div class="workspace-header-actions">
+        <button
+          type="button"
+          class="sidebar-collapse"
+          aria-label={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+          title={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+          onclick={onToggleCollapse}
+        >
+          <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
+            <path
+              fill="none"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d={sidebarCollapsed ? "m9 6 6 6-6 6" : "m15 6-6 6 6 6"}
+            />
+          </svg>
+        </button>
+      </div>
+    </header>
   {/if}
 
   <div class="sidebar-scroll">
-    {#if currentUser}<FollowupInbox {workspaceID} userID={currentUser.id} {channels} onOpen={onOpenFollowup} />{/if}
+    {#if currentUser}
+      <FollowupInbox {workspaceID} userID={currentUser.id} {channels} onOpen={onOpenFollowup} />
+    {/if}
     <ChannelList
       {workspaceID}
       expanded={sections.channels}
@@ -223,18 +257,30 @@
 
     <section class="nav-section" class:collapsed={!sections.people}>
       <div class="section-title">
-        <button type="button" class="section-toggle" aria-expanded={sections.people} aria-controls="sidebar-people-list" onclick={() => toggleSection("people")}>
+        <button
+          type="button"
+          class="section-toggle"
+          aria-expanded={sections.people}
+          aria-controls="sidebar-people-list"
+          onclick={() => toggleSection("people")}
+        >
           <span class="caret" aria-hidden="true">▾</span>
           <span class="label">People</span>
         </button>
       </div>
       <div class="nav-list" id="sidebar-people-list" hidden={!sections.people}>
         {#each recentPeople as person (person.id)}
-          {@const conversation = directConversationForUser(directConversations, person.id, currentUser?.id)}
+          {@const conversation = directConversationForUser(
+            directConversations,
+            person.id,
+            currentUser?.id,
+          )}
           <a
             href={conversation ? hrefForDirect(conversation.id) : "#"}
             class="nav-item dm"
-            class:active={conversation?.id === selectedDirectID || selectedProfile?.id === person.id}
+            class:active={
+              conversation?.id === selectedDirectID || selectedProfile?.id === person.id
+            }
             onclick={(event) => {
               if (conversation) {
                 if (!shouldHandleClientNavigation(event)) return;
@@ -286,7 +332,13 @@
       />
       <div class="user-meta">
         <strong>{currentUser.display_name}</strong>
-        <span>{currentUser.handle ? handleLabel(currentUser.handle) : connected ? "Active" : "Reconnecting…"}</span>
+        <span>
+          {currentUser.handle
+            ? handleLabel(currentUser.handle)
+            : connected
+              ? "Active"
+              : "Reconnecting…"}
+        </span>
       </div>
       <span class="presence-dot active" aria-hidden="true"></span>
     </button>

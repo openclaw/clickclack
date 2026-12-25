@@ -18,8 +18,10 @@
       onclick={(event) => {
         event.stopPropagation();
         onSelect(topic.id);
-      }}>{topic.name}</button
+      }}
     >
+      {topic.name}
+    </button>
   {:else}
     <span class="message-topic">{topic.name}</span>
   {/if}

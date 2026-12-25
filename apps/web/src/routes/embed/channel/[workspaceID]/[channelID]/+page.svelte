@@ -5,8 +5,5 @@
 </script>
 
 {#key `${params.workspaceID}:${params.channelID}`}
-  <EmbedChannelView
-    workspaceRouteID={params.workspaceID}
-    channelRouteID={params.channelID}
-  />
+  <EmbedChannelView workspaceRouteID={params.workspaceID} channelRouteID={params.channelID} />
 {/key}

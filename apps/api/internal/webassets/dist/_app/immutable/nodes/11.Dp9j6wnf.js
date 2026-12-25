@@ -1,0 +1,1 @@
+import{Dt as e,Ot as t}from"../chunks/DIO3M02V.js";import{t as n}from"../chunks/Cvic88gP.js";function r(r,i){t(i,!0),n(r,{get routeWorkspaceID(){return i.params.workspaceID},get routeTargetID(){return i.params.targetID}}),e()}export{r as component};

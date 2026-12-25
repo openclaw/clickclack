@@ -29,13 +29,7 @@
     onCancel: () => void;
   };
 
-  let {
-    workspaceID,
-    currentUserID,
-    canCreateService,
-    onCreated,
-    onCancel,
-  }: Props = $props();
+  let { workspaceID, currentUserID, canCreateService, onCreated, onCancel }: Props = $props();
 
   let displayName = $state("");
   let handle = $state("");
@@ -196,7 +190,9 @@
       maxlength="80"
     />
     {#if connect === "code"}
-      <span class="ws-bots__form-hint">Names the token the setup code mints when it's claimed.</span>
+      <span class="ws-bots__form-hint">
+        Names the token the setup code mints when it's claimed.
+      </span>
     {/if}
   </label>
 

@@ -18,8 +18,7 @@
     onChanged: (command: SlashCommand) => void;
   };
 
-  let { workspaceID, commands, installationID, botUserID, canManage, onChanged }: Props =
-    $props();
+  let { workspaceID, commands, installationID, botUserID, canManage, onChanged }: Props = $props();
 
   let showCreate = $state(false);
   let commandName = $state("");
@@ -239,7 +238,7 @@
           <div class="ws-intg__item-main">
             <div class="ws-intg__item-name"><code>{displayCommand(command.command)}</code></div>
             <div class="ws-intg__item-meta">
-              {#if command.description}{command.description} · {/if}
+              {#if command.description}{command.description} ·{/if}
               <span class="ws-intg__url" title={command.callback_url}>{command.callback_url}</span>
               · created {formatDate(command.created_at)}
             </div>

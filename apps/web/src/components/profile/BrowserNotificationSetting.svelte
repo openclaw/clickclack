@@ -106,7 +106,9 @@
     </label>
     <p class="settings-row2__hint">Show alerts when ClickClack is in the background.</p>
     {#if !isDesktop && !supported}
-      <p class="settings-row2__hint is-error">Browser notifications are not supported on this device.</p>
+      <p class="settings-row2__hint is-error">
+        Browser notifications are not supported on this device.
+      </p>
     {:else if !isDesktop && permission === "denied"}
       <p class="settings-row2__hint is-error">Browser notifications are blocked by this browser.</p>
     {/if}

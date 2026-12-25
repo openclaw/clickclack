@@ -19,12 +19,31 @@
   <button type="button" title="Code" aria-label="Code" {disabled} onclick={() => onWrap("`")}>
     <span>{`<>`}</span>
   </button>
-  <button type="button" title="Code block" aria-label="Code block" {disabled} onclick={() => onWrap("\n```\n", "\n```\n", "code")}>
+  <button
+    type="button"
+    title="Code block"
+    aria-label="Code block"
+    {disabled}
+    onclick={() => onWrap("\n```\n", "\n```\n", "code")}
+  >
     <span>{`{}`}</span>
   </button>
-  <button type="button" title="Link" aria-label="Link" {disabled} onclick={() => onWrap("[", "](https://)", "label")}>
+  <button
+    type="button"
+    title="Link"
+    aria-label="Link"
+    {disabled}
+    onclick={() => onWrap("[", "](https://)", "label")}
+  >
     <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
-      <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M10 13a5 5 0 0 0 7.07 0l2.12-2.12a5 5 0 0 0-7.07-7.07L11 4.93M14 11a5 5 0 0 0-7.07 0L4.81 13.12a5 5 0 0 0 7.07 7.07L13 19.07"/>
+      <path
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        d="M10 13a5 5 0 0 0 7.07 0l2.12-2.12a5 5 0 0 0-7.07-7.07L11 4.93M14 11a5 5 0 0 0-7.07 0L4.81 13.12a5 5 0 0 0 7.07 7.07L13 19.07"
+      />
     </svg>
   </button>
   <button

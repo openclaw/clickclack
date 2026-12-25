@@ -38,17 +38,20 @@
   }: Props = $props();
 
   const botLabel = $derived(
-    profile.kind === "bot" ? (profile.owner_user_id ? `Bot of ${profile.owner_user_id}` : "Service bot") : "",
+    profile.kind === "bot"
+      ? profile.owner_user_id
+        ? `Bot of ${profile.owner_user_id}`
+        : "Service bot"
+      : "",
   );
   const targetRole = $derived(moderation?.role || "member");
   const canModerateRole = $derived(
     Boolean(moderation) &&
       targetRole !== "owner" &&
-      (currentUserRole === "owner" || (currentUserRole === "moderator" && (targetRole === "member" || targetRole === "guest"))),
+      (currentUserRole === "owner" ||
+        (currentUserRole === "moderator" && (targetRole === "member" || targetRole === "guest"))),
   );
-  const canModerate = $derived(
-    currentUser?.id !== profile.id && canModerateRole,
-  );
+  const canModerate = $derived(currentUser?.id !== profile.id && canModerateRole);
   const isBlocked = $derived(Boolean(moderation?.blocked_at));
   const roleLabel = $derived(targetRole);
 </script>
@@ -88,11 +91,16 @@
       <span>Active</span>
     </div>
     {#if currentUser?.id !== profile.id && onMessage}
-    <div class="profile-actions-row">
-      <button type="button" class="primary-action" disabled={messagePending} onclick={() => onMessage?.(profile.id)}>
-        {messagePending ? "Starting…" : "Message"}
-      </button>
-    </div>
+      <div class="profile-actions-row">
+        <button
+          type="button"
+          class="primary-action"
+          disabled={messagePending}
+          onclick={() => onMessage?.(profile.id)}
+        >
+          {messagePending ? "Starting…" : "Message"}
+        </button>
+      </div>
     {/if}
     {#if messageError}<p class="profile-status error" role="alert">{messageError}</p>{/if}
     <section class="profile-info">
@@ -124,8 +132,23 @@
       <div class="profile-info-row">
         <span class="info-icon" aria-hidden="true">
           <svg viewBox="0 0 24 24" width="18" height="18">
-            <rect x="4" y="5" width="16" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="2" />
-            <path d="M8 10h8M8 14h5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" />
+            <rect
+              x="4"
+              y="5"
+              width="16"
+              height="14"
+              rx="3"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            />
+            <path
+              d="M8 10h8M8 14h5"
+              fill="none"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-width="2"
+            />
           </svg>
         </span>
         <div>
@@ -137,8 +160,23 @@
         <div class="profile-info-row">
           <span class="info-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="18" height="18">
-              <rect x="5" y="7" width="14" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="2" />
-              <path d="M12 3v4M9 12h.01M15 12h.01" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" />
+              <rect
+                x="5"
+                y="7"
+                width="14"
+                height="11"
+                rx="3"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              />
+              <path
+                d="M12 3v4M9 12h.01M15 12h.01"
+                fill="none"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-width="2"
+              />
             </svg>
           </span>
           <div>
@@ -161,23 +199,37 @@
           <span class="role-pill">{roleLabel}</span>
         </header>
         {#if moderation.role === "guest" && moderation.post_limit > 0}
-          <p class="profile-note">{moderation.posts_remaining} of {moderation.post_limit} waiting-room posts left today.</p>
+          <p class="profile-note">
+            {moderation.posts_remaining} of {moderation.post_limit} waiting-room posts left today.
+          </p>
         {/if}
         {#if moderation.timeout_until}
-          <p class="profile-note">Timed out until {new Date(moderation.timeout_until).toLocaleString()}.</p>
+          <p class="profile-note">
+            Timed out until {new Date(moderation.timeout_until).toLocaleString()}.
+          </p>
         {/if}
         {#if moderation.blocked_at}
           <p class="profile-note">Blocked.</p>
         {/if}
         <div class="moderation-actions">
           {#if moderation.role === "guest" && onApprove}
-            <button type="button" class="primary-action" onclick={() => onApprove?.(profile.id)}>Approve</button>
+            <button type="button" class="primary-action" onclick={() => onApprove?.(profile.id)}>
+              Approve
+            </button>
           {/if}
-          {#if onTimeout}<button type="button" class="ghost-action" onclick={() => onTimeout?.(profile.id)}>Timeout 1h</button>{/if}
+          {#if onTimeout}
+            <button type="button" class="ghost-action" onclick={() => onTimeout?.(profile.id)}>
+              Timeout 1h
+            </button>
+          {/if}
           {#if isBlocked && onUnblock}
-            <button type="button" class="ghost-action" onclick={() => onUnblock?.(profile.id)}>Unblock</button>
+            <button type="button" class="ghost-action" onclick={() => onUnblock?.(profile.id)}>
+              Unblock
+            </button>
           {:else if !isBlocked && onBlock}
-            <button type="button" class="danger-action" onclick={() => onBlock?.(profile.id)}>Block</button>
+            <button type="button" class="danger-action" onclick={() => onBlock?.(profile.id)}>
+              Block
+            </button>
           {/if}
         </div>
       </section>

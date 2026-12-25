@@ -13,10 +13,22 @@
     onLoadMore: () => void;
   };
 
-  let { session, covered = false, inert = false, contextFor, onClose, onOpenResult, onLoadMore }: Props = $props();
+  let {
+    session,
+    covered = false,
+    inert = false,
+    contextFor,
+    onClose,
+    onOpenResult,
+    onLoadMore,
+  }: Props = $props();
   const timeFormatter = new Intl.DateTimeFormat(undefined, { hour: "2-digit", minute: "2-digit" });
   const dayFormatter = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" });
-  const yearFormatter = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric", year: "numeric" });
+  const yearFormatter = new Intl.DateTimeFormat(undefined, {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
 
   function snippetParts(snippet: string, highlights: SearchHighlight[]) {
     const characters = Array.from(snippet);
@@ -25,11 +37,14 @@
     for (const highlight of highlights) {
       const start = Math.max(position, Math.min(characters.length, highlight.start));
       const end = Math.max(start, Math.min(characters.length, highlight.end));
-      if (start > position) parts.push({ text: characters.slice(position, start).join(""), highlighted: false });
-      if (end > start) parts.push({ text: characters.slice(start, end).join(""), highlighted: true });
+      if (start > position)
+        parts.push({ text: characters.slice(position, start).join(""), highlighted: false });
+      if (end > start)
+        parts.push({ text: characters.slice(start, end).join(""), highlighted: true });
       position = end;
     }
-    if (position < characters.length) parts.push({ text: characters.slice(position).join(""), highlighted: false });
+    if (position < characters.length)
+      parts.push({ text: characters.slice(position).join(""), highlighted: false });
     return parts;
   }
 
@@ -58,7 +73,9 @@
       <p>Search{session.scope.label ? ` in ${session.scope.label}` : ""}</p>
       <strong>Results for “{session.query}”</strong>
     </div>
-    <button type="button" class="close" aria-label="Close search panel" onclick={onClose}>&times;</button>
+    <button type="button" class="close" aria-label="Close search panel" onclick={onClose}>
+      &times;
+    </button>
   </header>
 
   <div class="search-results-summary" aria-live="polite">
@@ -66,7 +83,9 @@
       Searching messages…
     {:else if session.state === "ready"}
       {session.results.length}{session.nextCursor ? "+" : ""}{" "}
-      {session.results.length === 1 && !session.nextCursor ? "result" : "results"}{#if session.scope.label}
+      {session.results.length === 1 && !session.nextCursor ? "result" : "results"}{#if
+        session.scope.label
+      }
         {" "}in {session.scope.label}
       {/if}
     {:else if session.state === "error"}
@@ -116,7 +135,9 @@
                   {#if isDeletedBot(result.author)}
                     <span class="bot-chip bot-chip--deleted">deleted bot</span>
                   {:else if userHandle(result.author)}
-                    <span class="search-result-handle">{handleLabel(userHandle(result.author))}</span>
+                    <span class="search-result-handle">
+                      {handleLabel(userHandle(result.author))}
+                    </span>
                   {/if}
                   <time datetime={result.created_at}>{resultTimestamp(result.created_at)}</time>
                 </div>
@@ -132,14 +153,28 @@
                   {#if result.parent_message_id}
                     <span class="search-result-thread">
                       <svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true">
-                        <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M21 12a8 8 0 0 1-8 8H7l-4 3V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8z"/>
+                        <path
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          d="M21 12a8 8 0 0 1-8 8H7l-4 3V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8z"
+                        />
                       </svg>
                       Reply in thread
                     </span>
                   {:else if result.reply_count > 0}
                     <span class="search-result-thread">
                       <svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true">
-                        <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M21 12a8 8 0 0 1-8 8H7l-4 3V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8z"/>
+                        <path
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          d="M21 12a8 8 0 0 1-8 8H7l-4 3V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8z"
+                        />
                       </svg>
                       {result.reply_count} {result.reply_count === 1 ? "reply" : "replies"}
                     </span>

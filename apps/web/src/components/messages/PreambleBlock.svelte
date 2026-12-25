@@ -52,7 +52,9 @@
   // Interleaved items in arrival order; tool rows resolve to display detail.
   let resolved = $derived(
     block.items.map((item) =>
-      item.type === "tool" ? { item, tool: toolDetail(item.name, item.detail) } : { item, tool: null },
+      item.type === "tool"
+        ? { item, tool: toolDetail(item.name, item.detail) }
+        : { item, tool: null },
     ),
   );
   // Final turns label the pill with the visibility state (expanded/collapsed)
@@ -79,7 +81,12 @@
           <div
             class="markdown preamble-body"
             {@attach enhanceMarkdown}
-            {@attach (node) => enhanceMentions(node, { people: mentionPeople, attentionUserID: mentionAttentionUserID })}
+            {@attach (node) =>
+              enhanceMentions(node, {
+                people: mentionPeople,
+                attentionUserID: mentionAttentionUserID,
+              })
+            }
           >
             {@html markdown(entry.item.body)}
           </div>
@@ -92,7 +99,7 @@
               aria-expanded={open}
               onclick={() => toggleTool(entry.item.id)}
             >
-              <span class="tool-line-chevron" class:open={open} aria-hidden="true">▸</span>
+              <span class="tool-line-chevron" class:open aria-hidden="true">▸</span>
               <span class="tool-line-glyph" aria-hidden="true">{entry.tool.glyph}</span>
               <span class="tool-line-action">{entry.tool.action}</span>
               {#if entry.tool.name && entry.tool.name !== "tool"}
@@ -112,7 +119,12 @@
                   <div
                     class="markdown preamble-tool-full-body"
                     {@attach enhanceMarkdown}
-                    {@attach (node) => enhanceMentions(node, { people: mentionPeople, attentionUserID: mentionAttentionUserID })}
+                    {@attach (node) =>
+                      enhanceMentions(node, {
+                        people: mentionPeople,
+                        attentionUserID: mentionAttentionUserID,
+                      })
+                    }
                   >
                     {@html markdown(full.text)}
                   </div>

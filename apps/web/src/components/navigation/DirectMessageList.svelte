@@ -42,7 +42,9 @@
   );
 
   function shouldHandleClientNavigation(event: MouseEvent): boolean {
-    return event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
+    return (
+      event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey
+    );
   }
 
   function toggleActions(conversationID: string) {
@@ -56,7 +58,13 @@
 
 <section class="nav-section" class:collapsed={!expanded}>
   <div class="section-title">
-    <button type="button" class="section-toggle" aria-expanded={expanded} aria-controls="sidebar-direct-messages-list" onclick={onToggle}>
+    <button
+      type="button"
+      class="section-toggle"
+      aria-expanded={expanded}
+      aria-controls="sidebar-direct-messages-list"
+      onclick={onToggle}
+    >
       <span class="caret" aria-hidden="true">▾</span>
       <span class="label">Direct messages</span>
     </button>
@@ -66,7 +74,9 @@
       aria-label="Start direct message"
       title="Start direct message"
       onclick={onCreateDirect}
-    >＋</button>
+    >
+      ＋
+    </button>
   </div>
   <div
     class="nav-list"
@@ -98,7 +108,9 @@
           />
           <span class="nav-label">{dmTitle(conversation, currentUserID)}</span>
           {#if unread > 0 && !isActive}
-            <span class="unread-badge" aria-label={`${unread} unread`}>{unread > 99 ? "99+" : unread}</span>
+            <span class="unread-badge" aria-label={`${unread} unread`}>
+              {unread > 99 ? "99+" : unread}
+            </span>
           {:else}
             <span class="presence-dot" aria-hidden="true"></span>
           {/if}
@@ -118,7 +130,9 @@
           onkeydown={(event) => {
             if (event.key === "Escape") closeActions();
           }}
-        >…</button>
+        >
+          …
+        </button>
         {#if openActionsID === conversation.id}
           <div class="dm-actions-menu" role="menu">
             <button
@@ -131,7 +145,9 @@
                 closeActions();
                 onHideDirect(conversation.id);
               }}
-            >Close direct message</button>
+            >
+              Close direct message
+            </button>
           </div>
         {/if}
       </div>

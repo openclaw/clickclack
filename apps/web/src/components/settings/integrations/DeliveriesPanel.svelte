@@ -138,7 +138,11 @@
                 aria-expanded={expandedID === delivery.id}
                 onclick={() => (expandedID = expandedID === delivery.id ? "" : delivery.id)}
               >
-                <span class="ws-intg__delivery-status ws-intg__delivery-status--{statusVariant(delivery)}">
+                <span
+                  class="ws-intg__delivery-status ws-intg__delivery-status--{statusVariant(
+                    delivery,
+                  )}"
+                >
                   {statusLabel(delivery)}
                 </span>
                 <code class="ws-intg__delivery-type">{delivery.event_type}</code>
@@ -156,7 +160,9 @@
                   {#if delivery.request_json}
                     <div class="ws-intg__delivery-block">
                       <span class="ws-intg__secret-label">Request</span>
-                      <pre class="ws-bots__reveal-snippet"><code>{prettyJSON(delivery.request_json)}</code></pre>
+                      <pre
+                        class="ws-bots__reveal-snippet"
+                      ><code>{prettyJSON(delivery.request_json)}</code></pre>
                     </div>
                   {/if}
                   {#if delivery.response_body}
@@ -164,7 +170,9 @@
                       <span class="ws-intg__secret-label">
                         Response ({delivery.response_status})
                       </span>
-                      <pre class="ws-bots__reveal-snippet"><code>{delivery.response_body}</code></pre>
+                      <pre
+                        class="ws-bots__reveal-snippet"
+                      ><code>{delivery.response_body}</code></pre>
                     </div>
                   {/if}
                   <div class="ws-intg__item-meta">

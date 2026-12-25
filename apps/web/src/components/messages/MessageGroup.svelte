@@ -74,9 +74,7 @@
   const isBot = $derived(author?.kind === "bot");
   // Self = the current user's own messages. Bots never match the current user
   // id, so an agent group is never marked self even in a DM with the agent.
-  const isSelf = $derived(
-    !isBot && Boolean(currentUserID) && group.authorID === currentUserID,
-  );
+  const isSelf = $derived(!isBot && Boolean(currentUserID) && group.authorID === currentUserID);
 </script>
 
 <article class="message-group" class:is-agent={isBot} class:is-self={isSelf}>
@@ -99,7 +97,9 @@
           type="button"
           class="author-name"
           onclick={() => onOpenProfile(group.messages[0]?.author)}
-        >{group.authorName}</button>
+        >
+          {group.authorName}
+        </button>
         {#if isBot}<span class="bot-chip">bot</span>{/if}
       {/if}
       {#if group.authorHandle}<span>{handleLabel(group.authorHandle)}</span>{/if}

@@ -5,8 +5,5 @@
 </script>
 
 {#key `${params.workspaceID}:${params.messageID}`}
-  <EmbedThreadView
-    workspaceRouteID={params.workspaceID}
-    messageRouteID={params.messageID}
-  />
+  <EmbedThreadView workspaceRouteID={params.workspaceID} messageRouteID={params.messageID} />
 {/key}

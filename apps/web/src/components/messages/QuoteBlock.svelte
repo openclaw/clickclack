@@ -17,7 +17,11 @@
     class:dangling={!message.quoted_message_id}
     onclick={() => onJump(message)}
     disabled={!message.quoted_message_id}
-    aria-label={message.quoted_message_id ? `Jump to quoted message from ${quotedAuthorName(message)}` : "Original message was deleted"}
+    aria-label={
+      message.quoted_message_id
+        ? `Jump to quoted message from ${quotedAuthorName(message)}`
+        : "Original message was deleted"
+    }
   >
     <span class="quote-bar" aria-hidden="true"></span>
     <span class="quote-content">
@@ -25,7 +29,9 @@
       {#if message.quoted_message_id}
         <span class="quote-snippet">{quoteSnippet(message.quoted_body_snapshot)}</span>
       {:else}
-        <span class="quote-snippet muted">[original deleted] {quoteSnippet(message.quoted_body_snapshot)}</span>
+        <span class="quote-snippet muted">
+          [original deleted] {quoteSnippet(message.quoted_body_snapshot)}
+        </span>
       {/if}
     </span>
   </button>

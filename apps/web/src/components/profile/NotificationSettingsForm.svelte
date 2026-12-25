@@ -11,12 +11,7 @@
     onBrowserNotificationsChanged?: (enabled: boolean) => void;
   };
 
-  let {
-    user,
-    isDesktop = false,
-    onUserUpdated,
-    onBrowserNotificationsChanged,
-  }: Props = $props();
+  let { user, isDesktop = false, onUserUpdated, onBrowserNotificationsChanged }: Props = $props();
 
   let pushoverEnabled = $state(false);
   let pushoverUserKey = $state("");
@@ -25,7 +20,6 @@
     pushoverEnabled = user.notification_settings?.pushover_enabled ?? false;
     pushoverUserKey = user.notification_settings?.pushover_user_key ?? "";
   });
-
 </script>
 
 <AccountSettingsForm
@@ -41,11 +35,7 @@
   <div class="settings-rows settings-rows--sectioned">
     <h3 class="settings-rows__head">Desktop</h3>
 
-    <BrowserNotificationSetting
-      {user}
-      {isDesktop}
-      onChanged={onBrowserNotificationsChanged}
-    />
+    <BrowserNotificationSetting {user} {isDesktop} onChanged={onBrowserNotificationsChanged} />
 
     <h3 class="settings-rows__head">Mobile push</h3>
 
@@ -69,8 +59,12 @@
 
     <div class="settings-row2">
       <div class="settings-row2__desc">
-        <label class="settings-row2__label" for="notifications-pushover-key">Pushover user key</label>
-        <p class="settings-row2__hint">Find this in your Pushover dashboard under "Your User Key".</p>
+        <label class="settings-row2__label" for="notifications-pushover-key">
+          Pushover user key
+        </label>
+        <p class="settings-row2__hint">
+          Find this in your Pushover dashboard under "Your User Key".
+        </p>
       </div>
       <div class="settings-row2__control">
         <input
@@ -85,5 +79,4 @@
       </div>
     </div>
   </div>
-
 </AccountSettingsForm>

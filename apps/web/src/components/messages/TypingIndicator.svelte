@@ -22,9 +22,7 @@
 
   let { entries, currentUserID }: Props = $props();
 
-  let visible = $derived.by(() =>
-    entries.filter((entry) => entry.userID !== currentUserID),
-  );
+  let visible = $derived.by(() => entries.filter((entry) => entry.userID !== currentUserID));
 
   function nameOf(user?: User, fallback = "Someone"): string {
     return user?.display_name?.trim() || (user?.handle ? `@${user.handle}` : fallback);
@@ -41,9 +39,12 @@
   });
 </script>
 
-<div class="typing-indicator" class:visible={visible.length > 0} aria-live="polite" aria-atomic="true">
-  <span class="typing-indicator__dots" aria-hidden="true">
-    <i></i><i></i><i></i>
-  </span>
+<div
+  class="typing-indicator"
+  class:visible={visible.length > 0}
+  aria-live="polite"
+  aria-atomic="true"
+>
+  <span class="typing-indicator__dots" aria-hidden="true"><i></i><i></i><i></i></span>
   <span class="typing-indicator__label">{label}</span>
 </div>

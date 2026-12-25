@@ -83,21 +83,14 @@
       <section class="ws-bots__my-group">
         <header class="ws-bots__my-group-header">
           <h3 class="ws-bots__my-group-title">{group.workspace.name}</h3>
-          <button
-            type="button"
-            class="ws-btn"
-            onclick={() => openWorkspaceBots(group.entries[0]!)}
-          >
+          <button type="button" class="ws-btn" onclick={() => openWorkspaceBots(group.entries[0]!)}>
             Manage in workspace
           </button>
         </header>
         <ul class="ws-bots__my-rows">
           {#each group.entries as entry (entry.bot.id)}
             <li class="ws-bots__my-row">
-              <span
-                class="ws-members__avatar ws-members__avatar--bot"
-                aria-hidden="true"
-              >
+              <span class="ws-members__avatar ws-members__avatar--bot" aria-hidden="true">
                 {#if entry.bot.avatar_url}
                   <img src={entry.bot.avatar_url} alt="" />
                 {:else}
@@ -115,11 +108,7 @@
                   </span>
                 </div>
               </div>
-              <button
-                type="button"
-                class="ws-btn"
-                onclick={() => openWorkspaceBots(entry)}
-              >
+              <button type="button" class="ws-btn" onclick={() => openWorkspaceBots(entry)}>
                 Open
               </button>
             </li>

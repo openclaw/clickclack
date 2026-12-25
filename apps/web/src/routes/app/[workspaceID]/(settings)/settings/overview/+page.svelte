@@ -3,10 +3,7 @@
   import { api, apiResourceURL, APIError } from "#lib/api";
   import { isWorkspaceManager } from "#lib/permissions";
   import type { Upload, Workspace } from "#lib/types";
-  import {
-    listAllWorkspaceMembers,
-    type WorkspaceMember,
-  } from "#lib/workspace-members";
+  import { listAllWorkspaceMembers, type WorkspaceMember } from "#lib/workspace-members";
 
   let { data } = $props();
   const workspace = $derived(data.workspace);
@@ -117,7 +114,10 @@
       const form = new FormData();
       form.set("workspace_id", workspace.id);
       form.set("file", file);
-      const uploaded = await api<{ upload: Upload }>("/api/uploads", { method: "POST", body: form });
+      const uploaded = await api<{ upload: Upload }>("/api/uploads", {
+        method: "POST",
+        body: form,
+      });
       const update: Partial<Pick<Workspace, "name" | "slug" | "icon_url">> = {
         icon_url: `/api/uploads/${uploaded.upload.id}`,
       };
@@ -200,7 +200,9 @@
     {/if}
   </span>
   <span class="ws-strip__name">{workspace?.name ?? "-"}</span>
-  <span class="ws-strip__pill ws-strip__pill--{workspace?.role ?? 'member'}">{capitalize(workspace?.role)}</span>
+  <span class="ws-strip__pill ws-strip__pill--{workspace?.role ?? 'member'}">
+    {capitalize(workspace?.role)}
+  </span>
 </div>
 
 <div class="ws-section">
@@ -209,17 +211,27 @@
       <div class="ws-row__label">Workspace name</div>
       <div class="ws-row__hint">The name members and bots see.</div>
     </div>
-    <input aria-label="Workspace name" class="ws-input" type="text" bind:value={name} disabled={!isManager || saving} />
+    <input
+      aria-label="Workspace name"
+      class="ws-input"
+      type="text"
+      bind:value={name}
+      disabled={!isManager || saving}
+    />
   </div>
 
   <div class="ws-row">
     <div class="ws-row__main">
       <div class="ws-row__label">URL slug</div>
-      <div class="ws-row__hint">
-        clickclack.app/<b>{workspace?.slug ?? "-"}</b>
-      </div>
+      <div class="ws-row__hint">clickclack.app/<b>{workspace?.slug ?? "-"}</b></div>
     </div>
-    <input aria-label="Workspace slug" class="ws-input" type="text" bind:value={slug} disabled={!isManager || saving} />
+    <input
+      aria-label="Workspace slug"
+      class="ws-input"
+      type="text"
+      bind:value={slug}
+      disabled={!isManager || saving}
+    />
   </div>
 
   <div class="ws-row">
@@ -245,7 +257,12 @@
   {#if isManager}
     <div class="ws-actions">
       <p class="ws-status" class:is-error={!!error}>{error || status}</p>
-      <button class="ws-btn ws-btn--primary" type="button" disabled={!canSaveProfile} onclick={saveProfile}>
+      <button
+        class="ws-btn ws-btn--primary"
+        type="button"
+        disabled={!canSaveProfile}
+        onclick={saveProfile}
+      >
         {saving ? "Saving..." : "Save changes"}
       </button>
     </div>
@@ -278,7 +295,9 @@
               <option value="">No eligible members</option>
             {/if}
             {#each transferMembers as member (member.user.id)}
-              <option value={member.user.id}>{member.user.display_name || member.user.handle || member.user.id}</option>
+              <option value={member.user.id}>
+                {member.user.display_name || member.user.handle || member.user.id}
+              </option>
             {/each}
           </select>
           <button class="ws-btn" type="button" disabled={!canTransfer} onclick={transferOwnership}>
@@ -304,7 +323,12 @@
             bind:value={deleteConfirm}
             disabled={deleting}
           />
-          <button class="ws-btn ws-btn--danger" type="button" disabled={!canDelete} onclick={deleteWorkspace}>
+          <button
+            class="ws-btn ws-btn--danger"
+            type="button"
+            disabled={!canDelete}
+            onclick={deleteWorkspace}
+          >
             {deleting ? "Deleting..." : "Delete workspace"}
           </button>
         </div>

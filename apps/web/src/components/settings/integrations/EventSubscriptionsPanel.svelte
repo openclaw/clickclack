@@ -193,9 +193,7 @@
           <input type="checkbox" bind:checked={allEvents} />
           <span>
             <span class="ws-bots__choice-title">All events (<code>*</code>)</span>
-            <span class="ws-bots__choice-hint">
-              Includes event types added in future releases.
-            </span>
+            <span class="ws-bots__choice-hint">Includes event types added in future releases.</span>
           </span>
         </label>
         {#if !allEvents}
@@ -238,9 +236,7 @@
                   {subscription.callback_url}
                 </span>
               </div>
-              <div class="ws-intg__item-meta">
-                created {formatDate(subscription.created_at)}
-              </div>
+              <div class="ws-intg__item-meta">created {formatDate(subscription.created_at)}</div>
               <div class="ws-intg__type-chips">
                 {#each subscription.event_types as type (type)}
                   <span class="ws-bots__scope-chip">{type}</span>
@@ -248,7 +244,10 @@
               </div>
               {#if revealedSecrets[subscription.id]}
                 <div class="ws-intg__secret" aria-live="polite">
-                  <label class="ws-intg__secret-label" for={`event-subscription-secret-${subscription.id}`}>
+                  <label
+                    class="ws-intg__secret-label"
+                    for={`event-subscription-secret-${subscription.id}`}
+                  >
                     Signing secret — visible once
                   </label>
                   <div class="ws-intg__secret-row">
@@ -282,7 +281,8 @@
                 type="button"
                 class="ws-btn"
                 onclick={() =>
-                  (openDeliveriesID = openDeliveriesID === subscription.id ? "" : subscription.id)}
+                  (openDeliveriesID = openDeliveriesID === subscription.id ? "" : subscription.id)
+                }
               >
                 {openDeliveriesID === subscription.id ? "Hide deliveries" : "Deliveries"}
               </button>

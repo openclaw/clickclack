@@ -15,7 +15,12 @@
   onMount(() => search?.focus());
 </script>
 
-<div class="gif-picker" role="dialog" tabindex="-1" aria-label="GIF picker panel" data-handles-escape
+<div
+  class="gif-picker"
+  role="dialog"
+  tabindex="-1"
+  aria-label="GIF picker panel"
+  data-handles-escape
   onkeydown={(event) => {
     if (event.isComposing || event.keyCode === 229) return;
     if (event.key === "Escape") {

@@ -131,7 +131,10 @@
   function handleKeydown(event: KeyboardEvent) {
     if (event.key !== "Escape") return;
     const target = event.target as HTMLElement | null;
-    if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)) {
+    if (
+      target &&
+      (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)
+    ) {
       return;
     }
     event.preventDefault();
@@ -150,7 +153,17 @@
 <div class="settings-modal-scrim" role="presentation" onclick={handleScrimClick}>
   <div class="settings-modal" role="dialog" aria-modal="true" aria-label="Account settings">
     <button type="button" class="settings-modal__close" onclick={onClose} aria-label="Close">
-      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <svg
+        viewBox="0 0 24 24"
+        width="16"
+        height="16"
+        aria-hidden="true"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
         <path d="M18 6L6 18M6 6l12 12" />
       </svg>
     </button>
@@ -176,12 +189,23 @@
                     src={user.avatar_url}
                     size={18}
                   />
-                  <span class="settings-modal__rail-label">{user.display_name || section.label}</span>
+                  <span class="settings-modal__rail-label">
+                    {user.display_name || section.label}
+                  </span>
                 {:else if section.id === "appearance"}
                   <span class="settings-modal__rail-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
                       <circle cx="12" cy="12" r="9" />
-                      <path d="M12 3a9 9 0 0 0 0 18c1.1 0 2-.9 2-2v-1c0-.6.4-1 1-1h2c2.2 0 4-1.8 4-4 0-5-4-10-9-10Z" />
+                      <path
+                        d="M12 3a9 9 0 0 0 0 18c1.1 0 2-.9 2-2v-1c0-.6.4-1 1-1h2c2.2 0 4-1.8 4-4 0-5-4-10-9-10Z"
+                      />
                       <circle cx="7.5" cy="11.5" r="0.5" />
                       <circle cx="10.5" cy="7.5" r="0.5" />
                       <circle cx="15" cy="7.5" r="0.5" />
@@ -190,7 +214,14 @@
                   <span class="settings-modal__rail-label">{section.label}</span>
                 {:else if section.id === "notifications"}
                   <span class="settings-modal__rail-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
                       <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
                       <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
                     </svg>
@@ -198,9 +229,18 @@
                   <span class="settings-modal__rail-label">{section.label}</span>
                 {:else if section.id === "bots"}
                   <span class="settings-modal__rail-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
                       <path d="M12 8V4H8" />
-                      <path d="M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z" />
+                      <path
+                        d="M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"
+                      />
                       <path d="M2 14h2" />
                       <path d="M20 14h2" />
                       <path d="M15 13v2" />
@@ -249,7 +289,14 @@
                     onclick={() => openWorkspaceSection(railWorkspace, section.slug)}
                   >
                     <span class="settings-modal__rail-icon" aria-hidden="true">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      >
                         <path d="M5 12h14M13 5l7 7-7 7" />
                       </svg>
                     </span>

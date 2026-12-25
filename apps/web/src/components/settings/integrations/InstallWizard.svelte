@@ -20,10 +20,7 @@
     type AppInstallation,
   } from "../../../lib/integrations";
   import { AGENT_ACTIVITY_SCOPE, APP_CATALOG, type AppManifest } from "../../../lib/app-catalog";
-  import {
-    listWorkspaceMembersPage,
-    type WorkspaceMember,
-  } from "../../../lib/workspace-members";
+  import { listWorkspaceMembersPage, type WorkspaceMember } from "../../../lib/workspace-members";
   import type { Channel, User } from "../../../lib/types";
   import TokenRevealPanel from "../bots/TokenRevealPanel.svelte";
 
@@ -90,9 +87,7 @@
   let credentialsAttempted = $state(false);
   let botSetupNonce = $state(crypto.randomUUID());
   let installationSetupNonce = $state(crypto.randomUUID());
-  const hasPartialCredentials = $derived(
-    !!createdBot && (connect === "code" || !!createdToken),
-  );
+  const hasPartialCredentials = $derived(!!createdBot && (connect === "code" || !!createdToken));
   const credentialsLocked = $derived(credentialsAttempted || hasPartialCredentials);
 
   const availableBots = $derived(
@@ -362,7 +357,16 @@
       {#each APP_CATALOG as entry (entry.slug)}
         <button type="button" class="ws-intg__catalog-card" onclick={() => pickManifest(entry)}>
           <span class="ws-intg__app-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <svg
+              viewBox="0 0 24 24"
+              width="22"
+              height="22"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
               {#each entry.icon as path (path)}
                 <path d={path} />
               {/each}
@@ -390,7 +394,9 @@
           <label class="ws-bots__choice" class:is-active={botMode === "create"}>
             <input type="radio" name="intg-bot-mode" value="create" bind:group={botMode} />
             <span class="ws-bots__choice-title">Create a new bot</span>
-            <span class="ws-bots__choice-hint">Recommended. A fresh identity just for this app.</span>
+            <span class="ws-bots__choice-hint">
+              Recommended. A fresh identity just for this app.
+            </span>
           </label>
           <label
             class="ws-bots__choice"
@@ -548,11 +554,7 @@
         >
           Back
         </button>
-        <button
-          type="submit"
-          class="ws-btn ws-btn--primary"
-          disabled={!botStepValid || submitting}
-        >
+        <button type="submit" class="ws-btn ws-btn--primary" disabled={!botStepValid || submitting}>
           {hasConfigStep ? "Continue" : submitting ? "Installing…" : "Install"}
         </button>
       </div>

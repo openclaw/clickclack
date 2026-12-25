@@ -64,9 +64,9 @@
     >
       {#if saving}Saving…{:else}Save{/if}
     </button>
-    <button type="button" class="message-edit__cancel" onclick={onCancel} disabled={saving}
-      >Cancel</button
-    >
+    <button type="button" class="message-edit__cancel" onclick={onCancel} disabled={saving}>
+      Cancel
+    </button>
   </div>
   {#if errorMessage}
     <p id="message-edit-error" class="message-edit__error" role="alert">{errorMessage}</p>

@@ -12,7 +12,12 @@
 </script>
 
 <div class="modal-scrim" role="presentation">
-  <button class="modal-backdrop" type="button" aria-label="Close channel dialog" onclick={onClose}></button>
+  <button
+    class="modal-backdrop"
+    type="button"
+    aria-label="Close channel dialog"
+    onclick={onClose}
+  ></button>
   <section class="profile-modal create-modal" aria-label="Create channel">
     <header>
       <div>
@@ -42,7 +47,9 @@
       {#if error}<p class="profile-status error" role="alert">{error}</p>{/if}
       <div class="profile-actions">
         <button type="button" class="ghost-action" onclick={onClose}>Cancel</button>
-        <button type="submit" class="primary-action" disabled={pending || !channelName.trim()}>{pending ? "Creating…" : "Create channel"}</button>
+        <button type="submit" class="primary-action" disabled={pending || !channelName.trim()}>
+          {pending ? "Creating…" : "Create channel"}
+        </button>
       </div>
     </form>
   </section>

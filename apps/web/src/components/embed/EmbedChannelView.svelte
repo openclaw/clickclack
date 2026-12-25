@@ -21,7 +21,11 @@
     type MessageEditSession,
   } from "../../lib/messageEditing.svelte";
   import { ReactionController } from "../../lib/reactions.svelte";
-  import { connectRealtime, WorkspaceUnavailableError, type RealtimeConnection } from "../../lib/realtime.svelte";
+  import {
+    connectRealtime,
+    WorkspaceUnavailableError,
+    type RealtimeConnection,
+  } from "../../lib/realtime.svelte";
   import type {
     Channel,
     Message,
@@ -103,7 +107,11 @@
     memberLoadError = "";
     workspaceMemberUsers = [];
     try {
-      const members = await listAllWorkspaceMembers({ workspaceID, limit: 100, signal: controller.signal });
+      const members = await listAllWorkspaceMembers({
+        workspaceID,
+        limit: 100,
+        signal: controller.signal,
+      });
       if (serial === memberLoadSerial) workspaceMemberUsers = members.map((member) => member.user);
     } catch (error) {
       if (!controller.signal.aborted && serial === memberLoadSerial) {
@@ -138,9 +146,7 @@
     for (const list of lists) {
       for (const message of list) byID.set(message.id, message);
     }
-    return [...byID.values()].sort(
-      (a, b) => (a.channel_seq || 0) - (b.channel_seq || 0),
-    );
+    return [...byID.values()].sort((a, b) => (a.channel_seq || 0) - (b.channel_seq || 0));
   }
 
   function applyPage(page: MessagePage, mode: "replace" | "prepend" | "append") {
@@ -235,16 +241,21 @@
       if (resolved.route.target_type !== "channel") {
         throw new APIError(404, "Channel route not found");
       }
-      await readChannelSnapshot(resolved.route.workspace_id, resolved.route.target_id, (snapshot) => {
-        if (user && user.id !== me.user.id) messageBody = "";
-        user = me.user;
-        route = resolved.route;
-        void loadWorkspaceMembers(resolved.route.workspace_id);
-        channel = snapshot.channel;
-        applyPage(snapshot, "replace");
-        viewState = "ready";
-        connectSocket(resolved.route.workspace_id);
-      }, () => serial === loadSerial);
+      await readChannelSnapshot(
+        resolved.route.workspace_id,
+        resolved.route.target_id,
+        (snapshot) => {
+          if (user && user.id !== me.user.id) messageBody = "";
+          user = me.user;
+          route = resolved.route;
+          void loadWorkspaceMembers(resolved.route.workspace_id);
+          channel = snapshot.channel;
+          applyPage(snapshot, "replace");
+          viewState = "ready";
+          connectSocket(resolved.route.workspace_id);
+        },
+        () => serial === loadSerial,
+      );
     } catch (error) {
       if (serial === loadSerial) handleLoadError(error);
     } finally {
@@ -258,15 +269,21 @@
     const serial = loadSerial;
     loadingOlder = true;
     try {
-      await messageRequests.run(() => api<MessagePage>(
-        `/api/channels/${encodeURIComponent(channelID)}/messages?before_seq=${encodeURIComponent(String(oldestSeq))}&limit=100`,
-      ), (page) => {
-        // Preserve scrolling that happened while the page was loading.
-        restoreState = messageList?.captureState() ?? undefined;
-        applyPage(page, "prepend");
-      }, () => serial === loadSerial && channel?.id === channelID && viewState === "ready");
+      await messageRequests.run(
+        () =>
+          api<MessagePage>(
+            `/api/channels/${encodeURIComponent(channelID)}/messages?before_seq=${encodeURIComponent(String(oldestSeq))}&limit=100`,
+          ),
+        (page) => {
+          // Preserve scrolling that happened while the page was loading.
+          restoreState = messageList?.captureState() ?? undefined;
+          applyPage(page, "prepend");
+        },
+        () => serial === loadSerial && channel?.id === channelID && viewState === "ready",
+      );
     } catch (error) {
-      if (serial === loadSerial) sendError = readableAPIError(error, "Could not load older messages.");
+      if (serial === loadSerial)
+        sendError = readableAPIError(error, "Could not load older messages.");
     } finally {
       if (serial === loadSerial) loadingOlder = false;
     }
@@ -291,15 +308,21 @@
     commit: (snapshot: MessagePage & { channel: Channel }) => void,
     current: () => boolean,
   ) {
-    return messageRequests.run(async () => {
-      const [channelData, page] = await Promise.all([
-        api<{ channels: Channel[] }>(`/api/workspaces/${encodeURIComponent(workspaceID)}/channels`),
-        api<MessagePage>(`/api/channels/${encodeURIComponent(channelID)}/messages?limit=100`),
-      ]);
-      const channel = channelData.channels.find((candidate) => candidate.id === channelID);
-      if (!channel) throw new APIError(404, "Channel not found");
-      return { ...page, channel };
-    }, commit, current);
+    return messageRequests.run(
+      async () => {
+        const [channelData, page] = await Promise.all([
+          api<{ channels: Channel[] }>(
+            `/api/workspaces/${encodeURIComponent(workspaceID)}/channels`,
+          ),
+          api<MessagePage>(`/api/channels/${encodeURIComponent(channelID)}/messages?limit=100`),
+        ]);
+        const channel = channelData.channels.find((candidate) => candidate.id === channelID);
+        if (!channel) throw new APIError(404, "Channel not found");
+        return { ...page, channel };
+      },
+      commit,
+      current,
+    );
   }
 
   async function reconcileChannelSnapshot(isCurrent: () => boolean = () => true) {
@@ -307,29 +330,40 @@
     const workspaceID = route.workspace_id;
     const channelID = channel.id;
     const serial = loadSerial;
-    await readChannelSnapshot(workspaceID, channelID, (snapshot) => {
-      // Replace the page owner while retaining pending updates for this channel's rows.
-      loadSerial++;
-      messageRequests.prune();
-      loadingOlder = false;
-      loadingNewerSerial = null;
-      channel = snapshot.channel;
-      applyPage(snapshot, "replace");
-    }, () => isCurrent() && serial === loadSerial && channel?.id === channelID && viewState === "ready");
+    await readChannelSnapshot(
+      workspaceID,
+      channelID,
+      (snapshot) => {
+        // Replace the page owner while retaining pending updates for this channel's rows.
+        loadSerial++;
+        messageRequests.prune();
+        loadingOlder = false;
+        loadingNewerSerial = null;
+        channel = snapshot.channel;
+        applyPage(snapshot, "replace");
+      },
+      () =>
+        isCurrent() && serial === loadSerial && channel?.id === channelID && viewState === "ready",
+    );
   }
 
   async function syncNewMessages(isCurrent: () => boolean = () => true) {
     if (!channel || viewState !== "ready") return;
     const channelID = channel.id;
     const serial = loadSerial;
-    const current = () => isCurrent() && serial === loadSerial &&
-      channel?.id === channelID && viewState === "ready";
+    const current = () =>
+      isCurrent() && serial === loadSerial && channel?.id === channelID && viewState === "ready";
     try {
       let cursor = newestSeq;
       for (let pageCount = 0; pageCount < 20; pageCount++) {
-        const page = await messageRequests.run(() => api<MessagePage>(
-          `/api/channels/${encodeURIComponent(channelID)}/messages?after_seq=${encodeURIComponent(String(cursor))}&limit=100`,
-        ), (page) => applyPage(page, "append"), current);
+        const page = await messageRequests.run(
+          () =>
+            api<MessagePage>(
+              `/api/channels/${encodeURIComponent(channelID)}/messages?after_seq=${encodeURIComponent(String(cursor))}&limit=100`,
+            ),
+          (page) => applyPage(page, "append"),
+          current,
+        );
         if (!page || !current()) return;
         const nextCursor = page.newest_seq || cursor;
         if (!page.has_newer || nextCursor <= cursor) {
@@ -347,12 +381,14 @@
 
   async function refreshMessage(messageID: string, isCurrent: () => boolean = () => true) {
     if (!messages.some((message) => message.id === messageID) && !messageRequests.pending) return;
-    await messageRequests.run(() => api<{ message: Message }>(
-      `/api/messages/${encodeURIComponent(messageID)}`,
-    ), (data) => {
-      applyEditedMessage(data.message);
-      editController.reconcile(channel?.id || "", messages);
-    }, isCurrent);
+    await messageRequests.run(
+      () => api<{ message: Message }>(`/api/messages/${encodeURIComponent(messageID)}`),
+      (data) => {
+        applyEditedMessage(data.message);
+        editController.reconcile(channel?.id || "", messages);
+      },
+      isCurrent,
+    );
   }
 
   async function refreshChannelMetadata(isCurrent: () => boolean = () => true) {
@@ -395,7 +431,10 @@
 
   function reportRealtimeError(error: unknown) {
     if (viewState === "ready") {
-      if (error instanceof WorkspaceUnavailableError || (error instanceof APIError && [401, 403, 404].includes(error.status))) {
+      if (
+        error instanceof WorkspaceUnavailableError ||
+        (error instanceof APIError && [401, 403, 404].includes(error.status))
+      ) {
         handleLoadError(error);
         return;
       }
@@ -432,8 +471,7 @@
     const channelID = channel.id;
     const quotedMessageID = replyTarget?.id;
     const submission =
-      messageSubmission?.body === body &&
-      messageSubmission.quotedMessageID === quotedMessageID
+      messageSubmission?.body === body && messageSubmission.quotedMessageID === quotedMessageID
         ? messageSubmission
         : { body, nonce: newNonce(), quotedMessageID };
     // Sends survive window resyncs; clearChannel retires their completion owner.
@@ -444,7 +482,14 @@
     try {
       ({ message } = await api<{ message: Message }>(
         `/api/channels/${encodeURIComponent(channelID)}/messages`,
-        { method: "POST", body: JSON.stringify({ body, nonce: submission.nonce, quoted_message_id: quotedMessageID }) },
+        {
+          method: "POST",
+          body: JSON.stringify({
+            body,
+            nonce: submission.nonce,
+            quoted_message_id: quotedMessageID,
+          }),
+        },
       ));
     } catch (error) {
       if (messageSubmission !== submission) return;
@@ -457,7 +502,8 @@
     } finally {
       if (messageSubmission === submission) sending = false;
     }
-    if (messageSubmission !== submission || channel?.id !== channelID || viewState !== "ready") return;
+    if (messageSubmission !== submission || channel?.id !== channelID || viewState !== "ready")
+      return;
     messageSubmission = null;
     // A creation receipt cannot replace a row already observed through a read or edit.
     messages = mergeMessages([message], messages);
@@ -468,7 +514,8 @@
       if (serial === loadSerial) reportRealtimeError(error);
     });
     await tick();
-    if (serial === loadSerial && channel?.id === channelID && viewState === "ready") await messageList?.scrollToBottom();
+    if (serial === loadSerial && channel?.id === channelID && viewState === "ready")
+      await messageList?.scrollToBottom();
   }
 
   function handleComposerKeydown(event: KeyboardEvent) {
@@ -583,22 +630,29 @@
       onLoadNewer={() => void loadNewerMessages()}
     />
     <div class="embed-channel-composer-dock">
-      {#if memberLoadError}<p class="embed-notice" role="status">Mentions unavailable: {memberLoadError}</p>{/if}
+      {#if memberLoadError}
+        <p class="embed-notice" role="status">Mentions unavailable: {memberLoadError}</p>
+      {/if}
       {#if sendError}<p class="embed-notice" role="status">{sendError}</p>{/if}
       <ChatComposer
         value={messageBody}
-        placeholder={channel.archived_at ? ARCHIVED_CHANNEL_NOTICE : `Message #${channelDisplayTitle(channel)}`}
+        placeholder={
+          channel.archived_at ? ARCHIVED_CHANNEL_NOTICE : `Message #${channelDisplayTitle(channel)}`
+        }
         ariaLabel="Message body"
         submitLabel="Send"
         formClass="composer embed-channel-composer"
         disabled={sending || Boolean(channel.archived_at)}
-        replyTarget={replyTarget}
+        {replyTarget}
         showToolbar
         {mentionPeople}
         onValue={(value) => (messageBody = value)}
         onSubmit={() => void sendMessage()}
         onKeydown={handleComposerKeydown}
-        onEditLast={(input) => !hasNewer && editController.startLatest(channel?.id || "", messages, user?.id, "timeline", input)}
+        onEditLast={(input) =>
+          !hasNewer &&
+          editController.startLatest(channel?.id || "", messages, user?.id, "timeline", input)
+        }
         onFocus={() => (sendError = "")}
         onInputRef={(node) => (messageInput = node)}
         onClearReply={() => (replyTarget = null)}
@@ -610,7 +664,10 @@
     <section class="embed-state-card" aria-label="Sign in">
       <KeystrokeMark class="embed-mark" size={42} />
       <h1>Sign in to ClickClack</h1>
-      <p>Open ClickClack in a new tab, sign in, then return here. This panel will reconnect automatically.</p>
+      <p>
+        Open ClickClack in a new tab, sign in, then return here. This panel will reconnect
+        automatically.
+      </p>
       <a class="embed-action" href="/app" target="_blank" rel="noopener">Open ClickClack</a>
     </section>
   </main>
@@ -633,7 +690,9 @@
     <section class="embed-state-card" role="alert">
       <h1>Could not load this channel</h1>
       <p>{errorText}</p>
-      <button class="embed-action" type="button" onclick={() => void loadChannel()}>Try again</button>
+      <button class="embed-action" type="button" onclick={() => void loadChannel()}>
+        Try again
+      </button>
     </section>
   </main>
 {:else}
@@ -657,7 +716,11 @@
     {@attach openProfileDialog}
     onclose={() => (selectedProfile = null)}
   >
-    <ProfilePane profile={selectedProfile} currentUser={user} onClose={() => (selectedProfile = null)} />
+    <ProfilePane
+      profile={selectedProfile}
+      currentUser={user}
+      onClose={() => (selectedProfile = null)}
+    />
   </dialog>
 {/if}
 
@@ -763,7 +826,8 @@
     place-items: center;
     padding: 24px;
     background:
-      radial-gradient(color-mix(in srgb, var(--text) 5%, transparent) 1px, transparent 1.5px) 0 0 / 18px 18px,
+      radial-gradient(color-mix(in srgb, var(--text) 5%, transparent) 1px, transparent 1.5px) 0 0 /
+        18px 18px,
       var(--bg);
   }
 

@@ -29,7 +29,8 @@
 
   // Another tab may have signed this browser in to a different account.
   // Whoever is signed in now did not flip this switch.
-  const accountChanged = "This browser is now signed in to a different account. Reload to continue.";
+  const accountChanged =
+    "This browser is now signed in to a different account. Reload to continue.";
 
   let available = $state(false);
   let supported = $state(false);
@@ -91,7 +92,9 @@
       if (next) enabled = false;
       status = readableAPIError(
         error,
-        next ? "Push notifications could not be turned on" : "Push notifications could not be turned off",
+        next
+          ? "Push notifications could not be turned on"
+          : "Push notifications could not be turned off",
       );
       statusError = true;
     } finally {
@@ -105,14 +108,16 @@
 
   async function turnOn() {
     // The switch click is the user gesture the permission prompt needs.
-    const permission = Notification.permission === "default"
-      ? await Notification.requestPermission()
-      : Notification.permission;
+    const permission =
+      Notification.permission === "default"
+        ? await Notification.requestPermission()
+        : Notification.permission;
     if (permission !== "granted") {
       enabled = false;
-      status = permission === "denied"
-        ? "Notifications are blocked for this site. Allow them in your browser settings, then try again."
-        : "Notifications were not enabled.";
+      status =
+        permission === "denied"
+          ? "Notifications are blocked for this site. Allow them in your browser settings, then try again."
+          : "Notifications were not enabled.";
       statusError = true;
       return;
     }
@@ -165,14 +170,19 @@
 {#if available}
   <div class="settings-row2 settings-row2--toggle">
     <div class="settings-row2__desc">
-      <label class="settings-row2__label" for="notifications-push">Push notifications on this device</label>
+      <label class="settings-row2__label" for="notifications-push">
+        Push notifications on this device
+      </label>
       <p class="settings-row2__hint">Receive alerts when the app is closed.</p>
       {#if needsInstall}
         <p class="settings-row2__hint">
-          Add ClickClack to your Home Screen from the Share menu, then open it from there to turn this on.
+          Add ClickClack to your Home Screen from the Share menu, then open it from there to turn
+          this on.
         </p>
       {:else if !supported}
-        <p class="settings-row2__hint is-error">This browser does not support push notifications.</p>
+        <p class="settings-row2__hint is-error">
+          This browser does not support push notifications.
+        </p>
       {:else if enabled}
         <p class="settings-row2__hint">On for {deviceLabel()}</p>
       {/if}

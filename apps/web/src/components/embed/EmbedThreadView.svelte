@@ -16,7 +16,11 @@
     type MessageEditSession,
   } from "../../lib/messageEditing.svelte";
   import { ReactionController } from "../../lib/reactions.svelte";
-  import { connectRealtime, WorkspaceUnavailableError, type RealtimeConnection } from "../../lib/realtime.svelte";
+  import {
+    connectRealtime,
+    WorkspaceUnavailableError,
+    type RealtimeConnection,
+  } from "../../lib/realtime.svelte";
   import type {
     Channel,
     DirectConversation,
@@ -95,7 +99,11 @@
     memberLoadError = "";
     workspaceMemberUsers = [];
     try {
-      const members = await listAllWorkspaceMembers({ workspaceID, limit: 100, signal: controller.signal });
+      const members = await listAllWorkspaceMembers({
+        workspaceID,
+        limit: 100,
+        signal: controller.signal,
+      });
       if (serial === memberLoadSerial) workspaceMemberUsers = members.map((member) => member.user);
     } catch (error) {
       if (!controller.signal.aborted && serial === memberLoadSerial) {
@@ -105,13 +113,14 @@
     }
   }
 
-
   async function revealEditSession(scope: string, session: MessageEditSession) {
     const selection = thread.selection;
-    const current = () => scope === route?.target_id && thread.isCurrent(selection) &&
+    const current = () =>
+      scope === route?.target_id &&
+      thread.isCurrent(selection) &&
       editController.session(scope)?.generation === session.generation;
     if (!current()) return;
-    if (!await thread.revealEdit(session, current)) return;
+    if (!(await thread.revealEdit(session, current))) return;
     for (let attempt = 0; attempt < 4; attempt += 1) {
       await tick();
       if (!current()) return;
@@ -143,7 +152,12 @@
   }
 
   function handleLoadError(error: unknown) {
-    if (error instanceof APIError && error.status === 404 && route?.parent_type === "channel" && route.parent_id) {
+    if (
+      error instanceof APIError &&
+      error.status === 404 &&
+      route?.parent_type === "channel" &&
+      route.parent_id
+    ) {
       thread.retireChannel(route.parent_id);
     }
     clearThread();
@@ -275,7 +289,10 @@
 
   function reportRealtimeError(error: unknown) {
     if (viewState === "ready") {
-      if (error instanceof WorkspaceUnavailableError || (error instanceof APIError && [401, 403, 404].includes(error.status))) {
+      if (
+        error instanceof WorkspaceUnavailableError ||
+        (error instanceof APIError && [401, 403, 404].includes(error.status))
+      ) {
         handleLoadError(error);
         return;
       }
@@ -341,7 +358,11 @@
   }
 
   function openArtifact(upload: Upload) {
-    const opened = window.open(apiResourceURL(`/api/uploads/${upload.id}`), "_blank", "noopener,noreferrer");
+    const opened = window.open(
+      apiResourceURL(`/api/uploads/${upload.id}`),
+      "_blank",
+      "noopener,noreferrer",
+    );
     if (opened) opened.opener = null;
   }
 
@@ -406,7 +427,9 @@
         onOpenArtifact={openArtifact}
       />
     </section>
-    {#if memberLoadError}<p class="embed-notice" role="status">Mentions unavailable: {memberLoadError}</p>{/if}
+    {#if memberLoadError}
+      <p class="embed-notice" role="status">Mentions unavailable: {memberLoadError}</p>
+    {/if}
     {#if replyError}<p class="embed-notice" role="status">{replyError}</p>{/if}
   </main>
 {:else if viewState === "auth"}
@@ -414,7 +437,10 @@
     <section class="embed-state-card" aria-label="Sign in">
       <KeystrokeMark class="embed-mark" size={42} />
       <h1>Sign in to ClickClack</h1>
-      <p>Open ClickClack in a new tab, sign in, then return here. This panel will reconnect automatically.</p>
+      <p>
+        Open ClickClack in a new tab, sign in, then return here. This panel will reconnect
+        automatically.
+      </p>
       <a class="embed-action" href="/app" target="_blank" rel="noopener">Open ClickClack</a>
     </section>
   </main>
@@ -437,7 +463,9 @@
     <section class="embed-state-card" role="alert">
       <h1>Could not load this thread</h1>
       <p>{errorText}</p>
-      <button class="embed-action" type="button" onclick={() => void loadThread()}>Try again</button>
+      <button class="embed-action" type="button" onclick={() => void loadThread()}>
+        Try again
+      </button>
     </section>
   </main>
 {:else}
@@ -510,7 +538,8 @@
     place-items: center;
     padding: 24px;
     background:
-      radial-gradient(color-mix(in srgb, var(--text) 5%, transparent) 1px, transparent 1.5px) 0 0 / 18px 18px,
+      radial-gradient(color-mix(in srgb, var(--text) 5%, transparent) 1px, transparent 1.5px) 0 0 /
+        18px 18px,
       var(--bg);
   }
 
@@ -585,11 +614,22 @@
     animation: embed-pulse 1.2s ease-in-out infinite;
   }
 
-  .embed-loading span:nth-child(2) { animation-delay: 120ms; }
-  .embed-loading span:nth-child(3) { animation-delay: 240ms; }
+  .embed-loading span:nth-child(2) {
+    animation-delay: 120ms;
+  }
+  .embed-loading span:nth-child(3) {
+    animation-delay: 240ms;
+  }
 
   @keyframes embed-pulse {
-    0%, 100% { opacity: 0.35; transform: translateY(0); }
-    50% { opacity: 1; transform: translateY(-3px); }
+    0%,
+    100% {
+      opacity: 0.35;
+      transform: translateY(0);
+    }
+    50% {
+      opacity: 1;
+      transform: translateY(-3px);
+    }
   }
 </style>

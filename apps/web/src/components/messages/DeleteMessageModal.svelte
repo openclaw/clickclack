@@ -11,13 +11,7 @@
     onConfirm: () => void;
   };
 
-  let {
-    message,
-    deleting = false,
-    error = "",
-    onClose,
-    onConfirm,
-  }: Props = $props();
+  let { message, deleting = false, error = "", onClose, onConfirm }: Props = $props();
 
   const authorName = $derived(message.author?.display_name || "Local User");
 
@@ -45,7 +39,12 @@
       <div>
         <h2 id="delete-message-title">Delete message</h2>
       </div>
-      <button type="button" aria-label="Cancel message deletion" disabled={deleting} onclick={close}>
+      <button
+        type="button"
+        aria-label="Cancel message deletion"
+        disabled={deleting}
+        onclick={close}
+      >
         &times;
       </button>
     </header>
@@ -82,12 +81,7 @@
         <button type="button" class="ghost-action" disabled={deleting} onclick={close}>
           Cancel
         </button>
-        <button
-          type="button"
-          class="danger-action"
-          disabled={deleting}
-          onclick={onConfirm}
-        >
+        <button type="button" class="danger-action" disabled={deleting} onclick={onConfirm}>
           {deleting ? "Deleting..." : "Delete"}
         </button>
       </div>

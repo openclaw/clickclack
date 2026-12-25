@@ -6,11 +6,7 @@
   import Avatar from "../avatar/Avatar.svelte";
   import { enhanceMarkdown } from "../../lib/actions/markdown";
   import { enhanceMentions } from "../../lib/actions/mention-highlight";
-  import {
-    handleLabel,
-    isDeletedBot,
-    userHandle,
-  } from "../../lib/chat/people";
+  import { handleLabel, isDeletedBot, userHandle } from "../../lib/chat/people";
   import { markdown, time } from "../../lib/format";
   import type { MessageEdit, MessageEditController } from "../../lib/messageEditing.svelte";
   import { uploadURL } from "../../lib/uploads";
@@ -130,8 +126,9 @@
   function captureAnchor() {
     if (!threadScroll) return;
     const top = threadScroll.getBoundingClientRect().top;
-    const row = [...threadScroll.querySelectorAll<HTMLElement>("[data-message-id]")]
-      .find((node) => node.getBoundingClientRect().bottom > top);
+    const row = [...threadScroll.querySelectorAll<HTMLElement>("[data-message-id]")].find(
+      (node) => node.getBoundingClientRect().bottom > top,
+    );
     if (row) {
       history.anchor = {
         messageID: row.dataset.messageId!,
@@ -151,9 +148,10 @@
         : null;
       if (row) {
         const offset = row.getBoundingClientRect().top - threadScroll.getBoundingClientRect().top;
-        const desiredOffset = intent === "preserve"
-          ? history.anchor?.offset ?? 0
-          : (threadScroll.clientHeight - row.offsetHeight) / 2;
+        const desiredOffset =
+          intent === "preserve"
+            ? (history.anchor?.offset ?? 0)
+            : (threadScroll.clientHeight - row.offsetHeight) / 2;
         threadScroll.scrollTop += offset - desiredOffset;
         if (intent !== "preserve") highlightedID = target!;
       }
@@ -186,7 +184,8 @@
     if (Math.abs(threadScroll.scrollTop - programmaticTop) > 1) {
       scrollGeneration++;
       pendingIntent = null;
-      history.following = !history.hasNewer &&
+      history.following =
+        !history.hasNewer &&
         threadScroll.scrollHeight - threadScroll.clientHeight - threadScroll.scrollTop < 48;
     }
     programmaticTop = -1;
@@ -216,13 +215,15 @@
   }
 
   $effect(() => {
-    const node = threadScroll, id = viewportRootID;
+    const node = threadScroll,
+      id = viewportRootID;
     if (!node || !id) return;
     history.beforeChange = (intent) => scheduleScroll(intent);
     untrack(() => scheduleScroll(history.anchor ? "preserve" : "latest", false));
     const observer = new ResizeObserver(() => scheduleScroll("preserve", false));
     observer.observe(node);
-    for (const content of node.querySelectorAll(".reply-list, .thread-root")) observer.observe(content);
+    for (const content of node.querySelectorAll(".reply-list, .thread-root"))
+      observer.observe(content);
     const visible = () => {
       if (document.visibilityState === "visible") scheduleScroll("preserve", false);
     };
@@ -278,7 +279,8 @@
 
   function cancelEdit(message: Message) {
     const returnFocus = editSession?.returnFocus;
-    if (editController?.cancel(editScope, "thread")) void restoreEditButtonFocus(message.id, returnFocus);
+    if (editController?.cancel(editScope, "thread"))
+      void restoreEditButtonFocus(message.id, returnFocus);
   }
 
   async function saveEdit(message: Message) {
@@ -401,12 +403,7 @@
   function sheetReact(emoji: string) {
     const message = actionMessage;
     closeActionSheet();
-    if (
-      !message ||
-      reactionsDisabled ||
-      !currentUserID ||
-      reactionController.pending(message.id)
-    ) {
+    if (!message || reactionsDisabled || !currentUserID || reactionController.pending(message.id)) {
       return;
     }
     void reactionController.toggle(message, emoji);
@@ -532,13 +529,23 @@
       onclick={onBack}
     >
       <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-        <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m15 18-6-6 6-6"/>
+        <path
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          d="m15 18-6-6 6-6"
+        />
       </svg>
     </button>
   {/if}
   <div>
     <p>{headerLabel}</p>
-    <strong>{headerDetail ?? `${threadState?.reply_count ?? replies.length} ${(threadState?.reply_count ?? replies.length) === 1 ? "reply" : "replies"}`}</strong>
+    <strong>
+      {headerDetail ??
+        `${threadState?.reply_count ?? replies.length} ${(threadState?.reply_count ?? replies.length) === 1 ? "reply" : "replies"}`}
+    </strong>
     {#if pinError}
       <span class="thread-pin-error" role="status" aria-live="polite">{pinError}</span>
     {/if}
@@ -547,14 +554,12 @@
     {/if}
   </div>
   {#if openHref}
-    <a class="thread-open-link" href={openHref} target="_blank" rel="noopener">Open in ClickClack</a>
+    <a class="thread-open-link" href={openHref} target="_blank" rel="noopener">
+      Open in ClickClack
+    </a>
   {/if}
   {#if onClose}
-    <button
-      class="close"
-      aria-label="Close thread"
-      onclick={onClose}
-    >&times;</button>
+    <button class="close" aria-label="Close thread" onclick={onClose}>&times;</button>
   {/if}
 </header>
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions (Observes bubbled scroll intent; the region does not act as a control.) -->
@@ -567,7 +572,10 @@
   onwheel={userScrollIntent}
   ontouchstart={userScrollIntent}
   onkeydown={userScrollIntent}
-  onpointerdown={() => { userScrollIntent(); onActivateThreadComposer(); }}
+  onpointerdown={() => {
+    userScrollIntent();
+    onActivateThreadComposer();
+  }}
   onpointerup={onInlineImagePointerUp}
 >
   <!-- svelte-ignore a11y_no_static_element_interactions (Long-press supplements the focusable More actions button.) -->
@@ -608,7 +616,14 @@
             onclick={() => onSetReplyTarget(root, "thread")}
           >
             <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
-              <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M9 17 4 12l5-5M4 12h11a5 5 0 0 1 5 5v3"/>
+              <path
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M9 17 4 12l5-5M4 12h11a5 5 0 0 1 5 5v3"
+              />
             </svg>
           </button>
           {#if channelID && onCopyLink}
@@ -621,7 +636,14 @@
               onclick={(event) => void copyRootLink(event.currentTarget)}
             >
               <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
-                <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+                <path
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"
+                />
               </svg>
             </button>
           {/if}
@@ -635,7 +657,14 @@
               onclick={() => void togglePin(root)}
             >
               <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
-                <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m14 4 6 6-4 4v5l-2 2-5-5-4 4-1-1 4-4-5-5 2-2h5l4-4Z"/>
+                <path
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="m14 4 6 6-4 4v5l-2 2-5-5-4 4-1-1 4-4-5-5 2-2h5l4-4Z"
+                />
               </svg>
             </button>
           {/if}
@@ -648,7 +677,14 @@
               onclick={() => startEdit(root)}
             >
               <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
-                <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
+                <path
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"
+                />
               </svg>
             </button>
           {/if}
@@ -662,7 +698,14 @@
               onclick={() => onDeleteMessage?.(root)}
             >
               <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
-                <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 6h18M8 6V4h8v2m-1 5v6M9 11v6m-3-11 1 14h10l1-14"/>
+                <path
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M3 6h18M8 6V4h8v2m-1 5v6M9 11v6m-3-11 1 14h10l1-14"
+                />
               </svg>
             </button>
           {/if}
@@ -677,7 +720,9 @@
           >
             <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
               <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-                <circle cx="12" cy="5" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="12" cy="19" r="1.2"/>
+                <circle cx="12" cy="5" r="1.2" />
+                <circle cx="12" cy="12" r="1.2" />
+                <circle cx="12" cy="19" r="1.2" />
               </g>
             </svg>
           </button>
@@ -698,10 +743,19 @@
         <div
           class="markdown"
           {@attach enhanceMarkdown}
-          {@attach (node) => enhanceMentions(node, { people: mentionPeople, attentionUserID: mentionAttentionUserID })}
-        >{@html markdown(root.body)}</div>
+          {@attach (node) =>
+            enhanceMentions(node, {
+              people: mentionPeople,
+              attentionUserID: mentionAttentionUserID,
+            })
+          }
+        >
+          {@html markdown(root.body)}
+        </div>
         {#if root.edited_at}
-          <span class="message-edit__indicator" title="Edited {time(root.edited_at)}">(edited)</span>
+          <span class="message-edit__indicator" title="Edited {time(root.edited_at)}">
+            (edited)
+          </span>
         {/if}
         <ReactionsBar
           messageId={root.id}
@@ -718,15 +772,21 @@
             <MediaAttachment
               upload={attachment}
               url={uploadURL(attachment)}
-              onOpenImage={onOpenImage}
-              onOpenArtifact={onOpenArtifact}
+              {onOpenImage}
+              {onOpenArtifact}
             />
           {/each}
         </div>
       {/if}
     </div>
   </article>
-  <div class="thread-divider"><span>{threadState?.reply_count === 0 && replies.length === 0 ? "No replies yet" : `${replies.length} of ${threadState?.reply_count ?? replies.length} ${(threadState?.reply_count ?? replies.length) === 1 ? "reply" : "replies"} loaded`}</span></div>
+  <div class="thread-divider">
+    <span>
+      {threadState?.reply_count === 0 && replies.length === 0
+        ? "No replies yet"
+        : `${replies.length} of ${threadState?.reply_count ?? replies.length} ${(threadState?.reply_count ?? replies.length) === 1 ? "reply" : "replies"} loaded`}
+    </span>
+  </div>
   {#if history.hasOlder || history.loading.older || history.edgeError.older}
     <div class="thread-history">
       {#if history.loading.older}
@@ -739,7 +799,9 @@
         class="ghost-action"
         disabled={history.loading.older}
         onclick={() => void loadHistory("older")}
-      >{history.edgeError.older ? "Retry older replies" : "Load older replies"}</button>
+      >
+        {history.edgeError.older ? "Retry older replies" : "Load older replies"}
+      </button>
     </div>
   {/if}
   <div class="reply-list">
@@ -783,7 +845,14 @@
                 onclick={() => onSetReplyTarget(reply, "thread")}
               >
                 <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
-                  <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M9 17 4 12l5-5M4 12h11a5 5 0 0 1 5 5v3"/>
+                  <path
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M9 17 4 12l5-5M4 12h11a5 5 0 0 1 5 5v3"
+                  />
                 </svg>
               </button>
               {#if channelID && onTogglePin}
@@ -796,7 +865,14 @@
                   onclick={() => void togglePin(reply)}
                 >
                   <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
-                    <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m14 4 6 6-4 4v5l-2 2-5-5-4 4-1-1 4-4-5-5 2-2h5l4-4Z"/>
+                    <path
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      d="m14 4 6 6-4 4v5l-2 2-5-5-4 4-1-1 4-4-5-5 2-2h5l4-4Z"
+                    />
                   </svg>
                 </button>
               {/if}
@@ -810,7 +886,14 @@
                   onclick={() => startEdit(reply)}
                 >
                   <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
-                    <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
+                    <path
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"
+                    />
                   </svg>
                 </button>
               {/if}
@@ -824,7 +907,14 @@
                   onclick={() => onDeleteMessage?.(reply)}
                 >
                   <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
-                    <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 6h18M8 6V4h8v2m-1 5v6M9 11v6m-3-11 1 14h10l1-14"/>
+                    <path
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      d="M3 6h18M8 6V4h8v2m-1 5v6M9 11v6m-3-11 1 14h10l1-14"
+                    />
                   </svg>
                 </button>
               {/if}
@@ -840,7 +930,9 @@
               >
                 <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
                   <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-                    <circle cx="12" cy="5" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="12" cy="19" r="1.2"/>
+                    <circle cx="12" cy="5" r="1.2" />
+                    <circle cx="12" cy="12" r="1.2" />
+                    <circle cx="12" cy="19" r="1.2" />
                   </g>
                 </svg>
               </button>
@@ -862,10 +954,19 @@
             <div
               class="markdown"
               {@attach enhanceMarkdown}
-              {@attach (node) => enhanceMentions(node, { people: mentionPeople, attentionUserID: mentionAttentionUserID })}
-            >{@html markdown(reply.body)}</div>
+              {@attach (node) =>
+                enhanceMentions(node, {
+                  people: mentionPeople,
+                  attentionUserID: mentionAttentionUserID,
+                })
+              }
+            >
+              {@html markdown(reply.body)}
+            </div>
             {#if reply.edited_at}
-              <span class="message-edit__indicator" title="Edited {time(reply.edited_at)}">(edited)</span>
+              <span class="message-edit__indicator" title="Edited {time(reply.edited_at)}">
+                (edited)
+              </span>
             {/if}
             <ReactionsBar
               messageId={reply.id}
@@ -882,8 +983,8 @@
                 <MediaAttachment
                   upload={attachment}
                   url={uploadURL(attachment)}
-                  onOpenImage={onOpenImage}
-                  onOpenArtifact={onOpenArtifact}
+                  {onOpenImage}
+                  {onOpenArtifact}
                 />
               {/each}
             </div>
@@ -904,20 +1005,28 @@
         class="ghost-action"
         disabled={history.loading.newer}
         onclick={() => void loadHistory("newer")}
-      >{history.edgeError.newer ? "Retry newer replies" : "Load newer replies"}</button>
+      >
+        {history.edgeError.newer ? "Retry newer replies" : "Load newer replies"}
+      </button>
     </div>
   {/if}
 </div>
 {#if history.hasNewer || !history.following || history.error}
-  <div class="thread-history thread-history--latest"><button class="ghost-action" onclick={() => void jumpLatest()}>Jump to latest</button></div>
+  <div class="thread-history thread-history--latest">
+    <button class="ghost-action" onclick={() => void jumpLatest()}>Jump to latest</button>
+  </div>
 {/if}
 {#if actionMessage}
   <MessageActionSheet
     id={actionSheetID(actionMessage)}
-    followupMessage={currentUserID && actionMessage.channel_id && !actionMessage.deleted_at ? actionMessage : undefined}
-    canReact={Boolean(currentUserID) &&
-      !reactionsDisabled &&
-      !reactionController.pending(actionMessage.id)}
+    followupMessage={
+      currentUserID && actionMessage.channel_id && !actionMessage.deleted_at
+        ? actionMessage
+        : undefined
+    }
+    canReact={
+      Boolean(currentUserID) && !reactionsDisabled && !reactionController.pending(actionMessage.id)
+    }
     canReply={!replyDisabled}
     showOpenThread={false}
     canEdit={canEdit(actionMessage) && Boolean(editController) && Boolean(editScope)}
@@ -950,23 +1059,30 @@
   />
 {/if}
 <div class="composer-dock">
-<AgentResponding active={agentResponding} agentNames={respondingAgentNames} />
-{#if replyError}<p class="composer-notice composer-notice--error" role="alert">{replyError}</p>{/if}
-<ChatComposer
-  value={replyBody}
-  placeholder={replyDisabled ? replyDisabledPlaceholder : "Reply in thread"}
-  ariaLabel="Reply body"
-  submitLabel="Reply"
-  formClass="composer reply-composer"
-  disabled={replyDisabled || replySending}
-  replyTarget={replyTarget}
-  {mentionPeople}
-  onValue={onReplyBody}
-  onSubmit={onSubmitReply}
-  onKeydown={onReplyKeydown}
-  onEditLast={(input) => !history.hasNewer && Boolean(editController?.startLatest(editScope, [root, ...replies], currentUserID, "thread", input))}
-  onFocus={onReplyFocus}
-  onInputRef={onReplyInputRef}
-  onClearReply={onClearReply}
-/>
+  <AgentResponding active={agentResponding} agentNames={respondingAgentNames} />
+  {#if replyError}
+    <p class="composer-notice composer-notice--error" role="alert">{replyError}</p>
+  {/if}
+  <ChatComposer
+    value={replyBody}
+    placeholder={replyDisabled ? replyDisabledPlaceholder : "Reply in thread"}
+    ariaLabel="Reply body"
+    submitLabel="Reply"
+    formClass="composer reply-composer"
+    disabled={replyDisabled || replySending}
+    {replyTarget}
+    {mentionPeople}
+    onValue={onReplyBody}
+    onSubmit={onSubmitReply}
+    onKeydown={onReplyKeydown}
+    onEditLast={(input) =>
+      !history.hasNewer &&
+      Boolean(
+        editController?.startLatest(editScope, [root, ...replies], currentUserID, "thread", input),
+      )
+    }
+    onFocus={onReplyFocus}
+    onInputRef={onReplyInputRef}
+    {onClearReply}
+  />
 </div>

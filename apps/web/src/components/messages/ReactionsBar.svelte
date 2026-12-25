@@ -19,9 +19,7 @@
   } = $props();
 
   let groupedEntries = $derived(
-    [...reactions].sort(
-      (a, b) => b.count - a.count || a.emoji.localeCompare(b.emoji),
-    ),
+    [...reactions].sort((a, b) => b.count - a.count || a.emoji.localeCompare(b.emoji)),
   );
 
   let showPicker = $state(false);
@@ -73,7 +71,7 @@
         disabled={disabled || pending}
         aria-pressed={reacted_by_me}
         aria-label="{emoji} — {count} reaction{count !== 1 ? 's' : ''}"
-        title="{emoji}"
+        title={emoji}
       >
         <span class="reaction-emoji">{emoji}</span>
         {#if count > 1}
@@ -93,12 +91,26 @@
           aria-expanded={showPicker}
           disabled={disabled || pending}
         >
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="9"/>
-            <path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/>
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="9" />
+            <path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01" />
           </svg>
           <svg width="10" height="10" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-            <path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            <path
+              d="M8 3v10M3 8h10"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+            />
           </svg>
         </button>
 
@@ -136,7 +148,9 @@
     cursor: pointer;
     font-size: 12.5px;
     line-height: 1.4;
-    transition: background 0.1s, border-color 0.1s;
+    transition:
+      background 0.1s,
+      border-color 0.1s;
     color: var(--muted, #666);
   }
 

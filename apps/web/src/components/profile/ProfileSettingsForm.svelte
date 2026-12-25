@@ -151,8 +151,12 @@
 
     <div class="settings-row2 settings-row2--toggle">
       <div class="settings-row2__desc">
-        <label class="settings-row2__label" for="profile-hide-commentary">Hide agent commentary</label>
-        <p class="settings-row2__hint">Keep agent reasoning summaries out of the message timeline.</p>
+        <label class="settings-row2__label" for="profile-hide-commentary">
+          Hide agent commentary
+        </label>
+        <p class="settings-row2__hint">
+          Keep agent reasoning summaries out of the message timeline.
+        </p>
       </div>
       <div class="settings-row2__control settings-row2__control--end">
         <input
@@ -168,7 +172,9 @@
     <div class="settings-row2 settings-row2--toggle">
       <div class="settings-row2__desc">
         <label class="settings-row2__label" for="profile-hide-tool-calls">Hide tool calls</label>
-        <p class="settings-row2__hint">Hide tool execution details while keeping ordinary messages visible.</p>
+        <p class="settings-row2__hint">
+          Hide tool execution details while keeping ordinary messages visible.
+        </p>
       </div>
       <div class="settings-row2__control settings-row2__control--end">
         <input
@@ -191,7 +197,9 @@
           id="profile-user-align"
           class="settings-input"
           value={userAlign}
-          onchange={(event) => onUserAlign(event.currentTarget.value === "right" ? "right" : "left")}
+          onchange={(event) =>
+            onUserAlign(event.currentTarget.value === "right" ? "right" : "left")
+          }
         >
           <option value="left">Left</option>
           <option value="right">Right</option>
@@ -201,15 +209,21 @@
 
     <div class="settings-row2">
       <div class="settings-row2__desc">
-        <label class="settings-row2__label" for="profile-other-align">Other message alignment</label>
-        <p class="settings-row2__hint">Choose which side of the timeline shows messages from other people and agents.</p>
+        <label class="settings-row2__label" for="profile-other-align">
+          Other message alignment
+        </label>
+        <p class="settings-row2__hint">
+          Choose which side of the timeline shows messages from other people and agents.
+        </p>
       </div>
       <div class="settings-row2__control">
         <select
           id="profile-other-align"
           class="settings-input"
           value={otherAlign}
-          onchange={(event) => onOtherAlign(event.currentTarget.value === "right" ? "right" : "left")}
+          onchange={(event) =>
+            onOtherAlign(event.currentTarget.value === "right" ? "right" : "left")
+          }
         >
           <option value="left">Left</option>
           <option value="right">Right</option>
@@ -219,11 +233,6 @@
 
     <h3 class="settings-rows__head">Notifications</h3>
 
-    <BrowserNotificationSetting
-      {user}
-      {isDesktop}
-      onChanged={onBrowserNotificationsChanged}
-    />
+    <BrowserNotificationSetting {user} {isDesktop} onChanged={onBrowserNotificationsChanged} />
   </div>
-
 </AccountSettingsForm>

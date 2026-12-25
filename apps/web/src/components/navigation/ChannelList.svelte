@@ -76,8 +76,7 @@
   const priorityChannels = $derived(
     channels.filter(
       (channel) =>
-        (channel.id === selectedChannelID && !selectedDirectID) ||
-        (channel.unread_count || 0) > 0,
+        (channel.id === selectedChannelID && !selectedDirectID) || (channel.unread_count || 0) > 0,
     ),
   );
 
@@ -171,9 +170,7 @@
     order.splice(target + (before ? 0 : 1), 0, channelID);
     onReorder(order);
     const moved = channels.find((channel) => channel.id === channelID);
-    const scopeOrder = scopeChannels
-      .map((channel) => channel.id)
-      .filter((id) => id !== channelID);
+    const scopeOrder = scopeChannels.map((channel) => channel.id).filter((id) => id !== channelID);
     const scopeTarget = scopeOrder.indexOf(targetID);
     scopeOrder.splice(scopeTarget + (before ? 0 : 1), 0, channelID);
     if (moved) {
@@ -200,11 +197,7 @@
   }
 
   function handleDragOver(event: DragEvent, channelID: string, groupKey: string) {
-    if (
-      !draggedChannelID ||
-      draggedChannelID === channelID ||
-      draggedGroupKey !== groupKey
-    ) {
+    if (!draggedChannelID || draggedChannelID === channelID || draggedGroupKey !== groupKey) {
       return;
     }
     event.preventDefault();
@@ -253,11 +246,7 @@
 
   function shouldHandleClientNavigation(event: MouseEvent): boolean {
     return (
-      event.button === 0 &&
-      !event.metaKey &&
-      !event.ctrlKey &&
-      !event.shiftKey &&
-      !event.altKey
+      event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey
     );
   }
 
@@ -276,7 +265,13 @@
 
 <svelte:window onstorage={handleDisclosureStorage} />
 
-{#snippet channelRow(channel: Channel, scopeChannels: Channel[], groupKey: string, subdued: boolean, reorderable: boolean)}
+{#snippet channelRow(
+  channel: Channel,
+  scopeChannels: Channel[],
+  groupKey: string,
+  subdued: boolean,
+  reorderable: boolean,
+)}
   {@const unread = channel.unread_count || 0}
   {@const channelIndex = scopeChannels.findIndex((candidate) => candidate.id === channel.id)}
   <div
@@ -326,9 +321,12 @@
         }}
       >
         <svg viewBox="0 0 12 16" width="12" height="16" aria-hidden="true">
-          <circle cx="3" cy="4" r="1" /><circle cx="9" cy="4" r="1" />
-          <circle cx="3" cy="8" r="1" /><circle cx="9" cy="8" r="1" />
-          <circle cx="3" cy="12" r="1" /><circle cx="9" cy="12" r="1" />
+          <circle cx="3" cy="4" r="1" />
+          <circle cx="9" cy="4" r="1" />
+          <circle cx="3" cy="8" r="1" />
+          <circle cx="9" cy="8" r="1" />
+          <circle cx="3" cy="12" r="1" />
+          <circle cx="9" cy="12" r="1" />
         </svg>
       </button>
       {#if moveMenuChannelID === channel.id}
@@ -351,13 +349,17 @@
             role="menuitem"
             disabled={channelIndex <= 0}
             onclick={() => moveFromMenu(channel.id, -1, scopeChannels)}
-          >Move up</button>
+          >
+            Move up
+          </button>
           <button
             type="button"
             role="menuitem"
             disabled={channelIndex < 0 || channelIndex >= scopeChannels.length - 1}
             onclick={() => moveFromMenu(channel.id, 1, scopeChannels)}
-          >Move down</button>
+          >
+            Move down
+          </button>
         </div>
       {/if}
     {/if}
@@ -375,14 +377,26 @@
       <span class="hash">#</span>
       <span class="nav-label">{channelDisplayTitle(channel)}</span>
       {#if channel.external_managed}
-        <span class="managed-channel-marker" title="Externally managed" aria-label="Externally managed">
+        <span
+          class="managed-channel-marker"
+          title="Externally managed"
+          aria-label="Externally managed"
+        >
           <svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true">
-            <path d="M10 13a5 5 0 0 0 7.54.54l2-2a5 5 0 0 0-7.07-7.07l-1.15 1.15M14 11a5 5 0 0 0-7.54-.54l-2 2a5 5 0 0 0 7.07 7.07l1.14-1.14" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" />
+            <path
+              d="M10 13a5 5 0 0 0 7.54.54l2-2a5 5 0 0 0-7.07-7.07l-1.15 1.15M14 11a5 5 0 0 0-7.54-.54l-2 2a5 5 0 0 0 7.07 7.07l1.14-1.14"
+              fill="none"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-width="2"
+            />
           </svg>
         </span>
       {/if}
       {#if unread > 0 && !(channel.id === selectedChannelID && !selectedDirectID)}
-        <span class="unread-badge" aria-label={`${unread} unread`}>{unread > 99 ? "99+" : unread}</span>
+        <span class="unread-badge" aria-label={`${unread} unread`}>
+          {unread > 99 ? "99+" : unread}
+        </span>
       {/if}
     </a>
   </div>
@@ -418,7 +432,13 @@
 
 <section class="nav-section" class:collapsed={!expanded}>
   <div class="section-title">
-    <button type="button" class="section-toggle" aria-expanded={expanded} aria-controls="sidebar-channels-list" onclick={onToggle}>
+    <button
+      type="button"
+      class="section-toggle"
+      aria-expanded={expanded}
+      aria-controls="sidebar-channels-list"
+      onclick={onToggle}
+    >
       <span class="caret" aria-hidden="true">▾</span>
       <span class="label">Channels</span>
     </button>
@@ -428,7 +448,9 @@
       aria-label="Create channel"
       title="Create channel"
       onclick={onCreateChannel}
-    >＋</button>
+    >
+      ＋
+    </button>
   </div>
   <div
     class="nav-list"
@@ -437,7 +459,8 @@
   >
     {#if expanded}
       <span id="channel-order-instructions" class="sr-only">
-        Drag with a pointer, use Arrow Up and Arrow Down while focused, or open the move menu. Moves stay within the current channel section.
+        Drag with a pointer, use Arrow Up and Arrow Down while focused, or open the move menu. Moves
+        stay within the current channel section.
       </span>
       {#each unsectionedChannels as channel (channel.id)}
         {@render channelRow(channel, unsectionedChannels, "unsectioned", false, true)}
@@ -457,7 +480,13 @@
       {/if}
     {:else}
       {#each priorityChannels as channel (channel.id)}
-        {@render channelRow(channel, priorityChannels, "priority", Boolean(channel.archived_at), false)}
+        {@render channelRow(
+          channel,
+          priorityChannels,
+          "priority",
+          Boolean(channel.archived_at),
+          false,
+        )}
       {/each}
     {/if}
   </div>

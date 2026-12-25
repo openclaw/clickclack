@@ -39,9 +39,7 @@
   let expandedBotID = $state<string | null>(null);
   let mintingBotID = $state<string | null>(null);
   let mintingMode = $state<"token" | "code">("token");
-  let pendingAction = $state<
-    { botID: string; kind: "revoke" | "remove" | "delete" } | null
-  >(null);
+  let pendingAction = $state<{ botID: string; kind: "revoke" | "remove" | "delete" } | null>(null);
   let actionError = $state("");
   let scopesExpandedTokenID = $state<string | null>(null);
 
@@ -109,10 +107,7 @@
       tokenName: detail.tokenName,
       scopes: detail.scopes,
     };
-    bots = [
-      { bot: response.bot, tokens: response.bot_token ? [response.bot_token] : [] },
-      ...bots,
-    ];
+    bots = [{ bot: response.bot, tokens: response.bot_token ? [response.bot_token] : [] }, ...bots];
     expandedBotID = response.bot.id;
   }
 
@@ -221,13 +216,7 @@
   <div class="ws-bots__toolbar">
     <div class="ws-bots__count">{countLabel}</div>
     <div class="ws-bots__toolbar-actions">
-      <button
-        type="button"
-        class="ws-btn"
-        onclick={refresh}
-        disabled={refreshing}
-        title="Refresh"
-      >
+      <button type="button" class="ws-btn" onclick={refresh} disabled={refreshing} title="Refresh">
         {refreshing ? "Refreshing…" : "Refresh"}
       </button>
       {#if me}
@@ -240,7 +229,17 @@
           }}
           disabled={showCreate}
         >
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg
+            viewBox="0 0 24 24"
+            width="14"
+            height="14"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
             <path d="M12 5v14M5 12h14" />
           </svg>
           Add bot
@@ -258,7 +257,7 @@
       <TokenRevealPanel
         connect={revealed.connect}
         token={revealed.token}
-        workspaceID={workspaceID}
+        {workspaceID}
         tokenName={revealed.tokenName}
         scopes={revealed.scopes}
         botHandle={revealed.bot.handle}
@@ -279,7 +278,7 @@
   {#if showCreate && me}
     <div class="ws-bots__panel">
       <BotCreateForm
-        workspaceID={workspaceID}
+        {workspaceID}
         currentUserID={me.id}
         {canCreateService}
         onCreated={handleCreated}
@@ -293,9 +292,7 @@
   {/if}
 
   {#if bots.length === 0 && !loadError}
-    <div class="ws-bots__empty">
-      No bots yet. Add one to plug an agent into this workspace.
-    </div>
+    <div class="ws-bots__empty">No bots yet. Add one to plug an agent into this workspace.</div>
   {:else}
     <div class="ws-bots__list">
       {#each bots as entry (entry.bot.id)}
@@ -333,11 +330,24 @@
                 <span>{tokens.length} active {tokens.length === 1 ? "token" : "tokens"}</span>
               </div>
             </div>
-            <span class="ws-bots__owner-pill ws-bots__owner-pill--{isServiceBot(bot) ? 'service' : 'user'}">
+            <span
+              class="ws-bots__owner-pill ws-bots__owner-pill--{isServiceBot(bot)
+                ? 'service'
+                : 'user'}"
+            >
               {ownerBadge(bot)}
             </span>
             <span class="ws-bots__chevron" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <svg
+                viewBox="0 0 24 24"
+                width="16"
+                height="16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
                 <polyline points={expanded ? "18 15 12 9 6 15" : "6 9 12 15 18 9"} />
               </svg>
             </span>
@@ -411,7 +421,9 @@
               {/if}
 
               {#if tokens.length === 0}
-                <p class="ws-bots__detail-empty">No active tokens. Mint one to get this bot online.</p>
+                <p class="ws-bots__detail-empty">
+                  No active tokens. Mint one to get this bot online.
+                </p>
               {:else}
                 <ul class="ws-bots__token-list">
                   {#each tokens as token (token.id)}

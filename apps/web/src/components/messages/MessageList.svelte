@@ -458,7 +458,8 @@
         target.isContentEditable ||
         target.closest("input, textarea, select") ||
         (event.key === " " && target.closest("button, [role=button]"))
-      ) return;
+      )
+        return;
       if (["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "].includes(event.key)) {
         interruptScroll();
       }
@@ -578,7 +579,8 @@
       if (!virtualizer || !scrollEl) return false;
       const target = scrollEl.querySelector<HTMLElement>(selector);
       if (target) {
-        const delta = target.getBoundingClientRect().top - scrollEl.getBoundingClientRect().top - pixelOffset;
+        const delta =
+          target.getBoundingClientRect().top - scrollEl.getBoundingClientRect().top - pixelOffset;
         if (Math.abs(delta) <= ANCHOR_THRESHOLD_PX) return true;
         scrollEl.scrollTop += delta;
       } else {
@@ -695,7 +697,8 @@
     const restoreChanged = target && target !== lastRestoreState;
     if (restoreChanged) {
       // Only the first admission of a capture yields to intervening input.
-      const interrupted = target === capturedScrollState && capturedScrollGeneration !== scrollCommandGeneration;
+      const interrupted =
+        target === capturedScrollState && capturedScrollGeneration !== scrollCommandGeneration;
       capturedScrollState = undefined;
       lastRestoreState = target;
       if (!interrupted && (target.atBottom || target.anchorMessageID)) {
@@ -711,7 +714,10 @@
     }
 
     const dataChanged =
-      restoreChanged || count !== lastItemCount || newestMessageChanged || layoutRevision !== lastPreambleLayoutRevision;
+      restoreChanged ||
+      count !== lastItemCount ||
+      newestMessageChanged ||
+      layoutRevision !== lastPreambleLayoutRevision;
     if (dataChanged && shouldStickToBottom && !hasNewer && !pendingRestore) {
       void scrollLastItemIntoView();
     } else if (dataChanged && !pendingRestore) {
@@ -727,14 +733,22 @@
     if (isCurrentScrollCommand(key, generation)) emitHistorySettled();
   }
 
-  async function runRestore(key: string, target: MessageListState | undefined, fallbackToBottom: boolean) {
+  async function runRestore(
+    key: string,
+    target: MessageListState | undefined,
+    fallbackToBottom: boolean,
+  ) {
     const generation = beginScrollCommand(false);
     const anchorID = target && !target.atBottom ? target.anchorMessageID : undefined;
     const settleAnchor = anchorID
-      ? () => settleVirtualTarget(
-          key, generation, () => findMessageIndex(anchorID),
-          `[data-message-id="${CSS.escape(anchorID)}"]`, target?.anchorPixelOffset ?? 0,
-        )
+      ? () =>
+          settleVirtualTarget(
+            key,
+            generation,
+            () => findMessageIndex(anchorID),
+            `[data-message-id="${CSS.escape(anchorID)}"]`,
+            target?.anchorPixelOffset ?? 0,
+          )
       : undefined;
     let restoredToUnreadDivider = false;
     await tick();
@@ -786,7 +800,8 @@
     shouldStickToBottom = sticky && !hasNewer;
     atBottom = sticky;
     if (!hasNewer) newerEdgeConsumed = false;
-    if (!sticky && hasOlder && offset - historyLoaderHeight <= OLDER_LOAD_THRESHOLD_PX) onLoadOlder?.();
+    if (!sticky && hasOlder && offset - historyLoaderHeight <= OLDER_LOAD_THRESHOLD_PX)
+      onLoadOlder?.();
     if (!suppressPagination && hasNewer && nearNewer && !newerEdgeConsumed) {
       newerEdgeConsumed = true;
       onLoadNewer?.("scroll");
@@ -817,7 +832,10 @@
           Pick a channel to get started.
         {/if}
       </strong>
-      <span>Send a message in Markdown — code fences, lists, links all work. Threads open from any message.</span>
+      <span>
+        Send a message in Markdown — code fences, lists, links all work. Threads open from any
+        message.
+      </span>
     </div>
   {:else if messages.length > 0}
     <div class="messages-scroll" bind:this={scrollEl} tabindex="-1">
@@ -836,7 +854,9 @@
         bind:this={virtualizer}
         data={items}
         getKey={(item: Item) => item.id}
-        itemProps={() => loading || !revealed ? undefined : { style: { "pointer-events": "auto" } }}
+        itemProps={() =>
+          loading || !revealed ? undefined : { style: { "pointer-events": "auto" } }
+        }
         scrollRef={scrollEl}
         shift={prepending}
         startMargin={historyLoaderHeight}
@@ -905,10 +925,16 @@
         class="unread-bar__jump"
         disabled={unreadClearing}
         onclick={jumpToUnreadBoundary}
-        aria-label={`Jump to ${displayUnreadCount > 0 ? displayUnreadCount : ""} new message${displayUnreadCount === 1 ? "" : "s"}`.replace(/  +/g, " ")}
+        aria-label={`Jump to ${displayUnreadCount > 0 ? displayUnreadCount : ""} new message${displayUnreadCount === 1 ? "" : "s"}`.replace(
+          /  +/g,
+          " ",
+        )}
       >
         <span class="unread-bar__label">
-          {displayUnreadCount > 99 ? "99+" : displayUnreadCount} new message{displayUnreadCount === 1 ? "" : "s"}{unreadSince ? ` since ${unreadSince}` : ""}
+          {displayUnreadCount > 99 ? "99+" : displayUnreadCount} new message{displayUnreadCount ===
+          1
+            ? ""
+            : "s"}{unreadSince ? ` since ${unreadSince}` : ""}
         </span>
       </button>
       <button

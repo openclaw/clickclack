@@ -85,9 +85,9 @@
 
     event.preventDefault();
     select(nextIndex);
-    const radios = (event.currentTarget as HTMLElement).parentElement?.querySelectorAll<HTMLElement>(
-      '[role="radio"]',
-    );
+    const radios = (
+      event.currentTarget as HTMLElement
+    ).parentElement?.querySelectorAll<HTMLElement>('[role="radio"]');
     radios?.item(nextIndex).focus();
   }
 </script>
@@ -181,7 +181,8 @@
             onkeydown={(event) =>
               moveRadioSelection(event, COLOR_MODES.length, index, (nextIndex) =>
                 pickMode(COLOR_MODES[nextIndex].id),
-              )}
+              )
+            }
           >
             {mode.label}
           </button>
@@ -214,7 +215,8 @@
               onkeydown={(event) =>
                 moveRadioSelection(event, BOARD_THEMES.length, index, (nextIndex) =>
                   pickBoard(BOARD_THEMES[nextIndex].id),
-                )}
+                )
+              }
             ></button>
           {/each}
         </div>
@@ -240,7 +242,8 @@
             onkeydown={(event) =>
               moveRadioSelection(event, MESSAGE_LAYOUTS.length, index, (nextIndex) =>
                 pickMessageLayout(MESSAGE_LAYOUTS[nextIndex].id),
-              )}
+              )
+            }
           >
             {layout.label}
           </button>
@@ -267,7 +270,8 @@
             onkeydown={(event) =>
               moveRadioSelection(event, DENSITIES.length, index, (nextIndex) =>
                 pickDensity(DENSITIES[nextIndex].id),
-              )}
+              )
+            }
           >
             {option.label}
           </button>

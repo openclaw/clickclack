@@ -40,7 +40,9 @@
   }: Props = $props();
 
   function shouldHandleClientNavigation(event: MouseEvent): boolean {
-    return event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
+    return (
+      event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey
+    );
   }
 </script>
 
@@ -86,7 +88,9 @@
       title="Create workspace"
       aria-label="Create workspace"
       onclick={onToggleWorkspaceCreate}
-    >+</button>
+    >
+      +
+    </button>
   </div>
   {#if showWorkspaceCreate}
     <form

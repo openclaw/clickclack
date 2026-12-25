@@ -154,9 +154,7 @@
   function handleScroll() {
     if (!virtualizer || !hasMore || isLoadingMore) return;
     const distanceFromBottom =
-      virtualizer.getScrollSize() -
-      virtualizer.getScrollOffset() -
-      virtualizer.getViewportSize();
+      virtualizer.getScrollSize() - virtualizer.getScrollOffset() - virtualizer.getViewportSize();
     if (distanceFromBottom <= LOAD_MORE_THRESHOLD_PX) {
       void loadMore();
     }
@@ -225,7 +223,17 @@
     <div class="ws-members__controls">
       <div class="ws-members__search">
         <span class="ws-members__search-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <circle cx="11" cy="11" r="7" />
+            <path d="m21 21-4.3-4.3" />
+          </svg>
         </span>
         <input
           class="ws-members__search-input"
@@ -248,9 +256,24 @@
         {/each}
       </select>
 
-      <button class="ws-btn ws-btn--primary" type="button" disabled title="Invitations are not available yet">
-        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M12 5v14M5 12h14"/>
+      <button
+        class="ws-btn ws-btn--primary"
+        type="button"
+        disabled
+        title="Invitations are not available yet"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          width="14"
+          height="14"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M12 5v14M5 12h14" />
         </svg>
         Invite people
       </button>
@@ -269,68 +292,88 @@
     </div>
   {:else}
     <div class="ws-members__list" aria-busy={isLoadingInitial}>
-    {#if isLoadingInitial && members.length === 0}
-      {#each Array(8) as _, i (i)}
-        <div class="ws-members__row ws-members__row--skeleton">
-          <div class="ws-members__avatar ws-members__skeleton"></div>
-          <div class="ws-members__main">
-            <div class="ws-members__skeleton ws-members__skeleton--line" style="width: 38%"></div>
-            <div class="ws-members__skeleton ws-members__skeleton--line" style="width: 62%"></div>
-          </div>
-          <div class="ws-members__skeleton ws-members__skeleton--pill"></div>
-        </div>
-      {/each}
-    {:else}
-      {#key listRevision}
-        <Virtualizer
-          bind:this={virtualizer}
-          data={members}
-          getKey={(m: WorkspaceMember) => m.user.id}
-          itemSize={ROW_HEIGHT}
-          onscroll={handleScroll}
-        >
-          {#snippet children(member: WorkspaceMember, _index: number)}
-            <div class="ws-members__row" style="height: {ROW_HEIGHT}px">
-              <span aria-hidden="true">
-                <Avatar
-                  id={member.user.id}
-                  name={member.user.display_name?.trim() || member.user.handle?.trim() || member.user.id}
-                  src={member.user.avatar_url}
-                  size={36}
-                  class="ws-members__avatar ws-members__avatar--{member.user.kind === 'bot' ? 'bot' : 'human'}"
-                />
-              </span>
-              <div class="ws-members__main">
-                <div class="ws-members__name">{member.user.display_name || "Unknown"}</div>
-                <div class="ws-members__meta">
-                  <span class="ws-members__handle">{formatHandle(member.user.handle)}</span>
-                  {#if member.joined_at}
-                    <span class="ws-members__dot" aria-hidden="true">·</span>
-                    <span>Joined {formatJoined(member.joined_at)}</span>
-                  {/if}
-                </div>
-              </div>
-              <span class="ws-members__pill ws-members__pill--{member.role}">{roleLabel(member.role)}</span>
-              <button
-                class="ws-members__actions"
-                type="button"
-                disabled
-                aria-label="Member actions"
-                title="Coming soon"
-              >
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/>
-                </svg>
-              </button>
+      {#if isLoadingInitial && members.length === 0}
+        {#each Array(8) as _, i (i)}
+          <div class="ws-members__row ws-members__row--skeleton">
+            <div class="ws-members__avatar ws-members__skeleton"></div>
+            <div class="ws-members__main">
+              <div class="ws-members__skeleton ws-members__skeleton--line" style="width: 38%"></div>
+              <div class="ws-members__skeleton ws-members__skeleton--line" style="width: 62%"></div>
             </div>
-          {/snippet}
-        </Virtualizer>
-      {/key}
-    {/if}
+            <div class="ws-members__skeleton ws-members__skeleton--pill"></div>
+          </div>
+        {/each}
+      {:else}
+        {#key listRevision}
+          <Virtualizer
+            bind:this={virtualizer}
+            data={members}
+            getKey={(m: WorkspaceMember) => m.user.id}
+            itemSize={ROW_HEIGHT}
+            onscroll={handleScroll}
+          >
+            {#snippet children(member: WorkspaceMember, _index: number)}
+              <div class="ws-members__row" style="height: {ROW_HEIGHT}px">
+                <span aria-hidden="true">
+                  <Avatar
+                    id={member.user.id}
+                    name={
+                      member.user.display_name?.trim() ||
+                      member.user.handle?.trim() ||
+                      member.user.id
+                    }
+                    src={member.user.avatar_url}
+                    size={36}
+                    class="ws-members__avatar ws-members__avatar--{member.user.kind === 'bot'
+                      ? 'bot'
+                      : 'human'}"
+                  />
+                </span>
+                <div class="ws-members__main">
+                  <div class="ws-members__name">{member.user.display_name || "Unknown"}</div>
+                  <div class="ws-members__meta">
+                    <span class="ws-members__handle">{formatHandle(member.user.handle)}</span>
+                    {#if member.joined_at}
+                      <span class="ws-members__dot" aria-hidden="true">·</span>
+                      <span>Joined {formatJoined(member.joined_at)}</span>
+                    {/if}
+                  </div>
+                </div>
+                <span class="ws-members__pill ws-members__pill--{member.role}">
+                  {roleLabel(member.role)}
+                </span>
+                <button
+                  class="ws-members__actions"
+                  type="button"
+                  disabled
+                  aria-label="Member actions"
+                  title="Coming soon"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="18"
+                    height="18"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <circle cx="12" cy="5" r="1" />
+                    <circle cx="12" cy="12" r="1" />
+                    <circle cx="12" cy="19" r="1" />
+                  </svg>
+                </button>
+              </div>
+            {/snippet}
+          </Virtualizer>
+        {/key}
+      {/if}
 
-    {#if isLoadingMore}
-      <div class="ws-members__loading">Loading more…</div>
-    {/if}
-  </div>
+      {#if isLoadingMore}
+        <div class="ws-members__loading">Loading more…</div>
+      {/if}
+    </div>
   {/if}
 </div>

@@ -14,22 +14,29 @@
     onStart: (memberID: string) => void;
   };
 
-  let { people, currentUserID, memberID, pending, error, onMemberID, onClose, onStart }: Props = $props();
+  let { people, currentUserID, memberID, pending, error, onMemberID, onClose, onStart }: Props =
+    $props();
 
   let query = $derived(memberID.trim().toLowerCase().replace(/^@/, ""));
-  let choices = $derived(people
-    .filter((person) => person.id !== currentUserID)
-    .filter((person) => {
-      if (!query) return true;
-      return (
-        person.display_name.toLowerCase().includes(query) ||
-        person.handle?.toLowerCase().includes(query) ||
-        person.id.toLowerCase().includes(query)
-      );
-    }));
-  let recipientID = $derived(memberID.trim().startsWith("usr_")
-    ? memberID.trim()
-    : query && choices.length === 1 ? choices[0].id : "");
+  let choices = $derived(
+    people
+      .filter((person) => person.id !== currentUserID)
+      .filter((person) => {
+        if (!query) return true;
+        return (
+          person.display_name.toLowerCase().includes(query) ||
+          person.handle?.toLowerCase().includes(query) ||
+          person.id.toLowerCase().includes(query)
+        );
+      }),
+  );
+  let recipientID = $derived(
+    memberID.trim().startsWith("usr_")
+      ? memberID.trim()
+      : query && choices.length === 1
+        ? choices[0].id
+        : "",
+  );
 
   function startRecipient(id: string) {
     if (pending || !id) return;
@@ -40,7 +47,12 @@
 </script>
 
 <div class="modal-scrim" role="presentation">
-  <button class="modal-backdrop" type="button" aria-label="Close direct message dialog" onclick={onClose}></button>
+  <button
+    class="modal-backdrop"
+    type="button"
+    aria-label="Close direct message dialog"
+    onclick={onClose}
+  ></button>
   <section class="profile-modal create-modal" aria-label="Start direct message">
     <header>
       <div>
@@ -70,7 +82,12 @@
 
       <div class="person-picker" aria-label="People">
         {#each choices as person (person.id)}
-          <button type="button" class="person-choice" disabled={pending} onclick={() => startRecipient(person.id)}>
+          <button
+            type="button"
+            class="person-choice"
+            disabled={pending}
+            onclick={() => startRecipient(person.id)}
+          >
             <Avatar
               class="dm-avatar"
               id={person.id}
@@ -90,12 +107,18 @@
       </div>
 
       {#if query && !recipientID}
-        <p class="profile-status">{choices.length > 1 ? "Choose a person from the results." : "Choose a person or enter a user ID."}</p>
+        <p class="profile-status">
+          {choices.length > 1
+            ? "Choose a person from the results."
+            : "Choose a person or enter a user ID."}
+        </p>
       {/if}
       {#if error}<p class="profile-status error" role="alert">{error}</p>{/if}
       <div class="profile-actions">
         <button type="button" class="ghost-action" onclick={onClose}>Cancel</button>
-        <button type="submit" class="primary-action" disabled={pending || !recipientID}>{pending ? "Starting…" : "Start DM"}</button>
+        <button type="submit" class="primary-action" disabled={pending || !recipientID}>
+          {pending ? "Starting…" : "Start DM"}
+        </button>
       </div>
     </form>
   </section>

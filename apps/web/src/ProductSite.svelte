@@ -119,9 +119,8 @@
         <p class="hero-legend">Open source · MIT · Single Go binary</p>
         <h1>Team chat for humans and their agents.</h1>
         <p class="lede">
-          ClickClack is a self-hostable chat app with Slack-style threads,
-          durable realtime, and an API surface that bots, CI jobs, and agents
-          can drive from a shell.
+          ClickClack is a self-hostable chat app with Slack-style threads, durable realtime, and an
+          API surface that bots, CI jobs, and agents can drive from a shell.
         </p>
         <div class="hero-actions">
           <a class="btn btn-primary" href={appURL}>Open app</a>
@@ -132,7 +131,11 @@
         </code>
       </div>
 
-      <div class="hero-board" role="img" aria-label="The word ClickClack spelled out on two rows of keyboard keycaps">
+      <div
+        class="hero-board"
+        role="img"
+        aria-label="The word ClickClack spelled out on two rows of keyboard keycaps"
+      >
         {#each keyRows as row, r}
           <div class="key-row" class:row-2={r === 1}>
             {#each row as letter, i}
@@ -140,13 +143,19 @@
                 class="cap"
                 class:cap-signal={letter === "C" && i === 0}
                 style="--press-delay: {(r * 5 + i) * 70}ms"
-              >{letter}</span>
+              >
+                {letter}
+              </span>
             {/each}
           </div>
         {/each}
       </div>
 
-      <div class="app-frame" role="img" aria-label="Preview of the ClickClack app showing a channel timeline and an open thread">
+      <div
+        class="app-frame"
+        role="img"
+        aria-label="Preview of the ClickClack app showing a channel timeline and an open thread"
+      >
         <div class="app-titlebar" aria-hidden="true">
           <span class="tl-dot"></span>
           <span class="tl-dot"></span>
@@ -185,7 +194,9 @@
             <div class="ps-msg">
               <span class="ps-avatar a-bot">⌘</span>
               <div>
-                <p class="ps-msg-meta"><b>build-bot</b><span class="ps-bot-tag">BOT</span><time>09:42</time></p>
+                <p class="ps-msg-meta">
+                  <b>build-bot</b><span class="ps-bot-tag">BOT</span><time>09:42</time>
+                </p>
                 <p><code>pnpm test:e2e</code> passed — 84 tests, no skips.</p>
                 <p class="ps-thread-hint">↳ 2 replies</p>
               </div>
@@ -234,9 +245,8 @@
       <p class="section-kicker">Why ClickClack</p>
       <h2>Chat infrastructure that stays boring when the socket drops.</h2>
       <p class="section-lede">
-        Every durable message, thread reply, reaction, and channel update can be
-        recovered over HTTP with a cursor — clients and agents reconnect without
-        drama.
+        Every durable message, thread reply, reaction, and channel update can be recovered over HTTP
+        with a cursor — clients and agents reconnect without drama.
       </p>
     </section>
 
@@ -245,19 +255,38 @@
         <article>
           <div class="feature-head">
             <span class="feature-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
                 {#if feature.icon === "box"}
-                  <path d="M21 8l-9-5-9 5v8l9 5 9-5V8z" /><path d="M3 8l9 5 9-5" /><path d="M12 13v8" />
+                  <path d="M21 8l-9-5-9 5v8l9 5 9-5V8z" />
+                  <path d="M3 8l9 5 9-5" />
+                  <path d="M12 13v8" />
                 {:else if feature.icon === "bolt"}
                   <path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z" />
                 {:else if feature.icon === "thread"}
-                  <path d="M21 11a8 8 0 0 1-8 8H4l3-3" /><path d="M3 11a8 8 0 0 1 8-8h1" /><circle cx="17" cy="5" r="1.6" /><circle cx="7" cy="19" r="1.6" />
+                  <path d="M21 11a8 8 0 0 1-8 8H4l3-3" />
+                  <path d="M3 11a8 8 0 0 1 8-8h1" />
+                  <circle cx="17" cy="5" r="1.6" />
+                  <circle cx="7" cy="19" r="1.6" />
                 {:else if feature.icon === "robot"}
-                  <rect x="4" y="8" width="16" height="11" rx="2.5" /><path d="M12 4v4" /><circle cx="12" cy="3" r="1" /><path d="M9 13h.01M15 13h.01" /><path d="M9.5 16.5h5" />
+                  <rect x="4" y="8" width="16" height="11" rx="2.5" />
+                  <path d="M12 4v4" />
+                  <circle cx="12" cy="3" r="1" />
+                  <path d="M9 13h.01M15 13h.01" />
+                  <path d="M9.5 16.5h5" />
                 {:else if feature.icon === "server"}
-                  <rect x="3" y="4" width="18" height="7" rx="2" /><rect x="3" y="13" width="18" height="7" rx="2" /><path d="M7 7.5h.01M7 16.5h.01" />
+                  <rect x="3" y="4" width="18" height="7" rx="2" />
+                  <rect x="3" y="13" width="18" height="7" rx="2" />
+                  <path d="M7 7.5h.01M7 16.5h.01" />
                 {:else}
-                  <path d="M12 3l8 3v6c0 4.5-3.2 7.8-8 9-4.8-1.2-8-4.5-8-9V6l8-3z" /><path d="M9 12l2 2 4-4" />
+                  <path d="M12 3l8 3v6c0 4.5-3.2 7.8-8 9-4.8-1.2-8-4.5-8-9V6l8-3z" />
+                  <path d="M9 12l2 2 4-4" />
                 {/if}
               </svg>
             </span>
@@ -274,9 +303,9 @@
         <p class="section-kicker">Agent path</p>
         <h2>A friendly CLI. No LLM baked in.</h2>
         <p>
-          External agents, CI jobs, and humans hit the same public API as the
-          web app. Tokens and workspace defaults are scoped per server, so
-          switching hosts never leaks credentials or stale IDs.
+          External agents, CI jobs, and humans hit the same public API as the web app. Tokens and
+          workspace defaults are scoped per server, so switching hosts never leaks credentials or
+          stale IDs.
         </p>
         <ul class="agent-list">
           <li>OpenAPI contract for every endpoint</li>
@@ -323,7 +352,18 @@
           <a href={dest.href}>
             <strong>{dest.host}</strong>
             <span>{dest.label}</span>
-            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7" /><path d="M9 7h8v8" /></svg>
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M7 17L17 7" />
+              <path d="M9 7h8v8" />
+            </svg>
           </a>
         {/each}
       </div>

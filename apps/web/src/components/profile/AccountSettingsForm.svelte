@@ -6,7 +6,9 @@
 
   type Props = {
     section: "profile" | "notifications";
-    payload: () => Partial<Pick<User, "display_name" | "handle" | "avatar_url" | "notification_settings">>;
+    payload: () => Partial<
+      Pick<User, "display_name" | "handle" | "avatar_url" | "notification_settings">
+    >;
     children: Snippet;
     onUserUpdated: (user: User) => void;
     onSaved?: () => void;
@@ -46,7 +48,13 @@
   }
 </script>
 
-<form class="settings-form" onsubmit={(event) => { event.preventDefault(); void save(); }}>
+<form
+  class="settings-form"
+  onsubmit={(event) => {
+    event.preventDefault();
+    void save();
+  }}
+>
   <fieldset disabled={saving}>
     {@render children()}
   </fieldset>

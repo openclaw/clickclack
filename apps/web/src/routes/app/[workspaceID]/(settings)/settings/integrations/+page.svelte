@@ -110,15 +110,15 @@
         eventTypesResult,
         meResult,
       ] = await Promise.allSettled([
-          listAppInstallations(workspaceID),
-          listSlashCommands(workspaceID),
-          listEventSubscriptions(workspaceID),
-          listConnectedAccounts(workspaceID),
-          listWorkspaceBots(workspaceID),
-          api<{ channels: Channel[] }>(`/api/workspaces/${workspaceID}/channels`),
-          listEventTypes(),
-          requestCurrentUser(),
-        ]);
+        listAppInstallations(workspaceID),
+        listSlashCommands(workspaceID),
+        listEventSubscriptions(workspaceID),
+        listConnectedAccounts(workspaceID),
+        listWorkspaceBots(workspaceID),
+        api<{ channels: Channel[] }>(`/api/workspaces/${workspaceID}/channels`),
+        listEventTypes(),
+        requestCurrentUser(),
+      ]);
 
       if (generation !== refreshGeneration || revision !== mutationRevision) return;
       if (installationsResult.status === "fulfilled") installations = installationsResult.value;
@@ -135,8 +135,7 @@
         installations: loaded.installations || installationsResult.status === "fulfilled",
         commands: loaded.commands || commandsResult.status === "fulfilled",
         subscriptions: loaded.subscriptions || subscriptionsResult.status === "fulfilled",
-        connectedAccounts:
-          loaded.connectedAccounts || accountsResult.status === "fulfilled",
+        connectedAccounts: loaded.connectedAccounts || accountsResult.status === "fulfilled",
         bots: loaded.bots || botsResult.status === "fulfilled",
         channels: loaded.channels || channelsResult.status === "fulfilled",
         eventTypes: loaded.eventTypes || eventTypesResult.status === "fulfilled",
@@ -239,8 +238,7 @@
         commands = commands.filter((entry) => entry.bot_user_id !== deletedBotID);
         subscriptions = subscriptions.filter(
           (entry) =>
-            !entry.app_installation_id ||
-            !deletedInstallationIDs.has(entry.app_installation_id),
+            !entry.app_installation_id || !deletedInstallationIDs.has(entry.app_installation_id),
         );
         connectedAccounts = connectedAccounts.filter((entry) => entry.user_id !== deletedBotID);
         bots = bots.filter((entry) => entry.bot.id !== deletedBotID);
@@ -343,8 +341,8 @@
   <header class="ws-page__header">
     <h1 class="ws-page__h1">Integrations</h1>
     <p class="ws-page__lead">
-      Apps connected to this workspace. Each install binds an agent platform to a bot identity,
-      with its own token, slash commands, and event subscriptions.
+      Apps connected to this workspace. Each install binds an agent platform to a bot identity, with
+      its own token, slash commands, and event subscriptions.
     </p>
   </header>
 
@@ -366,7 +364,17 @@
               : undefined
           }
         >
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg
+            viewBox="0 0 24 24"
+            width="14"
+            height="14"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
             <path d="M12 5v14M5 12h14" />
           </svg>
           Add app
@@ -415,7 +423,16 @@
             onclick={() => (expandedID = expanded ? "" : installation.id)}
           >
             <span class="ws-intg__app-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <svg
+                viewBox="0 0 24 24"
+                width="22"
+                height="22"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
                 {#each manifest.icon as path (path)}
                   <path d={path} />
                 {/each}
@@ -434,7 +451,16 @@
               </div>
             </div>
             <span class="ws-bots__chevron" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <svg
+                viewBox="0 0 24 24"
+                width="16"
+                height="16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
                 <polyline points={expanded ? "18 15 12 9 6 15" : "6 9 12 15 18 9"} />
               </svg>
             </span>
@@ -487,7 +513,11 @@
                     {impact.subscriptionCount === 1 ? "event subscription" : "event subscriptions"}
                     attached to this app. Delivery history is kept.
                   </p>
-                  {#if canRevokeInstallationTokens(installation) && impact.tokenCount > 0 && !revokePending.deleteBot}
+                  {#if
+                    canRevokeInstallationTokens(installation) &&
+                    impact.tokenCount > 0 &&
+                    !revokePending.deleteBot
+                  }
                     <label class="ws-intg__toggle">
                       <input type="checkbox" bind:checked={revokePending.revokeTokens} />
                       <span>
@@ -496,8 +526,8 @@
                           {impact.tokenCount === 1 ? "token" : "tokens"}
                         </span>
                         <span class="ws-bots__choice-hint">
-                          Anything still using them fails immediately. Leave unchecked if the bot
-                          is shared with other things.
+                          Anything still using them fails immediately. Leave unchecked if the bot is
+                          shared with other things.
                         </span>
                       </span>
                     </label>
@@ -513,9 +543,9 @@
                         </span>
                         <span class="ws-bots__choice-hint">
                           This retires the bot identity and revokes all of its tokens and
-                          integrations in every workspace. Existing messages remain marked as from
-                          a deleted bot. Shared service bots require manager access in every
-                          affected workspace.
+                          integrations in every workspace. Existing messages remain marked as from a
+                          deleted bot. Shared service bots require manager access in every affected
+                          workspace.
                         </span>
                       </span>
                     </label>
@@ -569,8 +599,10 @@
     </div>
   {/if}
 
-  {#if (loaded.commands && unattachedCommands.length > 0) ||
-  (loaded.subscriptions && unattachedSubscriptions.length > 0)}
+  {#if
+    (loaded.commands && unattachedCommands.length > 0) ||
+    (loaded.subscriptions && unattachedSubscriptions.length > 0)
+  }
     <section class="ws-intg__section">
       <h2 class="ws-intg__section-title">Not attached to an app</h2>
       <p class="ws-intg__section-hint">

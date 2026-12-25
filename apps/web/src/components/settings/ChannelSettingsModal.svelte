@@ -81,11 +81,23 @@
         </p>
         <label class="field">
           <span>Type the channel name <strong>{channel.name}</strong></span>
-          <input aria-label="Confirm channel name" autocomplete="off" spellcheck="false" bind:value={confirmName} disabled={saving} />
+          <input
+            aria-label="Confirm channel name"
+            autocomplete="off"
+            spellcheck="false"
+            bind:value={confirmName}
+            disabled={saving}
+          />
         </label>
         <label class="field">
           <span>Type the channel ID <strong>{channel.id}</strong></span>
-          <input aria-label="Confirm channel ID" autocomplete="off" spellcheck="false" bind:value={confirmID} disabled={saving} />
+          <input
+            aria-label="Confirm channel ID"
+            autocomplete="off"
+            spellcheck="false"
+            bind:value={confirmID}
+            disabled={saving}
+          />
         </label>
         <div class="profile-actions channel-settings-actions">
           <button type="button" class="ghost-action" disabled={saving} onclick={close}>
@@ -116,14 +128,20 @@
         </div>
         {#if canDelete}
           <div class="profile-actions">
-            <button type="button" class="danger-action" disabled={saving} onclick={() => (confirmingDelete = true)}>
+            <button
+              type="button"
+              class="danger-action"
+              disabled={saving}
+              onclick={() => (confirmingDelete = true)}
+            >
               Delete channel
             </button>
           </div>
         {/if}
       {:else if confirmingArchive}
         <p class="channel-settings-warning">
-          Archive {channelTitle}? The channel will remain available to workspace members under Archived.
+          Archive {channelTitle}? The channel will remain available to workspace members under
+          Archived.
         </p>
         <div class="profile-actions channel-settings-actions">
           <button

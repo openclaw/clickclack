@@ -23,10 +23,10 @@
     timelineScope?.querySelector<HTMLElement>('[aria-label="Message body"]:not(:disabled)') ??
     timelineScope?.querySelector<HTMLElement>('[aria-label="Search messages"]') ??
     (typeof document !== "undefined"
-      ? document.querySelector<HTMLElement>('[aria-label="Reply body"]:not(:disabled)') ??
+      ? (document.querySelector<HTMLElement>('[aria-label="Reply body"]:not(:disabled)') ??
         document.querySelector<HTMLElement>('[aria-label="Message body"]:not(:disabled)') ??
         document.querySelector<HTMLElement>('[aria-label="Close thread"]') ??
-        document.querySelector<HTMLElement>('[aria-label="Search messages"]')
+        document.querySelector<HTMLElement>('[aria-label="Search messages"]'))
       : null);
   const inertSiblings = new Set<HTMLElement>();
 
@@ -34,7 +34,8 @@
     const parent = scrimElement?.parentElement;
     if (parent) {
       for (const sibling of parent.children) {
-        if (!(sibling instanceof HTMLElement) || sibling === scrimElement || sibling.inert) continue;
+        if (!(sibling instanceof HTMLElement) || sibling === scrimElement || sibling.inert)
+          continue;
         sibling.inert = true;
         inertSiblings.add(sibling);
       }
@@ -72,10 +73,16 @@
     }
     const first = focusable[0];
     const last = focusable[focusable.length - 1];
-    if (event.shiftKey && (document.activeElement === first || !dialogElement.contains(document.activeElement))) {
+    if (
+      event.shiftKey &&
+      (document.activeElement === first || !dialogElement.contains(document.activeElement))
+    ) {
       event.preventDefault();
       last.focus();
-    } else if (!event.shiftKey && (document.activeElement === last || !dialogElement.contains(document.activeElement))) {
+    } else if (
+      !event.shiftKey &&
+      (document.activeElement === last || !dialogElement.contains(document.activeElement))
+    ) {
       event.preventDefault();
       first.focus();
     }

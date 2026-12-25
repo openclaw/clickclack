@@ -3,15 +3,13 @@
   import { createAppNavigator } from "./lib/app-navigation";
   import { onDestroy, onMount, tick } from "svelte";
   import { toStore } from "svelte/store";
-  import {
-    DEFAULT_HOME_LINK,
-    homeLinkTitle,
-    loadHomeLink,
-    type HomeLink,
-  } from "./lib/home-link";
+  import { DEFAULT_HOME_LINK, homeLinkTitle, loadHomeLink, type HomeLink } from "./lib/home-link";
   import { APIError, api, apiResourceURL, frontendBaseURL, readableAPIError } from "./lib/api";
   import { requestCurrentUser } from "./lib/appearance";
-  import { readBrowserNotificationsEnabled, writeBrowserNotificationsEnabled } from "./lib/browserNotifications";
+  import {
+    readBrowserNotificationsEnabled,
+    writeBrowserNotificationsEnabled,
+  } from "./lib/browserNotifications";
   import { desktop } from "./lib/desktop";
   import { healPushSubscription } from "./lib/webPush";
   import { takePushLanding } from "./lib/push-landing";
@@ -27,7 +25,11 @@
   } from "./lib/chat/messageWindow";
   import { collectMentionPeople, collectRecentPeople, dmTitle } from "./lib/chat/people";
   import { coalesceAgentActivity } from "./lib/chat/agent-activity";
-  import { loadActivityPreferences, storeActivityPreference, applyMessageAlignments } from "./lib/chat/activity-preferences";
+  import {
+    loadActivityPreferences,
+    storeActivityPreference,
+    applyMessageAlignments,
+  } from "./lib/chat/activity-preferences";
   import { newNonce } from "./lib/chat/messages";
   import { MessageRequests, type AuthorUpdate } from "./lib/chat/messageRequests";
   import { mergeMessageUpdate, type MessageUpdate } from "./lib/chat/messageUpdates";
@@ -38,7 +40,11 @@
     type MessageEdit,
     type MessageEditSession,
   } from "./lib/messageEditing.svelte";
-  import { connectRealtime, WorkspaceUnavailableError, type RealtimeConnection } from "./lib/realtime.svelte";
+  import {
+    connectRealtime,
+    WorkspaceUnavailableError,
+    type RealtimeConnection,
+  } from "./lib/realtime.svelte";
   import { ThreadController } from "./lib/thread.svelte";
   import { ReactionController } from "./lib/reactions.svelte";
   import { notifyTyping, stopTyping } from "./lib/typing";
@@ -52,7 +58,10 @@
     type MessageListViewportState,
   } from "./components/messages/MessageList.svelte";
   import DeleteMessageModal from "./components/messages/DeleteMessageModal.svelte";
-  import TypingIndicator, { TYPING_TTL_MS, type TypingEntry } from "./components/messages/TypingIndicator.svelte";
+  import TypingIndicator, {
+    TYPING_TTL_MS,
+    type TypingEntry,
+  } from "./components/messages/TypingIndicator.svelte";
   import AgentProgress from "./components/messages/AgentProgress.svelte";
   import { updateAgentProgress, type AgentProgressTurn } from "./lib/chat/agent-progress";
   import AgentResponding from "./components/messages/AgentResponding.svelte";
@@ -73,8 +82,32 @@
   import { workspaceSettingsPath, type AccountSettingsSectionId } from "./lib/settings";
   import { respondingAgentNames } from "./lib/agent-responding";
   import { listAllWorkspaceMembers, memberLoadErrorMessage } from "./lib/workspace-members";
-  import type { Channel, ChannelNotificationPreference, DirectConversation, MemberModeration, Message, MessagePage, RealtimeEvent, RouteTarget, SearchResult, SearchScope, SearchSession, SlashCommand, ThreadPage, Topic, Upload, User, Workspace, WorkspaceBotCommand } from "./lib/types";
-  import { dispatchSlashCommand, findRegisteredCommand, listBotCommands, splitSlashDraft } from "./lib/commands";
+  import type {
+    Channel,
+    ChannelNotificationPreference,
+    DirectConversation,
+    MemberModeration,
+    Message,
+    MessagePage,
+    RealtimeEvent,
+    RouteTarget,
+    SearchResult,
+    SearchScope,
+    SearchSession,
+    SlashCommand,
+    ThreadPage,
+    Topic,
+    Upload,
+    User,
+    Workspace,
+    WorkspaceBotCommand,
+  } from "./lib/types";
+  import {
+    dispatchSlashCommand,
+    findRegisteredCommand,
+    listBotCommands,
+    splitSlashDraft,
+  } from "./lib/commands";
 
   const LIVE_EDGE_TOLERANCE_PX = 96;
   const LAST_CHANNEL_STORAGE_PREFIX = "clickclack:last-channel:v1:";
@@ -105,7 +138,10 @@
   let selectedWorkspaceID = "";
   let selectedChannelID = "";
   let selectedDirectID = "";
-  const thread = new ThreadController(() => `${selectedWorkspaceID}:${currentConversationKey()}`, reconcileThread);
+  const thread = new ThreadController(
+    () => `${selectedWorkspaceID}:${currentConversationKey()}`,
+    reconcileThread,
+  );
   // This legacy component consumes the rune-based owner through a reactive store.
   const threadView = toStore(() => ({
     root: thread.root,
@@ -190,7 +226,9 @@
   let messageList: MessageListHandle | null = null;
   let scrollMemory = new Map<string, MessageListState>();
   let messageWindows = new Map<string, MessagePage>();
-  const messageRequests = new MessageRequests(() => [user?.id, selectedWorkspaceID, currentConversationKey()].join(":"));
+  const messageRequests = new MessageRequests(() =>
+    [user?.id, selectedWorkspaceID, currentConversationKey()].join(":"),
+  );
   let loadingMessagePages = new Set<string>();
   let olderPageState: HistoryEdgeState = "idle";
   let newerPageState: HistoryEdgeState = "idle";
@@ -268,11 +306,14 @@
     ? moderationMembers.find((member) => member.user.id === selectedProfile?.id)
     : undefined;
   $: selectedChannel = channels.find((channel) => channel.id === selectedChannelID);
-  $: canManageSelectedChannel = Boolean(selectedChannel) && canAdministerChannels(selectedWorkspace?.role);
+  $: canManageSelectedChannel =
+    Boolean(selectedChannel) && canAdministerChannels(selectedWorkspace?.role);
   $: eligibleTopics = topicsForChannel(topics, selectedChannelID);
   $: activeTopic = eligibleTopics.find((topic) => topic.id === activeTopicFilterID);
   $: void loadChannelNotifPreference(selectedChannelID, selectedDirectID);
-  $: selectedDirect = directConversations.find((conversation) => conversation.id === selectedDirectID);
+  $: selectedDirect = directConversations.find(
+    (conversation) => conversation.id === selectedDirectID,
+  );
   $: selectedDirectWritable = selectedDirect?.can_send ?? true;
   // The server rejects posts and thread replies in archived channels with 409.
   $: selectedChannelArchived = !selectedDirect && Boolean(selectedChannel?.archived_at);
@@ -288,7 +329,9 @@
   $: composerBotCommands = selectedChannelID
     ? botCommands
     : selectedDirect
-      ? botCommands.filter((command) => selectedDirect?.members?.some((member) => member.id === command.bot.id))
+      ? botCommands.filter((command) =>
+          selectedDirect?.members?.some((member) => member.id === command.bot.id),
+        )
       : [];
   $: activeUnreadState = selectedDirectID
     ? directConversations.find((conversation) => conversation.id === selectedDirectID) || {}
@@ -298,16 +341,21 @@
   $: activeUnreadCount = unreadCountForKey(activeConversationKey, activeUnreadState);
   $: desktopUnreadCount = appReady
     ? channels.reduce((total, channel) => total + (channel.unread_count || 0), 0) +
-      directConversations.reduce((total, conversation) => total + (conversation.unread_count || 0), 0)
+      directConversations.reduce(
+        (total, conversation) => total + (conversation.unread_count || 0),
+        0,
+      )
     : 0;
   $: desktop?.setUnreadCount(desktopUnreadCount);
   $: activeUnreadBoundarySeq = activeUnreadCount > 0 ? activeUnreadState.last_read_seq || 0 : 0;
-  $: activeUnreadBoundaryLoaded = activeUnreadCount > 0
-    ? unreadBoundaryLoadedForKey(activeConversationKey, activeUnreadBoundarySeq, messageWindows)
-    : false;
-  $: activeUnreadSince = activeUnreadCount > 0
-    ? unreadSinceForKey(activeConversationKey, activeUnreadBoundarySeq, messageWindows)
-    : "";
+  $: activeUnreadBoundaryLoaded =
+    activeUnreadCount > 0
+      ? unreadBoundaryLoadedForKey(activeConversationKey, activeUnreadBoundarySeq, messageWindows)
+      : false;
+  $: activeUnreadSince =
+    activeUnreadCount > 0
+      ? unreadSinceForKey(activeConversationKey, activeUnreadBoundarySeq, messageWindows)
+      : "";
   // Coalesce consecutive same-turn agent activity rows into one preamble block
   // per turn, applying the two visibility flags. Ordinary messages pass through
   // untouched and keep their order.
@@ -348,37 +396,48 @@
   );
   $: pinnedMessageIDs = new Set(pinnedMessages.map((message) => message.id));
   $: activeRespondingAgentNames = respondingAgentNames(agentProgressTurns, botCommands, lookupUser);
-  $: sidePanelOpen = pinnedPanelOpen || $threadView.selection !== null || selectedProfile !== null || selectedArtifact !== null;
+  $: sidePanelOpen =
+    pinnedPanelOpen ||
+    $threadView.selection !== null ||
+    selectedProfile !== null ||
+    selectedArtifact !== null;
   // The shared right-pane slot renders search or thread, never both.
   $: searchPaneVisible = searchSession !== null && !searchThreadDetour;
-  $: if (selectedArtifact && artifactConversationKey && artifactConversationKey !== activeConversationKey) {
+  $: if (
+    selectedArtifact &&
+    artifactConversationKey &&
+    artifactConversationKey !== activeConversationKey
+  ) {
     selectedArtifact = null;
     artifactConversationKey = "";
     artifactTrigger = null;
   }
-  $: syncArtifactModalInert(
-    mobileNavViewport && selectedArtifact !== null,
-    artifactViewerElement,
-  );
+  $: syncArtifactModalInert(mobileNavViewport && selectedArtifact !== null, artifactViewerElement);
   $: recentPeople = collectRecentPeople(messages, directConversations, user?.id || "");
   $: mentionPeople = collectMentionPeople(user, recentPeople, workspaceMemberUsers, selectedDirect);
   $: mentionAttentionUserID =
     user?.id &&
     (selectedDirectID ||
-      (selectedChannelID &&
-        channelNotifPreference !== null &&
-        channelNotifPreference !== "muted"))
+      (selectedChannelID && channelNotifPreference !== null && channelNotifPreference !== "muted"))
       ? user.id
       : "";
-  $: if (replyContext === "channel" && replyTarget && !messages.some((m) => m.id === replyTarget?.id)) clearReplyTarget();
-  $: if (replyContext === "dm" && replyTarget && !messages.some((m) => m.id === replyTarget?.id)) clearReplyTarget();
+  $: if (
+    replyContext === "channel" &&
+    replyTarget &&
+    !messages.some((m) => m.id === replyTarget?.id)
+  )
+    clearReplyTarget();
+  $: if (replyContext === "dm" && replyTarget && !messages.some((m) => m.id === replyTarget?.id))
+    clearReplyTarget();
   // Observe route inputs, not bookkeeping changed by a local pane selection.
   $: if (appReady) {
     followRoute(routeWorkspaceID, routeTargetID);
   }
 
   afterNavigate(() => {
-    desktop?.setActiveRoute(`${window.location.pathname}${window.location.search}${window.location.hash}`);
+    desktop?.setActiveRoute(
+      `${window.location.pathname}${window.location.search}${window.location.hash}`,
+    );
   });
 
   onMount(() => {
@@ -612,9 +671,8 @@
       return;
     }
     const storedEnabled = readBrowserNotificationsEnabled(user?.id || "");
-    browserNotificationsEnabled = typeof Notification !== "undefined" &&
-      Notification.permission === "granted" &&
-      storedEnabled;
+    browserNotificationsEnabled =
+      typeof Notification !== "undefined" && Notification.permission === "granted" && storedEnabled;
     if (storedEnabled && !browserNotificationsEnabled) {
       writeBrowserNotificationsEnabled(user?.id || "", false);
     }
@@ -640,7 +698,8 @@
   }
 
   async function ensureMessageLink(message: Message): Promise<string> {
-    if (!message.channel_id || message.parent_message_id) throw new Error("Only channel roots have links");
+    if (!message.channel_id || message.parent_message_id)
+      throw new Error("Only channel roots have links");
     const data = await api<{ message: Message }>(`/api/messages/${message.id}/route`, {
       method: "POST",
     });
@@ -653,7 +712,8 @@
   }
 
   function notificationHref(targetID: string): string {
-    const targetRouteID = channels.find((channel) => channel.id === targetID)?.route_id ||
+    const targetRouteID =
+      channels.find((channel) => channel.id === targetID)?.route_id ||
       directConversations.find((conversation) => conversation.id === targetID)?.route_id;
     if (targetRouteID) return appHref(selectedWorkspaceID, targetRouteID);
     if (!selectedWorkspaceID || !targetID) return "/app";
@@ -663,24 +723,38 @@
 
   function routeWorkspaceIDFor(workspaceID = selectedWorkspaceID): string {
     if (!workspaceID) return "";
-    return workspaces.find((workspace) => workspace.id === workspaceID || workspace.route_id === workspaceID)?.route_id || workspaceID;
+    return (
+      workspaces.find(
+        (workspace) => workspace.id === workspaceID || workspace.route_id === workspaceID,
+      )?.route_id || workspaceID
+    );
   }
 
   function routeTargetIDFor(targetID = ""): string {
     if (!targetID) return "";
-    return channels.find((channel) => channel.id === targetID || channel.route_id === targetID)?.route_id ||
-      directConversations.find((conversation) => conversation.id === targetID || conversation.route_id === targetID)?.route_id ||
+    return (
+      channels.find((channel) => channel.id === targetID || channel.route_id === targetID)
+        ?.route_id ||
+      directConversations.find(
+        (conversation) => conversation.id === targetID || conversation.route_id === targetID,
+      )?.route_id ||
       (thread.root?.id === targetID ? thread.root.route_id || "" : "") ||
       messages.find((message) => message.id === targetID)?.route_id ||
-      targetID;
+      targetID
+    );
   }
 
-  async function navigateToApp(workspaceID = selectedWorkspaceID, targetID = "", replaceState = false) {
+  async function navigateToApp(
+    workspaceID = selectedWorkspaceID,
+    targetID = "",
+    replaceState = false,
+  ) {
     await navigateAppPath(appHref(workspaceID, targetID), replaceState);
   }
 
   function followRoute(workspaceID: string, targetID: string) {
-    if (routeKey(workspaceID, targetID) !== activeRouteKey) routeApplication = applyRoute(workspaceID, targetID);
+    if (routeKey(workspaceID, targetID) !== activeRouteKey)
+      routeApplication = applyRoute(workspaceID, targetID);
   }
 
   function commitSelectedRoute() {
@@ -702,15 +776,19 @@
   }
 
   function defaultTargetID(workspaceID = selectedWorkspaceID): string {
-    return storedLastChannelID(workspaceID) ||
+    return (
+      storedLastChannelID(workspaceID) ||
       channels.find((channel) => channel.name.toLowerCase() === "guest")?.id ||
       channels[0]?.id ||
       directConversations[0]?.id ||
-      "";
+      ""
+    );
   }
 
   function workspaceForID(workspaceID = selectedWorkspaceID): Workspace | undefined {
-    return workspaces.find((workspace) => workspace.id === workspaceID || workspace.route_id === workspaceID);
+    return workspaces.find(
+      (workspace) => workspace.id === workspaceID || workspace.route_id === workspaceID,
+    );
   }
 
   function lastChannelStorageKey(workspaceID = selectedWorkspaceID): string {
@@ -742,8 +820,8 @@
     } catch {
       return "";
     }
-    const channel = channels.find((candidate) =>
-      candidate.id === stored.id || candidate.route_id === stored.routeID,
+    const channel = channels.find(
+      (candidate) => candidate.id === stored.id || candidate.route_id === stored.routeID,
     );
     if (channel) return channel.id;
     try {
@@ -761,7 +839,10 @@
     const key = lastChannelStorageKey(workspaceID);
     if (!key) return;
     try {
-      window.localStorage.setItem(key, JSON.stringify({ id: channel.id, routeID: channel.route_id }));
+      window.localStorage.setItem(
+        key,
+        JSON.stringify({ id: channel.id, routeID: channel.route_id }),
+      );
     } catch {
       // Ignore unavailable storage; explicit routed URLs still restore the view.
     }
@@ -777,7 +858,8 @@
     const serial = ++routeApplySerial;
     // Record admission, not completion: cancelled routes must not suppress a later visit.
     activeRouteKey = routeKey(workspaceIDParam, targetIDParam);
-    if (targetIDParam !== thread.selection?.messageID && targetIDParam !== thread.root?.route_id) thread.close();
+    if (targetIDParam !== thread.selection?.messageID && targetIDParam !== thread.root?.route_id)
+      thread.close();
     try {
       reactionController.clear();
       const routeTarget = targetIDParam.trim()
@@ -786,9 +868,16 @@
       if (serial !== routeApplySerial) return;
       const workspace = routeTarget
         ? workspaces.find((candidate) => candidate.id === routeTarget.workspace_id)
-        : workspaces.find((candidate) => candidate.id === workspaceIDParam || candidate.route_id === workspaceIDParam) || workspaces[0];
+        : workspaces.find(
+            (candidate) =>
+              candidate.id === workspaceIDParam || candidate.route_id === workspaceIDParam,
+          ) || workspaces[0];
       if (!workspace) {
-        commitMessageWindow("", { messages: [], oldest_seq: 0, newest_seq: 0, has_older: false, has_newer: false }, "replace");
+        commitMessageWindow(
+          "",
+          { messages: [], oldest_seq: 0, newest_seq: 0, has_older: false, has_newer: false },
+          "replace",
+        );
         return;
       }
       const workspaceChanged = selectedWorkspaceID !== workspace.id;
@@ -851,10 +940,16 @@
         if (serial !== routeApplySerial) return;
       }
 
-      if (routeTarget?.target_type === "channel" && channels.some((channel) => channel.id === routeTarget.target_id)) {
+      if (
+        routeTarget?.target_type === "channel" &&
+        channels.some((channel) => channel.id === routeTarget.target_id)
+      ) {
         const targetID = routeTarget.target_id;
         const sameConversation =
-          !workspaceChanged && selectedChannelID === targetID && !selectedDirectID && viewKey === targetID;
+          !workspaceChanged &&
+          selectedChannelID === targetID &&
+          !selectedDirectID &&
+          viewKey === targetID;
         selectedChannelID = targetID;
         selectedDirectID = "";
         rememberLastChannel(workspace.id, targetID);
@@ -871,10 +966,16 @@
         return;
       }
 
-      if (routeTarget?.target_type === "direct" && directConversations.some((conversation) => conversation.id === routeTarget.target_id)) {
+      if (
+        routeTarget?.target_type === "direct" &&
+        directConversations.some((conversation) => conversation.id === routeTarget.target_id)
+      ) {
         const targetID = routeTarget.target_id;
         const sameConversation =
-          !workspaceChanged && selectedDirectID === targetID && !selectedChannelID && viewKey === targetID;
+          !workspaceChanged &&
+          selectedDirectID === targetID &&
+          !selectedChannelID &&
+          viewKey === targetID;
         selectedDirectID = targetID;
         selectedChannelID = "";
         clearRoutePanelState();
@@ -904,7 +1005,8 @@
         selectedDirectID = "";
         resetTopicStateForConversation("");
         await loadMessages();
-        if (workspaceIDParam !== workspace.route_id || targetIDParam) await navigateToApp(workspace.id, "", true);
+        if (workspaceIDParam !== workspace.route_id || targetIDParam)
+          await navigateToApp(workspace.id, "", true);
         connectPendingRealtime(workspace.id);
         return;
       }
@@ -914,39 +1016,61 @@
     }
   }
 
-  async function ensureResolvedRouteTargetLoaded(route: RouteTarget, serial: number): Promise<boolean> {
+  async function ensureResolvedRouteTargetLoaded(
+    route: RouteTarget,
+    serial: number,
+  ): Promise<boolean> {
     if (route.target_type === "channel") {
-      if (!channels.some((channel) => channel.id === route.target_id)) await loadChannels(false, false, false);
-      return serial === routeApplySerial && channels.some((channel) => channel.id === route.target_id);
+      if (!channels.some((channel) => channel.id === route.target_id))
+        await loadChannels(false, false, false);
+      return (
+        serial === routeApplySerial && channels.some((channel) => channel.id === route.target_id)
+      );
     }
     if (route.target_type === "direct") {
       if (!directConversations.some((conversation) => conversation.id === route.target_id)) {
         await loadDirectConversations();
         if (!directConversations.some((conversation) => conversation.id === route.target_id)) {
-          const data = await api<{ conversation: DirectConversation }>(`/api/dms/${route.target_id}`);
+          const data = await api<{ conversation: DirectConversation }>(
+            `/api/dms/${route.target_id}`,
+          );
           upsertDirectConversation(data.conversation);
         }
       }
-      return serial === routeApplySerial && directConversations.some((conversation) => conversation.id === route.target_id);
+      return (
+        serial === routeApplySerial &&
+        directConversations.some((conversation) => conversation.id === route.target_id)
+      );
     }
     if (route.parent_type === "channel" && route.parent_id) {
-      if (!channels.some((channel) => channel.id === route.parent_id)) await loadChannels(false, false, false);
-      return serial === routeApplySerial && channels.some((channel) => channel.id === route.parent_id);
+      if (!channels.some((channel) => channel.id === route.parent_id))
+        await loadChannels(false, false, false);
+      return (
+        serial === routeApplySerial && channels.some((channel) => channel.id === route.parent_id)
+      );
     }
     if (route.parent_type === "direct" && route.parent_id) {
       if (!directConversations.some((conversation) => conversation.id === route.parent_id)) {
         await loadDirectConversations();
         if (!directConversations.some((conversation) => conversation.id === route.parent_id)) {
-          const data = await api<{ conversation: DirectConversation }>(`/api/dms/${route.parent_id}`);
+          const data = await api<{ conversation: DirectConversation }>(
+            `/api/dms/${route.parent_id}`,
+          );
           upsertDirectConversation(data.conversation);
         }
       }
-      return serial === routeApplySerial && directConversations.some((conversation) => conversation.id === route.parent_id);
+      return (
+        serial === routeApplySerial &&
+        directConversations.some((conversation) => conversation.id === route.parent_id)
+      );
     }
     return true;
   }
 
-  async function resolveRouteTarget(workspaceID: string, targetID: string): Promise<RouteTarget | null> {
+  async function resolveRouteTarget(
+    workspaceID: string,
+    targetID: string,
+  ): Promise<RouteTarget | null> {
     try {
       const data = await api<{ route: RouteTarget }>(
         `/api/routes/${encodeURIComponent(workspaceID)}/${encodeURIComponent(targetID)}`,
@@ -968,7 +1092,8 @@
       selectedDirectID = "";
       rememberLastChannel(route.workspace_id, parentChannelID);
     } else if (parentDirectID) {
-      if (!directConversations.some((conversation) => conversation.id === parentDirectID)) return false;
+      if (!directConversations.some((conversation) => conversation.id === parentDirectID))
+        return false;
       selectedDirectID = parentDirectID;
       selectedChannelID = "";
     } else {
@@ -980,7 +1105,8 @@
     pinnedPanelOpen = false;
     activeComposerContext = "thread";
     mobileNavOpen = false;
-    if (!await selectThread(route.target_id, undefined, () => serial === routeApplySerial)) return false;
+    if (!(await selectThread(route.target_id, undefined, () => serial === routeApplySerial)))
+      return false;
     const selection = thread.selection;
     if (parentChannelID) await loadPinnedMessages();
     if (!thread.isCurrent(selection) || serial !== routeApplySerial) return false;
@@ -1033,13 +1159,16 @@
     const workspaceID = selectedWorkspaceID;
     const routeSerial = routeApplySerial;
     const request = ++createActionSerial;
-    const isCurrent = () => request === createActionSerial && routeSerial === routeApplySerial && workspaceID === selectedWorkspaceID;
+    const isCurrent = () =>
+      request === createActionSerial &&
+      routeSerial === routeApplySerial &&
+      workspaceID === selectedWorkspaceID;
     createPending = "workspace";
     workspaceCreateError = "";
     try {
       const data = await api<{ workspace: Workspace }>("/api/workspaces", {
         method: "POST",
-        body: JSON.stringify({ name: workspaceName })
+        body: JSON.stringify({ name: workspaceName }),
       });
       // A committed create remains discoverable after its form loses ownership.
       if (!workspaces.some((workspace) => workspace.id === data.workspace.id)) {
@@ -1097,13 +1226,22 @@
     pinnedMessages = [];
     selectedImage = null;
     closeArtifactViewer();
-    commitMessageWindow("", { messages: [], oldest_seq: 0, newest_seq: 0, has_older: false, has_newer: false }, "replace");
+    commitMessageWindow(
+      "",
+      { messages: [], oldest_seq: 0, newest_seq: 0, has_older: false, has_newer: false },
+      "replace",
+    );
     return true;
   }
 
   async function retireChannel(channelID: string) {
     const known = knownChannelIDs.get(selectedWorkspaceID)?.delete(channelID);
-    if (!known && !channels.some((channel) => channel.id === channelID) && selectedChannelID !== channelID) return;
+    if (
+      !known &&
+      !channels.some((channel) => channel.id === channelID) &&
+      selectedChannelID !== channelID
+    )
+      return;
     channelsLoadSerial += 1;
     channels = channels.filter((channel) => channel.id !== channelID);
     if (discardChannelState(channelID)) {
@@ -1111,7 +1249,11 @@
     }
   }
 
-  async function loadChannels(loadInitialMessages = true, selectFallback = true, resetSidePanel = true) {
+  async function loadChannels(
+    loadInitialMessages = true,
+    selectFallback = true,
+    resetSidePanel = true,
+  ) {
     const workspaceID = selectedWorkspaceID;
     if (!workspaceID) return;
     const serial = ++channelsLoadSerial;
@@ -1201,12 +1343,18 @@
 
   async function loadModerationMembers(workspaceID = selectedWorkspaceID) {
     const serial = ++moderationMembersLoadSerial;
-    if (!workspaceID || workspaceID !== selectedWorkspaceID || (currentWorkspaceRole !== "owner" && currentWorkspaceRole !== "moderator")) {
+    if (
+      !workspaceID ||
+      workspaceID !== selectedWorkspaceID ||
+      (currentWorkspaceRole !== "owner" && currentWorkspaceRole !== "moderator")
+    ) {
       if (serial === moderationMembersLoadSerial) moderationMembers = [];
       return;
     }
     try {
-      const data = await api<{ members: MemberModeration[] }>(`/api/workspaces/${workspaceID}/moderation/members`);
+      const data = await api<{ members: MemberModeration[] }>(
+        `/api/workspaces/${workspaceID}/moderation/members`,
+      );
       if (serial !== moderationMembersLoadSerial || workspaceID !== selectedWorkspaceID) return;
       moderationMembers = data.members;
     } catch {
@@ -1227,11 +1375,19 @@
       return;
     }
     try {
-      const members = await listAllWorkspaceMembers({ workspaceID, limit: 100, signal: controller.signal });
+      const members = await listAllWorkspaceMembers({
+        workspaceID,
+        limit: 100,
+        signal: controller.signal,
+      });
       if (serial !== workspaceMembersLoadSerial || workspaceID !== selectedWorkspaceID) return;
       workspaceMemberUsers = members.map((member) => member.user);
     } catch (error) {
-      if (!controller.signal.aborted && serial === workspaceMembersLoadSerial && workspaceID === selectedWorkspaceID) {
+      if (
+        !controller.signal.aborted &&
+        serial === workspaceMembersLoadSerial &&
+        workspaceID === selectedWorkspaceID
+      ) {
         workspaceMemberUsers = [];
         workspaceMembersError = memberLoadErrorMessage(error);
       }
@@ -1245,7 +1401,9 @@
       return;
     }
     try {
-      const data = await api<{ slash_commands: SlashCommand[] }>(`/api/workspaces/${workspaceID}/slash-commands`);
+      const data = await api<{ slash_commands: SlashCommand[] }>(
+        `/api/workspaces/${workspaceID}/slash-commands`,
+      );
       if (serial !== slashCommandsLoadSerial || workspaceID !== selectedWorkspaceID) return;
       slashCommands = data.slash_commands;
     } catch {
@@ -1255,10 +1413,7 @@
     }
   }
 
-  async function loadBotCommands(
-    workspaceID = selectedWorkspaceID,
-    propagateError = false,
-  ) {
+  async function loadBotCommands(workspaceID = selectedWorkspaceID, propagateError = false) {
     const serial = ++botCommandsLoadSerial;
     if (!workspaceID) {
       botCommands = [];
@@ -1282,10 +1437,13 @@
 
   async function updateMemberModeration(userID: string, body: Record<string, unknown>) {
     if (!selectedWorkspaceID) return;
-    const data = await api<{ member: MemberModeration }>(`/api/workspaces/${selectedWorkspaceID}/moderation/members/${userID}`, {
-      method: "PATCH",
-      body: JSON.stringify(body),
-    });
+    const data = await api<{ member: MemberModeration }>(
+      `/api/workspaces/${selectedWorkspaceID}/moderation/members/${userID}`,
+      {
+        method: "PATCH",
+        body: JSON.stringify(body),
+      },
+    );
     moderationMembers = [
       ...moderationMembers.filter((member) => member.user.id !== userID),
       data.member,
@@ -1298,15 +1456,21 @@
     const workspaceID = selectedWorkspaceID;
     const routeSerial = routeApplySerial;
     const request = ++createActionSerial;
-    const isCurrent = () => request === createActionSerial && routeSerial === routeApplySerial && workspaceID === selectedWorkspaceID;
+    const isCurrent = () =>
+      request === createActionSerial &&
+      routeSerial === routeApplySerial &&
+      workspaceID === selectedWorkspaceID;
     createPending = "channel";
     channelCreateError = "";
     try {
       const data = await api<{ channel: Channel }>(`/api/workspaces/${workspaceID}/channels`, {
         method: "POST",
-        body: JSON.stringify({ name: channelName, kind: "public" })
+        body: JSON.stringify({ name: channelName, kind: "public" }),
       });
-      if (workspaceID === selectedWorkspaceID && !channels.some((channel) => channel.id === data.channel.id)) {
+      if (
+        workspaceID === selectedWorkspaceID &&
+        !channels.some((channel) => channel.id === data.channel.id)
+      ) {
         knownChannelIDs.get(workspaceID)?.add(data.channel.id);
         channels = [...channels, data.channel];
       }
@@ -1343,11 +1507,16 @@
       const data = await api<{ preference: ChannelNotificationPreference }>(
         `/api/channels/${channelID}/notification-settings`,
       );
-      if (serial !== channelNotifLoadSerial || channelID !== selectedChannelID || selectedDirectID) return;
+      if (serial !== channelNotifLoadSerial || channelID !== selectedChannelID || selectedDirectID)
+        return;
       rememberChannelNotifPreference(channelID, data.preference);
       channelNotifPreference = data.preference;
     } catch {
-      if (serial === channelNotifLoadSerial && channelID === selectedChannelID && !selectedDirectID) {
+      if (
+        serial === channelNotifLoadSerial &&
+        channelID === selectedChannelID &&
+        !selectedDirectID
+      ) {
         const fallback = lastKnownChannelNotifPreference(channelID) || "all";
         rememberChannelNotifPreference(channelID, fallback);
         channelNotifPreference = fallback;
@@ -1374,7 +1543,11 @@
       if (channelNotifPreferences.get(channelID) === next) {
         rememberChannelNotifPreference(channelID, current);
       }
-      if (serial === channelNotifLoadSerial && channelID === selectedChannelID && !selectedDirectID) {
+      if (
+        serial === channelNotifLoadSerial &&
+        channelID === selectedChannelID &&
+        !selectedDirectID
+      ) {
         channelNotifPreference = current;
       }
     } finally {
@@ -1392,28 +1565,49 @@
     return () => activeMessageScopeKey() === scopeKey;
   }
 
-  async function replaceMessageWindow(query: string, direction: MessageWindowDirection = "replace", isCurrent = beginMessageLoad()) {
+  async function replaceMessageWindow(
+    query: string,
+    direction: MessageWindowDirection = "replace",
+    isCurrent = beginMessageLoad(),
+  ) {
     const targetKey = currentConversationKey();
     if (targetKey !== viewKey) messagesLoading = true;
     try {
       if (!targetKey) {
-        if (isCurrent()) commitMessageWindow("", { messages: [], oldest_seq: 0, newest_seq: 0, has_older: false, has_newer: false }, direction);
+        if (isCurrent())
+          commitMessageWindow(
+            "",
+            { messages: [], oldest_seq: 0, newest_seq: 0, has_older: false, has_newer: false },
+            direction,
+          );
         return;
       }
-      await messageRequests.run(() => api<MessagePage>(messagePagePath(query)), (data) => {
-        let window = data;
-        const previous = messageWindows.get(targetKey);
-        // A latest snapshot predating the current tail cannot erase newer confirmed rows.
-        if (!window.has_newer && previous && previous.newest_seq > window.newest_seq) {
-          window = previous.oldest_seq > window.newest_seq ? previous : {
-            ...window,
-            messages: mergeMessageWindows(window.messages, previous.messages.filter((message) => messageSeq(message) > window.newest_seq)),
-            newest_seq: previous.newest_seq,
-            has_newer: previous.has_newer,
-          };
-        }
-        commitMessageWindow(targetKey, window, direction);
-      }, isCurrent);
+      await messageRequests.run(
+        () => api<MessagePage>(messagePagePath(query)),
+        (data) => {
+          let window = data;
+          const previous = messageWindows.get(targetKey);
+          // A latest snapshot predating the current tail cannot erase newer confirmed rows.
+          if (!window.has_newer && previous && previous.newest_seq > window.newest_seq) {
+            window =
+              previous.oldest_seq > window.newest_seq
+                ? previous
+                : {
+                    ...window,
+                    messages: mergeMessageWindows(
+                      window.messages,
+                      previous.messages.filter(
+                        (message) => messageSeq(message) > window.newest_seq,
+                      ),
+                    ),
+                    newest_seq: previous.newest_seq,
+                    has_newer: previous.has_newer,
+                  };
+          }
+          commitMessageWindow(targetKey, window, direction);
+        },
+        isCurrent,
+      );
     } catch (error) {
       if (isCurrent()) throw error;
     } finally {
@@ -1444,7 +1638,11 @@
     return `limit=${INITIAL_MESSAGE_LIMIT}`;
   }
 
-  function activeConversationUnreadState(): { unread_count?: number; last_read_seq?: number; last_seq?: number } {
+  function activeConversationUnreadState(): {
+    unread_count?: number;
+    last_read_seq?: number;
+    last_seq?: number;
+  } {
     if (selectedDirectID) {
       return directConversations.find((conversation) => conversation.id === selectedDirectID) || {};
     }
@@ -1479,10 +1677,7 @@
     try {
       await loadLatestMessages();
     } catch (error) {
-      if (
-        currentConversationKey() !== conversationKey ||
-        topicFilterGeneration !== generation
-      ) {
+      if (currentConversationKey() !== conversationKey || topicFilterGeneration !== generation) {
         return;
       }
       updateActiveTopicFilter(previousTopicID);
@@ -1538,7 +1733,7 @@
     direction: MessageWindowDirection,
   ) {
     const confirmed = outgoingForView(key)
-      .flatMap((outgoing) => outgoing.receipt ? [outgoing.receipt] : [])
+      .flatMap((outgoing) => (outgoing.receipt ? [outgoing.receipt] : []))
       .sort((a, b) => messageSeq(a) - messageSeq(b));
     let newestSeq = messageSeq(window.messages.at(-1));
     // Receipts extend a fetched live interval only when they prove the next sequence.
@@ -1551,12 +1746,14 @@
         }
       }
     }
-    if (confirmed.some((message) => messageSeq(message) > newestSeq)) window = { ...window, has_newer: true };
+    if (confirmed.some((message) => messageSeq(message) > newestSeq))
+      window = { ...window, has_newer: true };
     const trimmedMessages = trimMessageWindow(key, window.messages, direction);
     const firstSeq = trimmedMessages[0]?.channel_seq || 0;
     const lastSeq = trimmedMessages[trimmedMessages.length - 1]?.channel_seq || 0;
     const droppedOlder = firstSeq > (window.messages[0]?.channel_seq || firstSeq);
-    const droppedNewer = lastSeq < (window.messages[window.messages.length - 1]?.channel_seq || lastSeq);
+    const droppedNewer =
+      lastSeq < (window.messages[window.messages.length - 1]?.channel_seq || lastSeq);
     const nextWindow: MessagePage = {
       messages: trimmedMessages,
       oldest_seq: firstSeq,
@@ -1667,14 +1864,21 @@
     if (thread.root && belongsToView(thread.root, key)) ids.add(thread.root.id);
     if (replyTarget && belongsToView(replyTarget, key)) ids.add(replyTarget.id);
     for (const message of messages) {
-      if ((message.status === "pending" || message.status === "failed") && belongsToView(message, key)) {
+      if (
+        (message.status === "pending" || message.status === "failed") &&
+        belongsToView(message, key)
+      ) {
         ids.add(message.id);
       }
     }
     return ids;
   }
 
-  function trimMessageWindow(key: string, list: Message[], direction: MessageWindowDirection): Message[] {
+  function trimMessageWindow(
+    key: string,
+    list: Message[],
+    direction: MessageWindowDirection,
+  ): Message[] {
     return trimMessageWindowMessages(list, direction, protectedMessageIDs(key));
   }
 
@@ -1703,27 +1907,44 @@
       pendingOlderPageIntent = true;
       return;
     }
-    if (!key || !window?.has_older || window.oldest_seq <= 0 || loadingMessagePages.has(loadKey)) return;
+    if (!key || !window?.has_older || window.oldest_seq <= 0 || loadingMessagePages.has(loadKey))
+      return;
     loadingMessagePages.add(loadKey);
     pendingOlderPageIntent = false;
     setHistoryEdgeState("older", "loading");
     captureScrollMemory();
     let committed = false;
     try {
-      await messageRequests.run(() => api<MessagePage>(messagePagePath(`before_seq=${encodeURIComponent(String(window.oldest_seq))}&limit=${PAGE_MESSAGE_LIMIT}`)), (data) => {
-        const currentWindow = messageWindows.get(key);
-        if (!currentWindow) return;
-        commitMessageWindow(key, {
-          ...currentWindow,
-          messages: mergeMessageWindows(data.messages, currentWindow.messages),
-          has_older: data.has_older,
-        }, "prepend");
-        committed = true;
-        setHistoryEdgeState("older", "settling");
-      }, () => activeMessageScopeKey() === scopeKey);
+      await messageRequests.run(
+        () =>
+          api<MessagePage>(
+            messagePagePath(
+              `before_seq=${encodeURIComponent(String(window.oldest_seq))}&limit=${PAGE_MESSAGE_LIMIT}`,
+            ),
+          ),
+        (data) => {
+          const currentWindow = messageWindows.get(key);
+          if (!currentWindow) return;
+          commitMessageWindow(
+            key,
+            {
+              ...currentWindow,
+              messages: mergeMessageWindows(data.messages, currentWindow.messages),
+              has_older: data.has_older,
+            },
+            "prepend",
+          );
+          committed = true;
+          setHistoryEdgeState("older", "settling");
+        },
+        () => activeMessageScopeKey() === scopeKey,
+      );
     } catch (error) {
       if (activeMessageScopeKey() === scopeKey) {
-        composerNotice = { kind: "error", text: readableAPIError(error, "Could not load older messages") };
+        composerNotice = {
+          kind: "error",
+          text: readableAPIError(error, "Could not load older messages"),
+        };
       }
     } finally {
       loadingMessagePages.delete(loadKey);
@@ -1750,13 +1971,25 @@
     setHistoryEdgeState("newer", "loading");
     let committed = false;
     try {
-      await messageRequests.run(() => api<MessagePage>(messagePagePath(`after_seq=${encodeURIComponent(String(window.newest_seq))}&limit=${PAGE_MESSAGE_LIMIT}`)), (data) => {
-        committed = appendMessagePage(key, data, window.newest_seq);
-        if (committed) setHistoryEdgeState("newer", "settling");
-      }, () => activeMessageScopeKey() === scopeKey);
+      await messageRequests.run(
+        () =>
+          api<MessagePage>(
+            messagePagePath(
+              `after_seq=${encodeURIComponent(String(window.newest_seq))}&limit=${PAGE_MESSAGE_LIMIT}`,
+            ),
+          ),
+        (data) => {
+          committed = appendMessagePage(key, data, window.newest_seq);
+          if (committed) setHistoryEdgeState("newer", "settling");
+        },
+        () => activeMessageScopeKey() === scopeKey,
+      );
     } catch (error) {
       if (activeMessageScopeKey() === scopeKey) {
-        composerNotice = { kind: "error", text: readableAPIError(error, "Could not load newer messages") };
+        composerNotice = {
+          kind: "error",
+          text: readableAPIError(error, "Could not load newer messages"),
+        };
       }
     } finally {
       loadingMessagePages.delete(loadKey);
@@ -1776,10 +2009,15 @@
       return;
     }
     await messageRequests.run(
-      () => api<MessagePage>(messagePagePath(
-        `after_seq=${encodeURIComponent(String(window.newest_seq))}&limit=${PAGE_MESSAGE_LIMIT}`,
-      )),
-      (data) => { appendMessagePage(targetKey, data, window.newest_seq); },
+      () =>
+        api<MessagePage>(
+          messagePagePath(
+            `after_seq=${encodeURIComponent(String(window.newest_seq))}&limit=${PAGE_MESSAGE_LIMIT}`,
+          ),
+        ),
+      (data) => {
+        appendMessagePage(targetKey, data, window.newest_seq);
+      },
       () => isCurrent() && activeMessageScopeKey() === scopeKey,
     );
   }
@@ -1874,7 +2112,10 @@
         : c,
     );
     try {
-      await api(`/api/channels/${channelID}/read`, { method: "POST", body: JSON.stringify({ seq }) });
+      await api(`/api/channels/${channelID}/read`, {
+        method: "POST",
+        body: JSON.stringify({ seq }),
+      });
     } catch {
       // Ignore — channel may be archived/inaccessible.
     }
@@ -1898,7 +2139,10 @@
         : c,
     );
     try {
-      await api(`/api/dms/${conversationID}/read`, { method: "POST", body: JSON.stringify({ seq }) });
+      await api(`/api/dms/${conversationID}/read`, {
+        method: "POST",
+        body: JSON.stringify({ seq }),
+      });
     } catch {
       // Ignore.
     }
@@ -2001,7 +2245,11 @@
     return dm && unreadCountForKey(key, dm) > 0 ? dm.last_read_seq || 0 : -1;
   }
 
-  function firstUnreadMessageForKey(key: string, list: Message[], lastReadSeq: number): Message | null {
+  function firstUnreadMessageForKey(
+    key: string,
+    list: Message[],
+    lastReadSeq: number,
+  ): Message | null {
     for (const message of list) {
       if (!belongsToView(message, key)) continue;
       if (message.parent_message_id) continue;
@@ -2052,12 +2300,16 @@
   function messageEventScope(event: RealtimeEvent): { channelID: string; dmID: string } {
     const payload = event.payload as Record<string, unknown>;
     return {
-      channelID: event.channel_id || (typeof payload.channel_id === "string" ? payload.channel_id : ""),
-      dmID: typeof payload.direct_conversation_id === "string" ? payload.direct_conversation_id : "",
+      channelID:
+        event.channel_id || (typeof payload.channel_id === "string" ? payload.channel_id : ""),
+      dmID:
+        typeof payload.direct_conversation_id === "string" ? payload.direct_conversation_id : "",
     };
   }
 
-  async function notificationPreferenceForChannel(channelID: string): Promise<ChannelNotificationPreference | null> {
+  async function notificationPreferenceForChannel(
+    channelID: string,
+  ): Promise<ChannelNotificationPreference | null> {
     try {
       const data = await api<{ preference: ChannelNotificationPreference }>(
         `/api/channels/${channelID}/notification-settings`,
@@ -2074,7 +2326,9 @@
   }
 
   function channelNotifStorageKey(channelID: string): string {
-    return user?.id && channelID ? `${CHANNEL_NOTIFICATION_STORAGE_PREFIX}${user.id}:${channelID}` : "";
+    return user?.id && channelID
+      ? `${CHANNEL_NOTIFICATION_STORAGE_PREFIX}${user.id}:${channelID}`
+      : "";
   }
 
   function storedChannelNotifPreference(channelID: string): ChannelNotificationPreference | null {
@@ -2088,7 +2342,9 @@
     }
   }
 
-  function lastKnownChannelNotifPreference(channelID: string): ChannelNotificationPreference | null {
+  function lastKnownChannelNotifPreference(
+    channelID: string,
+  ): ChannelNotificationPreference | null {
     return channelNotifPreferences.get(channelID) || storedChannelNotifPreference(channelID);
   }
 
@@ -2200,14 +2456,21 @@
 
   async function loadUnknownDirectConversationFromEvent(event: RealtimeEvent): Promise<boolean> {
     const payload = event.payload as Record<string, unknown>;
-    const dmID = typeof payload.direct_conversation_id === "string" ? payload.direct_conversation_id : "";
+    const dmID =
+      typeof payload.direct_conversation_id === "string" ? payload.direct_conversation_id : "";
     if (!dmID || directConversations.some((conversation) => conversation.id === dmID)) return false;
     await loadDirectConversations();
     return directConversations.some((conversation) => conversation.id === dmID);
   }
 
-  function unreadStateForKey(key: string): { unread_count?: number; last_read_seq?: number; last_seq?: number } {
-    return channels.find((c) => c.id === key) || directConversations.find((c) => c.id === key) || {};
+  function unreadStateForKey(key: string): {
+    unread_count?: number;
+    last_read_seq?: number;
+    last_seq?: number;
+  } {
+    return (
+      channels.find((c) => c.id === key) || directConversations.find((c) => c.id === key) || {}
+    );
   }
 
   function unreadBoundaryLoadedForKey(
@@ -2251,8 +2514,12 @@
     const switchingView = key !== viewKey;
     // Unfetched sends overlay the canonical window without changing its page cursors.
     for (const [nonce, outgoing] of outgoingMessages) {
-      if (!outgoing.message.status && (outgoing.draft.viewKey !== key ||
-        (activeTopicFilterID && outgoing.draft.topicID !== activeTopicFilterID))) outgoingMessages.delete(nonce);
+      if (
+        !outgoing.message.status &&
+        (outgoing.draft.viewKey !== key ||
+          (activeTopicFilterID && outgoing.draft.topicID !== activeTopicFilterID))
+      )
+        outgoingMessages.delete(nonce);
     }
     const localOptimistic = outgoingForView(key).map((outgoing) => outgoing.message);
     const localByID = new Map(localOptimistic.map((m) => [m.id, m]));
@@ -2261,7 +2528,12 @@
     const merged = msgs.map((m) => {
       const local = localByID.get(m.id) || (m.nonce ? localByNonce.get(m.nonce) : undefined);
       if (!local) return m;
-      if (!local.status && (local.attachments || []).every((attachment) => m.attachments?.some((fresh) => fresh.id === attachment.id))) {
+      if (
+        !local.status &&
+        (local.attachments || []).every((attachment) =>
+          m.attachments?.some((fresh) => fresh.id === attachment.id),
+        )
+      ) {
         outgoingMessages.delete(local.nonce!);
       }
       return {
@@ -2274,11 +2546,11 @@
     const knownIDs = new Set(merged.map((m) => m.id));
     const knownNonces = new Set(merged.map((m) => m.nonce).filter(Boolean));
     const preserve = localOptimistic.filter(
-      (m) =>
-        !knownIDs.has(m.id) &&
-        !(m.nonce && knownNonces.has(m.nonce)),
+      (m) => !knownIDs.has(m.id) && !(m.nonce && knownNonces.has(m.nonce)),
     );
-    messages = [...merged, ...preserve].sort((a, b) => (a.channel_seq || Infinity) - (b.channel_seq || Infinity));
+    messages = [...merged, ...preserve].sort(
+      (a, b) => (a.channel_seq || Infinity) - (b.channel_seq || Infinity),
+    );
     editController.reconcile(key, messages);
     viewKey = key;
     rememberUnreadMarkerForMessages(key, messages);
@@ -2304,7 +2576,11 @@
       for (const outgoing of outgoingMessages.values()) {
         const local = outgoing.message;
         // Server metadata cannot complete or discard an in-flight send or attachment.
-        outgoing.message = { ...update(local), status: local.status, attachments: local.attachments };
+        outgoing.message = {
+          ...update(local),
+          status: local.status,
+          attachments: local.attachments,
+        };
         if (outgoing.receipt) outgoing.receipt = update(outgoing.receipt);
       }
     }
@@ -2328,7 +2604,9 @@
   }
 
   function isAtLiveEdge(): boolean {
-    return messageList?.isFollowing() || messageList?.isNearBottom(LIVE_EDGE_TOLERANCE_PX) !== false;
+    return (
+      messageList?.isFollowing() || messageList?.isNearBottom(LIVE_EDGE_TOLERANCE_PX) !== false
+    );
   }
 
   async function jumpToLiveChat(revealSentMessage = false) {
@@ -2342,7 +2620,10 @@
       await scrollMessagesToBottom(isCurrent);
     } catch (error) {
       if (isCurrent()) {
-        composerNotice = { kind: "error", text: readableAPIError(error, "Could not jump to latest messages") };
+        composerNotice = {
+          kind: "error",
+          text: readableAPIError(error, "Could not jump to latest messages"),
+        };
         // The send receipt is confirmed even when missing history cannot reload.
         if (revealSentMessage) await scrollMessagesToBottom(isCurrent);
       }
@@ -2368,7 +2649,11 @@
     receipt?: Message;
   };
 
-  function buildOptimisticMessage(nonce: string, draft: OutgoingDraft, id = `tmp_${nonce}`): Message {
+  function buildOptimisticMessage(
+    nonce: string,
+    draft: OutgoingDraft,
+    id = `tmp_${nonce}`,
+  ): Message {
     const now = new Date().toISOString();
     return {
       id,
@@ -2479,7 +2764,8 @@
       }
       composerNotice = {
         kind: "error",
-        text: err instanceof APIError && err.message ? messageFromAPIError(err) : `${command} failed`,
+        text:
+          err instanceof APIError && err.message ? messageFromAPIError(err) : `${command} failed`,
       };
       // Give the draft back so the invocation isn't lost.
       if (!messageBody.trim()) {
@@ -2501,7 +2787,8 @@
 
   function outgoingForView(viewKey: string): OutgoingMessage[] {
     return [...outgoingMessages.values()].filter(
-      ({ draft }) => draft.viewKey === viewKey &&
+      ({ draft }) =>
+        draft.viewKey === viewKey &&
         (!activeTopicFilterID || draft.topicID === activeTopicFilterID),
     );
   }
@@ -2520,7 +2807,8 @@
       activeTopicFilterID === draft.topicFilterID &&
       topicFilterGeneration === draft.topicFilterGeneration;
     if (
-      isCurrent() && originalFilterStillActive &&
+      isCurrent() &&
+      originalFilterStillActive &&
       activeTopicFilterID &&
       draft.topicID !== activeTopicFilterID
     ) {
@@ -2554,9 +2842,14 @@
     await scrollMessagesToBottom(isCurrent);
   }
 
-  async function dispatchDraft(draft: OutgoingDraft, existingNonce?: string, existingMessageID?: string) {
+  async function dispatchDraft(
+    draft: OutgoingDraft,
+    existingNonce?: string,
+    existingMessageID?: string,
+  ) {
     const revealGeneration = messageLoadGeneration;
-    const isCurrent = () => messageLoadGeneration === revealGeneration && currentConversationKey() === draft.viewKey;
+    const isCurrent = () =>
+      messageLoadGeneration === revealGeneration && currentConversationKey() === draft.viewKey;
     const nonce = existingNonce ?? newNonce();
     const tmpID = `tmp_${nonce}`;
     const localID = existingMessageID ?? tmpID;
@@ -2564,7 +2857,11 @@
     const shouldRevealSentMessage =
       !existingNonce && currentConversationKey() === draft.viewKey && matchesTopicFilter;
     const placeholder = buildOptimisticMessage(nonce, draft, localID);
-    const outgoing: OutgoingMessage = { draft, message: placeholder, receipt: outgoingMessages.get(nonce)?.receipt };
+    const outgoing: OutgoingMessage = {
+      draft,
+      message: placeholder,
+      receipt: outgoingMessages.get(nonce)?.receipt,
+    };
     outgoingMessages.set(nonce, outgoing);
     if (currentConversationKey() === draft.viewKey && matchesTopicFilter) {
       updateActiveMessages();
@@ -2578,12 +2875,19 @@
     if (draft.topicID) payload.topic_id = draft.topicID;
     if (draft.upload) payload.upload_id = draft.upload.id;
     try {
-      let message = outgoing.receipt || (await api<{ message: Message }>(path, {
-        method: "POST",
-        body: JSON.stringify(payload),
-      })).message;
+      let message =
+        outgoing.receipt ||
+        (
+          await api<{ message: Message }>(path, {
+            method: "POST",
+            body: JSON.stringify(payload),
+          })
+        ).message;
       outgoing.receipt = message;
-      if (draft.upload && !message.attachments?.some((attachment) => attachment.id === draft.upload?.id)) {
+      if (
+        draft.upload &&
+        !message.attachments?.some((attachment) => attachment.id === draft.upload?.id)
+      ) {
         try {
           await api(`/api/messages/${message.id}/attachments`, {
             method: "POST",
@@ -2645,7 +2949,8 @@
 
   async function revealEditSession(scope: string, session: MessageEditSession) {
     let selection = thread.selection;
-    const current = () => scope === activeConversationKey &&
+    const current = () =>
+      scope === activeConversationKey &&
       editController.session(scope)?.generation === session.generation &&
       (session.surface !== "thread" || thread.selection === selection);
     if (!current()) return;
@@ -2656,9 +2961,9 @@
         pinnedPanelOpen = false;
         thread.select(session.threadRootID);
         selection = thread.selection;
-        if (!await selectThread(session.threadRootID, undefined, current)) return;
+        if (!(await selectThread(session.threadRootID, undefined, current))) return;
       }
-      if (!await thread.revealEdit(session, current)) return;
+      if (!(await thread.revealEdit(session, current))) return;
       if (!current()) return;
       if (thread.root?.route_id) await navigateToApp(selectedWorkspaceID, thread.root.id);
     } else {
@@ -2669,9 +2974,11 @@
       await tick();
       await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
       if (!current()) return;
-      const editor = document.querySelector(
-        session.surface === "timeline" ? "main.timeline" : '[aria-label="Thread pane"]',
-      )?.querySelector(`[data-message-id="${CSS.escape(session.messageID)}"]`)
+      const editor = document
+        .querySelector(
+          session.surface === "timeline" ? "main.timeline" : '[aria-label="Thread pane"]',
+        )
+        ?.querySelector(`[data-message-id="${CSS.escape(session.messageID)}"]`)
         ?.querySelector<HTMLTextAreaElement>('textarea[aria-label="Edit message"]');
       if (!editor) continue;
       editor.focus({ preventScroll: true });
@@ -2699,7 +3006,9 @@
     deletingMessageIDs = new Set([...deletingMessageIDs, message.id]);
     deleteMessageError = "";
     try {
-      const data = await api<{ message: Message }>(`/api/messages/${message.id}`, { method: "DELETE" });
+      const data = await api<{ message: Message }>(`/api/messages/${message.id}`, {
+        method: "DELETE",
+      });
       const deleted = data.message;
       editController.cancelMessage(currentConversationKey(), deleted.id);
       updateActiveMessage(deleted);
@@ -2722,18 +3031,29 @@
     resetSearch();
     await navigateToApp(workspaceID, message.channel_id);
     await applyRoute(routeWorkspaceIDFor(workspaceID), routeTargetIDFor(message.channel_id));
-    if (workspaceID !== selectedWorkspaceID || userID !== user?.id || currentConversationKey() !== message.channel_id) return;
+    if (
+      workspaceID !== selectedWorkspaceID ||
+      userID !== user?.id ||
+      currentConversationKey() !== message.channel_id
+    )
+      return;
     const serial = routeApplySerial;
-    const isCurrent = () => serial === routeApplySerial && workspaceID === selectedWorkspaceID && userID === user?.id;
+    const isCurrent = () =>
+      serial === routeApplySerial && workspaceID === selectedWorkspaceID && userID === user?.id;
     if (scope === "thread" || message.parent_message_id) {
       const rootID = message.thread_root_id || message.id;
-      if (!await selectThread(rootID, undefined, isCurrent)) throw new Error("Could not open saved thread");
+      if (!(await selectThread(rootID, undefined, isCurrent)))
+        throw new Error("Could not open saved thread");
       if (!isCurrent()) return;
       await navigateToApp(workspaceID, rootID);
       await tick();
       await routeApplication;
-      if (thread.root?.id !== rootID || workspaceID !== selectedWorkspaceID || userID !== user?.id) return;
-      if (scope === "message" && !await thread.target({ messageID: message.id, threadSeq: message.thread_seq })) {
+      if (thread.root?.id !== rootID || workspaceID !== selectedWorkspaceID || userID !== user?.id)
+        return;
+      if (
+        scope === "message" &&
+        !(await thread.target({ messageID: message.id, threadSeq: message.thread_seq }))
+      ) {
         throw new Error("Could not locate saved reply");
       }
       return;
@@ -2779,16 +3099,23 @@
   }
 
   async function refreshThreadSummary(messageID: string) {
-    await messageRequests.run(() => api<ThreadPage>(`/api/messages/${messageID}/thread?latest=true&limit=1`), (data) => {
-      const root = { ...data.root, thread_state: data.thread_state };
-      reactionController.seedMessages([root]);
-      updateActiveMessage(root);
-    });
+    await messageRequests.run(
+      () => api<ThreadPage>(`/api/messages/${messageID}/thread?latest=true&limit=1`),
+      (data) => {
+        const root = { ...data.root, thread_state: data.thread_state };
+        reactionController.seedMessages([root]);
+        updateActiveMessage(root);
+      },
+    );
   }
 
   async function refreshActiveMessage(messageID: string, isCurrent: () => boolean) {
     if (!messages.some((message) => message.id === messageID) && !messageRequests.pending) return;
-    await messageRequests.run(() => api<{ message: Message }>(`/api/messages/${messageID}`), (data) => updateActiveMessage(data.message), isCurrent);
+    await messageRequests.run(
+      () => api<{ message: Message }>(`/api/messages/${messageID}`),
+      (data) => updateActiveMessage(data.message),
+      isCurrent,
+    );
   }
 
   function shouldRefreshThreadSummary(rootID: string, event: RealtimeEvent): boolean {
@@ -2820,7 +3147,14 @@
   }
 
   function isModalOpen(): boolean {
-    return pendingDeleteMessage !== null || selectedImage !== null || settingsModalOpen || channelSettingsOpen || showCreateChannel || showCreateDirect;
+    return (
+      pendingDeleteMessage !== null ||
+      selectedImage !== null ||
+      settingsModalOpen ||
+      channelSettingsOpen ||
+      showCreateChannel ||
+      showCreateDirect
+    );
   }
 
   function activeComposerTarget(): HTMLTextAreaElement | null {
@@ -2910,7 +3244,12 @@
               directConversationID: "",
               label: `#${channelDisplayTitle(selectedChannel)}`,
             }
-          : { workspaceID: selectedWorkspaceID, channelID: "", directConversationID: "", label: "" };
+          : {
+              workspaceID: selectedWorkspaceID,
+              channelID: "",
+              directConversationID: "",
+              label: "",
+            };
     searchThreadDetour = false;
     searchReturnScrollTop = 0;
     const session: SearchSession = {
@@ -2930,7 +3269,12 @@
         `/api/search?${searchPageParams(session).toString()}`,
       );
       if (requestID !== searchRequestID) return;
-      searchSession = { ...session, results: data.results, nextCursor: data.next_cursor, state: "ready" };
+      searchSession = {
+        ...session,
+        results: data.results,
+        nextCursor: data.next_cursor,
+        state: "ready",
+      };
     } catch (error) {
       if (requestID !== searchRequestID) return;
       searchSession = {
@@ -2942,8 +3286,12 @@
   }
 
   function searchPageParams(session: SearchSession, cursor = ""): URLSearchParams {
-    const params = new URLSearchParams({ workspace_id: session.scope.workspaceID, q: session.query });
-    if (session.scope.directConversationID) params.set("direct_conversation_id", session.scope.directConversationID);
+    const params = new URLSearchParams({
+      workspace_id: session.scope.workspaceID,
+      q: session.query,
+    });
+    if (session.scope.directConversationID)
+      params.set("direct_conversation_id", session.scope.directConversationID);
     else if (session.scope.channelID) params.set("channel_id", session.scope.channelID);
     if (cursor) params.set("cursor", cursor);
     return params;
@@ -2962,7 +3310,10 @@
       const seen = new Set(searchSession.results.map((result) => result.id));
       searchSession = {
         ...searchSession,
-        results: [...searchSession.results, ...data.results.filter((result) => !seen.has(result.id))],
+        results: [
+          ...searchSession.results,
+          ...data.results.filter((result) => !seen.has(result.id)),
+        ],
         nextCursor: data.next_cursor,
         loadingMore: false,
       };
@@ -2987,7 +3338,9 @@
   function searchResultContext(result: SearchResult): string {
     if (result.channel_name) return `#${result.channel_name}`;
     if (result.direct_conversation_id) {
-      const conversation = directConversations.find((item) => item.id === result.direct_conversation_id);
+      const conversation = directConversations.find(
+        (item) => item.id === result.direct_conversation_id,
+      );
       return conversation ? `@${dmTitle(conversation, user?.id)}` : "Direct message";
     }
     return "";
@@ -3021,12 +3374,22 @@
           searchSession?.activeResultID === result.id,
       );
       if (!loaded) return;
-      const targetCurrent = () => requestID === searchRequestID && searchThreadDetour && searchSession?.activeResultID === result.id;
-      if (!await thread.target({ messageID: result.id, threadSeq: result.thread_seq }, targetCurrent)) return;
+      const targetCurrent = () =>
+        requestID === searchRequestID &&
+        searchThreadDetour &&
+        searchSession?.activeResultID === result.id;
+      if (
+        !(await thread.target(
+          { messageID: result.id, threadSeq: result.thread_seq },
+          targetCurrent,
+        ))
+      )
+        return;
       if (!targetCurrent()) return;
       if (thread.root?.route_id) await navigateToApp(selectedWorkspaceID, thread.root.id);
       await tick();
-      if (targetCurrent()) document.querySelector<HTMLElement>(".thread .thread-back")?.focus({ preventScroll: true });
+      if (targetCurrent())
+        document.querySelector<HTMLElement>(".thread .thread-back")?.focus({ preventScroll: true });
       return;
     }
     await navigateToApp(selectedWorkspaceID, targetID);
@@ -3078,9 +3441,17 @@
     }
     const isCurrent = beginMessageLoad(clearingTopic);
     if (targetMessageID) {
-      scrollMemory.set(targetKey, { atBottom: false, anchorMessageID: targetMessageID, anchorPixelOffset: 0 });
+      scrollMemory.set(targetKey, {
+        atBottom: false,
+        anchorMessageID: targetMessageID,
+        anchorPixelOffset: 0,
+      });
     }
-    await replaceMessageWindow(`around_seq=${encodeURIComponent(String(seq))}&limit=${INITIAL_MESSAGE_LIMIT}`, "around", isCurrent);
+    await replaceMessageWindow(
+      `around_seq=${encodeURIComponent(String(seq))}&limit=${INITIAL_MESSAGE_LIMIT}`,
+      "around",
+      isCurrent,
+    );
     await tick();
     if (!isCurrent()) return;
     if (targetMessageID) {
@@ -3111,7 +3482,10 @@
     uploadWorkspaceID = workspaceID;
     uploadChannelID = selectedChannelID;
     composerNotice = null;
-    const isCurrent = () => uploadController === controller && !controller.signal.aborted && selectedWorkspaceID === workspaceID;
+    const isCurrent = () =>
+      uploadController === controller &&
+      !controller.signal.aborted &&
+      selectedWorkspaceID === workspaceID;
     try {
       const probe = await probeMediaDimensions(file, controller.signal);
       if (!isCurrent()) return;
@@ -3121,10 +3495,15 @@
       if (probe.width > 0) form.set("width", String(probe.width));
       if (probe.height > 0) form.set("height", String(probe.height));
       if (probe.durationMS > 0) form.set("duration_ms", String(probe.durationMS));
-      const data = await api<{ upload: Upload }>("/api/uploads", { method: "POST", body: form, signal: controller.signal });
+      const data = await api<{ upload: Upload }>("/api/uploads", {
+        method: "POST",
+        body: form,
+        signal: controller.signal,
+      });
       if (isCurrent()) pendingUpload = data.upload;
     } catch (error) {
-      if (isCurrent()) composerNotice = { kind: "error", text: readableAPIError(error, "Could not upload file") };
+      if (isCurrent())
+        composerNotice = { kind: "error", text: readableAPIError(error, "Could not upload file") };
     } finally {
       if (uploadController === controller) uploadController = null;
     }
@@ -3136,7 +3515,9 @@
       directConversations = [];
       return;
     }
-    const data = await api<{ conversations: DirectConversation[] }>(`/api/dms?workspace_id=${workspaceID}`);
+    const data = await api<{ conversations: DirectConversation[] }>(
+      `/api/dms?workspace_id=${workspaceID}`,
+    );
     if (serial !== directConversationsLoadSerial || workspaceID !== selectedWorkspaceID) return;
     directConversations = data.conversations;
     if (
@@ -3172,16 +3553,22 @@
     const workspaceID = selectedWorkspaceID;
     const routeSerial = routeApplySerial;
     const request = ++createActionSerial;
-    const isCurrent = () => request === createActionSerial && routeSerial === routeApplySerial && workspaceID === selectedWorkspaceID;
+    const isCurrent = () =>
+      request === createActionSerial &&
+      routeSerial === routeApplySerial &&
+      workspaceID === selectedWorkspaceID;
     createPending = "direct";
     directCreateError = "";
     try {
       // The server owns exact membership, duplicate prevention, and reopening.
       const data = await api<{ conversation: DirectConversation }>("/api/dms", {
         method: "POST",
-        body: JSON.stringify({ workspace_id: workspaceID, member_ids: [trimmed] })
+        body: JSON.stringify({ workspace_id: workspaceID, member_ids: [trimmed] }),
       });
-      if (workspaceID === selectedWorkspaceID && !directConversations.some((conversation) => conversation.id === data.conversation.id)) {
+      if (
+        workspaceID === selectedWorkspaceID &&
+        !directConversations.some((conversation) => conversation.id === data.conversation.id)
+      ) {
         upsertDirectConversation(data.conversation);
       }
       if (!isCurrent()) return;
@@ -3190,7 +3577,8 @@
       clearRoutePanelState();
       await navigateToApp(workspaceID, data.conversation.id);
     } catch (error) {
-      if (isCurrent()) directCreateError = readableAPIError(error, "Could not start direct message");
+      if (isCurrent())
+        directCreateError = readableAPIError(error, "Could not start direct message");
     } finally {
       if (request === createActionSerial) createPending = null;
     }
@@ -3220,15 +3608,21 @@
     if (!undo) return;
     clearHiddenDirectUndo();
     try {
-      const data = await api<{ conversation: DirectConversation }>(`/api/dms/${undo.conversation.id}/open`, {
-        method: "POST"
-      });
+      const data = await api<{ conversation: DirectConversation }>(
+        `/api/dms/${undo.conversation.id}/open`,
+        {
+          method: "POST",
+        },
+      );
       upsertDirectConversation(data.conversation);
       if (undo.restoreRoute) {
         await navigateToApp(undo.conversation.workspace_id, data.conversation.id);
       }
     } catch (error) {
-      composerNotice = { kind: "error", text: readableAPIError(error, "Could not restore direct message") };
+      composerNotice = {
+        kind: "error",
+        text: readableAPIError(error, "Could not restore direct message"),
+      };
     }
   }
 
@@ -3237,7 +3631,9 @@
     const conversation = directConversations.find((item) => item.id === conversationID);
     const restoreRoute = selectedDirectID === conversationID;
     await api(`/api/dms/${conversationID}`, { method: "DELETE" });
-    directConversations = directConversations.filter((conversation) => conversation.id !== conversationID);
+    directConversations = directConversations.filter(
+      (conversation) => conversation.id !== conversationID,
+    );
     if (conversation) scheduleHiddenDirectUndo(conversation, restoreRoute);
     if (restoreRoute) {
       clearRoutePanelState();
@@ -3262,17 +3658,15 @@
       onEvent: handleEvent,
       onOpen: async (isCurrent, authoritativeResync) => {
         const preserveScroll = realtimeInitializedWorkspaceID === workspaceID;
-        await reconcileRealtimeState(
-          workspaceID,
-          isCurrent,
-          preserveScroll,
-          authoritativeResync,
-        );
+        await reconcileRealtimeState(workspaceID, isCurrent, preserveScroll, authoritativeResync);
         if (!isCurrent()) return;
         if (!preserveScroll || authoritativeResync) {
           // Initial snapshots suppress historical alerts; ordinary refreshes must not consume live events.
           notificationMessageSeqs = new Map(
-            [...channels, ...directConversations].map((conversation) => [conversation.id, conversation.last_seq || 0]),
+            [...channels, ...directConversations].map((conversation) => [
+              conversation.id,
+              conversation.last_seq || 0,
+            ]),
           );
         }
         realtimeInitializedWorkspaceID = workspaceID;
@@ -3282,7 +3676,12 @@
         if (workspaceID === selectedWorkspaceID) {
           if (error instanceof WorkspaceUnavailableError) {
             // A newer workspace route may still be waiting for resolution.
-            if (routeWorkspaceID && routeWorkspaceID !== workspaceID && routeWorkspaceID !== routeWorkspaceIDFor(workspaceID)) return;
+            if (
+              routeWorkspaceID &&
+              routeWorkspaceID !== workspaceID &&
+              routeWorkspaceID !== routeWorkspaceIDFor(workspaceID)
+            )
+              return;
             socket?.close();
             void goto("/app", { refreshAll: true, replace: true }).catch(handleAppLoadError);
             return;
@@ -3326,7 +3725,8 @@
       loadBotCommands(workspaceID, true),
       loadTopics(workspaceID),
     ]);
-    if (serial !== realtimeReconcileSerial || workspaceID !== selectedWorkspaceID || !isCurrent()) return;
+    if (serial !== realtimeReconcileSerial || workspaceID !== selectedWorkspaceID || !isCurrent())
+      return;
     if (selectedChannelID && !channels.some((channel) => channel.id === selectedChannelID)) {
       selectedChannelID = "";
     }
@@ -3339,18 +3739,23 @@
     if (!selectedChannelID && !selectedDirectID) {
       const fallbackID = defaultTargetID(workspaceID);
       if (fallbackID) {
-        const fallbackDirect = directConversations.some((conversation) => conversation.id === fallbackID);
+        const fallbackDirect = directConversations.some(
+          (conversation) => conversation.id === fallbackID,
+        );
         selectedDirectID = fallbackDirect ? fallbackID : "";
         selectedChannelID = fallbackDirect ? "" : fallbackID;
         if (!fallbackDirect) rememberLastChannel(workspaceID, fallbackID);
         await navigateToApp(workspaceID, fallbackID, true);
       }
     }
-    if (serial !== realtimeReconcileSerial || workspaceID !== selectedWorkspaceID || !isCurrent()) return;
+    if (serial !== realtimeReconcileSerial || workspaceID !== selectedWorkspaceID || !isCurrent())
+      return;
     await loadMessages(preserveScroll);
-    if (serial !== realtimeReconcileSerial || workspaceID !== selectedWorkspaceID || !isCurrent()) return;
+    if (serial !== realtimeReconcileSerial || workspaceID !== selectedWorkspaceID || !isCurrent())
+      return;
     await loadPinnedMessages();
-    if (serial !== realtimeReconcileSerial || workspaceID !== selectedWorkspaceID || !isCurrent()) return;
+    if (serial !== realtimeReconcileSerial || workspaceID !== selectedWorkspaceID || !isCurrent())
+      return;
     if (selectedThreadID && thread.root?.id === selectedThreadID) {
       await thread.refresh(isCurrent);
     }
@@ -3398,7 +3803,11 @@
       selectedImage = null;
       closeArtifactViewer();
       thread.close();
-      commitMessageWindow("", { messages: [], oldest_seq: 0, newest_seq: 0, has_older: false, has_newer: false }, "replace");
+      commitMessageWindow(
+        "",
+        { messages: [], oldest_seq: 0, newest_seq: 0, has_older: false, has_newer: false },
+        "replace",
+      );
       await loadChannels(true, true, true);
       await loadTopics();
       return;
@@ -3436,7 +3845,10 @@
       if (event.workspace_id === selectedWorkspaceID) await handleBotMembershipRemovedEvent(event);
       return;
     }
-    if ((event.type === "channel.created" || event.type === "channel.updated") && event.workspace_id === selectedWorkspaceID) {
+    if (
+      (event.type === "channel.created" || event.type === "channel.updated") &&
+      event.workspace_id === selectedWorkspaceID
+    ) {
       await loadChannels(false, false, false);
       return;
     }
@@ -3449,7 +3861,11 @@
       if (affectsCurrentUser) {
         await loadDirectConversations();
         if (selectedDirectBeforeModeration) {
-          if (directConversations.some((conversation) => conversation.id === selectedDirectBeforeModeration)) {
+          if (
+            directConversations.some(
+              (conversation) => conversation.id === selectedDirectBeforeModeration,
+            )
+          ) {
             selectedDirectID = selectedDirectBeforeModeration;
             selectedChannelID = "";
           } else {
@@ -3457,7 +3873,11 @@
           }
         }
         if (!selectedChannelID && !selectedDirectID) {
-          commitMessageWindow("", { messages: [], oldest_seq: 0, newest_seq: 0, has_older: false, has_newer: false }, "replace");
+          commitMessageWindow(
+            "",
+            { messages: [], oldest_seq: 0, newest_seq: 0, has_older: false, has_newer: false },
+            "replace",
+          );
           return;
         }
         await loadMessages();
@@ -3478,7 +3898,8 @@
       await loadPinnedMessages();
     }
     const affectsConversation =
-      event.channel_id === selectedChannelID || event.payload.direct_conversation_id === selectedDirectID;
+      event.channel_id === selectedChannelID ||
+      event.payload.direct_conversation_id === selectedDirectID;
     const affectsActiveView =
       affectsConversation &&
       !(
@@ -3500,7 +3921,9 @@
     }
     if (
       affectsActiveView &&
-      (event.type === "message.created" || event.type === "message.updated" || event.type === "message.deleted")
+      (event.type === "message.created" ||
+        event.type === "message.updated" ||
+        event.type === "message.deleted")
     ) {
       // Optimistic-send echo: if this is our own outgoing message, the HTTP
       // response will swap the placeholder; skip the reload to avoid a flicker.
@@ -3513,9 +3936,9 @@
       // and the cached atBottom flag flips to false — we'd lose the signal.
       const wasAtLiveEdge = isAtLiveEdge();
       const seq = eventMessageSeq(event);
-      const missingMessage = event.type === "message.created" && (
-        seq <= 0 || seq > (messageWindows.get(currentConversationKey())?.newest_seq || 0)
-      );
+      const missingMessage =
+        event.type === "message.created" &&
+        (seq <= 0 || seq > (messageWindows.get(currentConversationKey())?.newest_seq || 0));
       if (missingMessage && !wasAtLiveEdge) {
         suppressAutoReadUntil = Date.now() + 1200;
         markMessageWindowHasNewer(currentConversationKey());
@@ -3535,7 +3958,11 @@
       return;
     }
     const rootID = event.payload.root_message_id || event.payload.message_id;
-    if (rootID && event.type === "thread.state_updated" && shouldRefreshThreadSummary(rootID, event)) {
+    if (
+      rootID &&
+      event.type === "thread.state_updated" &&
+      shouldRefreshThreadSummary(rootID, event)
+    ) {
       await refreshThreadSummary(rootID);
     }
   }
@@ -3582,7 +4009,12 @@
       loadBotCommands(),
     ]);
     void loadWorkspaceMembers();
-    updateActiveAuthor({ id: botUserID, handle: "", former_handle: formerHandle, deleted_at: deletedAt });
+    updateActiveAuthor({
+      id: botUserID,
+      handle: "",
+      former_handle: formerHandle,
+      deleted_at: deletedAt,
+    });
     if (thread.isCurrent(threadSelection)) await thread.refresh();
   }
 
@@ -3609,20 +4041,30 @@
     const seqRaw = event.seq ?? payload.last_read_seq ?? payload.seq;
     const seq = typeof seqRaw === "number" ? seqRaw : Number(seqRaw) || 0;
     if (event.type === "channel.read") {
-      const channelID = typeof payload.channel_id === "string" ? payload.channel_id : event.channel_id || "";
+      const channelID =
+        typeof payload.channel_id === "string" ? payload.channel_id : event.channel_id || "";
       if (!channelID) return;
       channels = channels.map((c) => {
         if (c.id !== channelID) return c;
         const next = Math.max(c.last_read_seq || 0, seq);
-        return { ...c, last_read_seq: next, unread_count: next >= (c.last_seq || 0) ? 0 : c.unread_count || 0 };
+        return {
+          ...c,
+          last_read_seq: next,
+          unread_count: next >= (c.last_seq || 0) ? 0 : c.unread_count || 0,
+        };
       });
     } else {
-      const dmID = typeof payload.direct_conversation_id === "string" ? payload.direct_conversation_id : "";
+      const dmID =
+        typeof payload.direct_conversation_id === "string" ? payload.direct_conversation_id : "";
       if (!dmID) return;
       directConversations = directConversations.map((c) => {
         if (c.id !== dmID) return c;
         const next = Math.max(c.last_read_seq || 0, seq);
-        return { ...c, last_read_seq: next, unread_count: next >= (c.last_seq || 0) ? 0 : c.unread_count || 0 };
+        return {
+          ...c,
+          last_read_seq: next,
+          unread_count: next >= (c.last_seq || 0) ? 0 : c.unread_count || 0,
+        };
       });
     }
   }
@@ -3643,20 +4085,32 @@
     const key = channelID || dmID;
     if (!key) return;
     const state = unreadStateForKey(key);
-    const isActive = channelID ? channelID === selectedChannelID && !selectedDirectID : dmID === selectedDirectID;
-    const activeAtBottom = isActive && (!channelID || !activeTopicFilterID) && (activeWasAtBottom ?? isAtLiveEdge());
+    const isActive = channelID
+      ? channelID === selectedChannelID && !selectedDirectID
+      : dmID === selectedDirectID;
+    const activeAtBottom =
+      isActive && (!channelID || !activeTopicFilterID) && (activeWasAtBottom ?? isAtLiveEdge());
     // A snapshot can count a live message before its row reaches the following view.
     if (seq > 0 && seq <= (state.last_seq || 0) && !(newToView && activeAtBottom)) return;
     const incomingSeq = seq > 0 ? seq : (state.last_seq || 0) + 1;
     const startsUnread = isActive && !activeAtBottom && (state.unread_count || 0) === 0;
-    if (startsUnread) rememberUnreadMarkerFromEvent(key, state.last_read_seq || 0, event.created_at);
+    if (startsUnread)
+      rememberUnreadMarkerFromEvent(key, state.last_read_seq || 0, event.created_at);
     const next = {
       last_seq: Math.max(state.last_seq || 0, incomingSeq),
-      last_read_seq: startsUnread ? Math.max(state.last_read_seq || 0, incomingSeq - 1) : state.last_read_seq || 0,
+      last_read_seq: startsUnread
+        ? Math.max(state.last_read_seq || 0, incomingSeq - 1)
+        : state.last_read_seq || 0,
       unread_count: activeAtBottom ? 0 : (state.unread_count || 0) + 1,
     };
-    if (channelID) channels = channels.map((channel) => channel.id === key ? { ...channel, ...next } : channel);
-    else directConversations = directConversations.map((conversation) => conversation.id === key ? { ...conversation, ...next } : conversation);
+    if (channelID)
+      channels = channels.map((channel) =>
+        channel.id === key ? { ...channel, ...next } : channel,
+      );
+    else
+      directConversations = directConversations.map((conversation) =>
+        conversation.id === key ? { ...conversation, ...next } : conversation,
+      );
   }
 
   function handleTypingEvent(event: RealtimeEvent) {
@@ -3820,7 +4274,8 @@
   }
 
   function containArtifactModalFocus(event: KeyboardEvent) {
-    if (!selectedArtifact || !mobileNavViewport || event.key !== "Tab" || !artifactViewerElement) return;
+    if (!selectedArtifact || !mobileNavViewport || event.key !== "Tab" || !artifactViewerElement)
+      return;
     const focusable = Array.from(
       artifactViewerElement.querySelectorAll<HTMLElement>(
         'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
@@ -3833,10 +4288,16 @@
     }
     const first = focusable[0];
     const last = focusable[focusable.length - 1];
-    if (event.shiftKey && (document.activeElement === first || !artifactViewerElement.contains(document.activeElement))) {
+    if (
+      event.shiftKey &&
+      (document.activeElement === first || !artifactViewerElement.contains(document.activeElement))
+    ) {
       event.preventDefault();
       last.focus();
-    } else if (!event.shiftKey && (document.activeElement === last || !artifactViewerElement.contains(document.activeElement))) {
+    } else if (
+      !event.shiftKey &&
+      (document.activeElement === last || !artifactViewerElement.contains(document.activeElement))
+    ) {
       event.preventDefault();
       first.focus();
     }
@@ -3878,7 +4339,8 @@
   async function loadPinnedMessages() {
     const channelID = selectedChannelID;
     const serial = ++pinnedMessagesLoadSerial;
-    const isCurrent = () => serial === pinnedMessagesLoadSerial && channelID === selectedChannelID && !selectedDirectID;
+    const isCurrent = () =>
+      serial === pinnedMessagesLoadSerial && channelID === selectedChannelID && !selectedDirectID;
     if (!channelID || selectedDirectID) {
       pinnedMessages = [];
       pinnedMessagesError = "";
@@ -3890,12 +4352,15 @@
     try {
       await messageRequests.run(
         () => api<{ messages: Message[] }>(`/api/channels/${channelID}/pins?limit=100`),
-        (data) => { pinnedMessages = data.messages.filter((message) => !message.deleted_at); },
+        (data) => {
+          pinnedMessages = data.messages.filter((message) => !message.deleted_at);
+        },
         isCurrent,
       );
     } catch (error) {
       if (!isCurrent()) return;
-      pinnedMessagesError = error instanceof Error ? error.message : "Could not load pinned messages";
+      pinnedMessagesError =
+        error instanceof Error ? error.message : "Could not load pinned messages";
     } finally {
       if (isCurrent()) pinnedMessagesLoading = false;
     }
@@ -3928,9 +4393,13 @@
   async function openPinnedMessageThread(message: Message) {
     routeApplySerial++;
     pinnedPanelOpen = false;
-    const loaded = await selectThread(message.thread_root_id, message.parent_message_id ? undefined : message);
+    const loaded = await selectThread(
+      message.thread_root_id,
+      message.parent_message_id ? undefined : message,
+    );
     if (
-      loaded && selectedWorkspaceID &&
+      loaded &&
+      selectedWorkspaceID &&
       thread.root?.route_id &&
       window.location.pathname !== appHref(selectedWorkspaceID, thread.root.id)
     ) {
@@ -3943,10 +4412,7 @@
     containArtifactModalFocus(event);
     if (event.defaultPrevented) return;
     if (event.key === "Escape") {
-      if (
-        event.target instanceof Element &&
-        event.target.closest("[data-handles-escape]")
-      ) {
+      if (event.target instanceof Element && event.target.closest("[data-handles-escape]")) {
         return;
       }
       if (selectedImage) return;
@@ -4039,484 +4505,552 @@
   <meta name="color-scheme" content="light dark" />
 </svelte:head>
 
-<svelte:window onkeydowncapture={handleWindowKeydown} onpointerdowncapture={rememberTypeToFocusPointer} />
+<svelte:window
+  onkeydowncapture={handleWindowKeydown}
+  onpointerdowncapture={rememberTypeToFocusPointer}
+/>
 
 {#if authRequired}
   <SignIn />
 {:else}
-<div
-  bind:this={shellElement}
-  class="shell"
-  class:desktop-shell={integratedTitleBar}
-  class:nav-open={mobileNavOpen}
-  class:sidebar-collapsed={sidebarCollapsed}
-  class:thread-open={sidePanelOpen && !searchPaneVisible}
-  class:search-open={searchPaneVisible}
-  class:artifact-open={selectedArtifact !== null}
-  data-connected={connected}
-  data-app-ready={connected && appReady}
->
-  {#if integratedTitleBar && desktop}
-    <DesktopTitlebar
-      channelNotifPreference={selectedChannel ? channelNotifPreference : null}
-      {channelNotifSaving}
-      pinnedOpen={pinnedPanelOpen}
-      channelTitle={selectedDirect
-        ? `@${dmTitle(selectedDirect, user?.id)}`
-        : selectedChannel
-          ? `#${channelDisplayTitle(selectedChannel)}`
-          : undefined}
-      externalURL={selectedDirect ? undefined : selectedChannel?.external_url}
-      pinsAvailable={Boolean(selectedChannel)}
-      channelSettingsAvailable={canManageSelectedChannel}
-      {connected}
-      platform={desktop.platform}
-      {searchQuery}
-      {sidebarCollapsed}
-      {mobileNavOpen}
-      mobileNavigation={mobileNavViewport}
-      workspaceName={selectedWorkspace?.name}
-      onOpenChannelSettings={openChannelSettings}
-      onOpenWorkspaceSettings={openWorkspaceSettings}
-      onResetSearch={resetSearch}
-      onSearch={() => void searchMessages()}
-      onSearchQuery={(value) => (searchQuery = value)}
-      onToggleSidebar={handleSidebarCollapse}
-      onToggleChannelNotifications={() => void cycleChannelNotifPreference()}
-      onPinnedItems={togglePinnedPanel}
-    />
-  {/if}
-
-  <button
-    class="mobile-nav-toggle"
-    type="button"
-    aria-label="Toggle navigation"
-    aria-controls="workspace-navigation"
-    aria-expanded={mobileNavOpen}
-    onclick={() => (mobileNavOpen = !mobileNavOpen)}
+  <div
+    bind:this={shellElement}
+    class="shell"
+    class:desktop-shell={integratedTitleBar}
+    class:nav-open={mobileNavOpen}
+    class:sidebar-collapsed={sidebarCollapsed}
+    class:thread-open={sidePanelOpen && !searchPaneVisible}
+    class:search-open={searchPaneVisible}
+    class:artifact-open={selectedArtifact !== null}
+    data-connected={connected}
+    data-app-ready={connected && appReady}
   >
-    {#if mobileNavOpen}&times;{:else}<span class="bars"><i></i><i></i><i></i></span>{/if}
-  </button>
-
-  {#if mobileNavOpen}
-    <button
-      type="button"
-      class="mobile-nav-backdrop"
-      aria-label="Close navigation"
-      onclick={closeMobileNav}
-    ></button>
-  {/if}
-
-  <GuildRail
-    {workspaces}
-    homeHref={integratedTitleBar && homeLink.url === "/" ? "/app" : homeLink.url}
-    homeLabel={homeLink.label}
-    homeTitle={homeLinkTitle(homeLink)}
-    {selectedWorkspaceID}
-    {workspaceName}
-    {showWorkspaceCreate}
-    createPending={createPending === "workspace"}
-    createError={workspaceCreateError}
-    hrefForWorkspace={(workspaceID) => appHref(workspaceID)}
-    onSelectWorkspace={(workspaceID) => void selectWorkspace(workspaceID)}
-    onToggleWorkspaceCreate={toggleWorkspaceCreate}
-    onWorkspaceName={(value) => (workspaceName = value)}
-    onCreateWorkspace={() => void createWorkspace()}
-  />
-
-  <Sidebar
-    workspaceID={selectedWorkspaceID}
-    workspaceName={selectedWorkspace?.name}
-    workspaceIconURL={selectedWorkspace?.icon_url ? apiResourceURL(selectedWorkspace.icon_url) : ""}
-    {connected}
-    {sidebarCollapsed}
-    showHeader={!integratedTitleBar}
-    {channels}
-    {directConversations}
-    {recentPeople}
-    currentUser={user}
-    {selectedChannelID}
-    {selectedDirectID}
-    {selectedProfile}
-    onToggleCollapse={handleSidebarCollapse}
-    hrefForChannel={(channelID) => appHref(selectedWorkspaceID, channelID)}
-    onOpenFollowup={openFollowup}
-    hrefForDirect={(conversationID) => appHref(selectedWorkspaceID, conversationID)}
-    onSelectChannel={(channelID) => void selectChannel(channelID)}
-    onCreateChannel={openCreateChannel}
-    onSelectDirect={(conversationID) => void selectDirectConversation(conversationID)}
-    onCreateDirect={openCreateDirect}
-    onHideDirect={(conversationID) => void hideDirectConversation(conversationID)}
-    hiddenDirectTitle={hiddenDirectUndo?.title}
-    onUndoHideDirect={() => void undoHideDirectConversation()}
-    onOpenProfile={openUserProfile}
-    onOpenSettings={openProfileSettings}
-    onOpenWorkspaceSettings={openWorkspaceSettings}
-  />
-
-  <main class="timeline" inert={mobileNavOpen}>
-    <!-- The integrated title bar owns the conversation title, so desktop drops
-         this header row entirely. -->
-    {#if !integratedTitleBar}
-      <Topbar
-        {selectedDirect}
-        {selectedChannel}
-        workspaceName={selectedWorkspace?.name}
-        currentUserID={user?.id}
-        {searchQuery}
-        threadOpen={$threadView.root !== null}
-        pinnedOpen={pinnedPanelOpen}
-        {channelNotifPreference}
+    {#if integratedTitleBar && desktop}
+      <DesktopTitlebar
+        channelNotifPreference={selectedChannel ? channelNotifPreference : null}
         {channelNotifSaving}
+        pinnedOpen={pinnedPanelOpen}
+        channelTitle={
+          selectedDirect
+            ? `@${dmTitle(selectedDirect, user?.id)}`
+            : selectedChannel
+              ? `#${channelDisplayTitle(selectedChannel)}`
+              : undefined
+        }
+        externalURL={selectedDirect ? undefined : selectedChannel?.external_url}
+        pinsAvailable={Boolean(selectedChannel)}
         channelSettingsAvailable={canManageSelectedChannel}
-        onSearchQuery={(value) => (searchQuery = value)}
-        onSearch={() => void searchMessages()}
+        {connected}
+        platform={desktop.platform}
+        {searchQuery}
+        {sidebarCollapsed}
+        {mobileNavOpen}
+        mobileNavigation={mobileNavViewport}
+        workspaceName={selectedWorkspace?.name}
+        onOpenChannelSettings={openChannelSettings}
+        onOpenWorkspaceSettings={openWorkspaceSettings}
         onResetSearch={resetSearch}
-        onToggleThread={toggleSidePanelFromTopbar}
+        onSearch={() => void searchMessages()}
+        onSearchQuery={(value) => (searchQuery = value)}
+        onToggleSidebar={handleSidebarCollapse}
         onToggleChannelNotifications={() => void cycleChannelNotifPreference()}
         onPinnedItems={togglePinnedPanel}
-        onOpenChannelSettings={openChannelSettings}
       />
     {/if}
 
-    {#if activeTopic}
-      <div class="topic-filter" role="status">
-        <span>Showing topic <strong>{activeTopic.name}</strong></span>
-        <button type="button" onclick={() => void setTopicFilter("")}>Clear filter</button>
-      </div>
-    {/if}
-
-    <MessageList
-      channelID={selectedChannelID}
-      {pinnedMessageIDs}
-      onTogglePin={toggleMessagePin}
-      onCopyLink={ensureMessageLink}
-      messages={visibleMessages}
-      {selectedDirect}
-      {selectedChannel}
-      {mentionPeople}
-      {mentionAttentionUserID}
-      restoreState={viewRestoreState}
-      {viewKey}
-      loading={messagesLoading}
-      unreadCount={activeUnreadCount}
-      unreadBoundarySeq={activeUnreadBoundarySeq}
-      unreadBoundaryLoaded={activeUnreadBoundaryLoaded}
-      unreadSince={activeUnreadSince}
-      hasOlder={activeHasOlder}
-      hasNewer={activeHasNewer}
-      loadingOlder={activeLoadingOlder}
-      loadingNewer={activeLoadingNewer}
-      prepending={olderPageState !== "idle"}
-      selectedThreadID={$threadView.root?.id}
-      currentUserID={user?.id}
-      {reactionController}
-      reactionsDisabled={Boolean(selectedDirect && !selectedDirectWritable)}
-      canDeleteAnyMessage={canDeleteAnyMessage && !selectedDirectID}
-      {deletingMessageIDs}
-      onListRef={(handle) => (messageList = handle)}
-      onActivateMessageComposer={activateMessageComposer}
-      onInlineImagePointerUp={handleInlineImagePointerUp}
-      onOpenProfile={openUserProfile}
-      onReply={setReplyTarget}
-      onOpenThread={openThread}
-      onJumpToQuote={(message) => void jumpToQuotedMessage(message)}
-      onOpenImage={openImageViewer}
-      onOpenArtifact={openArtifactViewer}
-      onLoadOlder={requestOlderMessages}
-      onLoadNewer={(source) => requestNewerMessages(source === "wheel")}
-      onJumpToUnread={() => void jumpToUnreadBoundary()}
-      onHistorySettled={handleHistorySettled}
-      onReachedBottom={markActiveViewRead}
-      onMarkRead={(readThroughSeq) => {
-        markActiveViewRead({ all: true, seq: readThroughSeq });
-      }}
-      onRetry={retryFailedMessage}
-      onDiscard={discardFailedMessage}
-      onDeleteMessage={requestMessageDelete}
-      {editController}
-      editScope={activeConversationKey}
-      onMessageEdited={applyEditedMessage}
-      {topics}
-      onSelectTopic={(topicID) => void setTopicFilter(topicID)}
-    />
-
-    <AgentProgress turns={agentProgressTurns} />
-
-    <div class="composer-dock">
-    <TypingIndicator entries={typingEntries} currentUserID={user?.id} />
-    <AgentResponding
-      active={agentResponding && $threadView.root === null}
-      agentNames={activeRespondingAgentNames}
-    />
-
-    {#if realtimeError}
-      <p class="composer-notice composer-notice--error" role="status">Live updates: {realtimeError}</p>
-    {/if}
-
-    {#if workspaceMembersError}
-      <p class="composer-notice composer-notice--error" role="status">Mentions unavailable: {workspaceMembersError}</p>
-    {/if}
-
-    {#if composerNotice}
-      <div
-        class="composer-notice"
-        class:composer-notice--error={composerNotice.kind === "error"}
-        role="status"
-        aria-live="polite"
-      >
-        <span class="composer-notice__label">
-          {composerNotice.kind === "ephemeral" ? "Only visible to you" : "Action failed"}
-        </span>
-        <span class="composer-notice__text">{composerNotice.text}</span>
-        <button
-          type="button"
-          class="composer-notice__dismiss"
-          aria-label="Dismiss notice"
-          onclick={() => (composerNotice = null)}
-        >×</button>
-      </div>
-    {/if}
-
-    {#if selectedChannelID && eligibleTopics.length > 0}
-      <label class="topic-picker">
-        <span>Topic</span>
-        <select
-          aria-label="Message topic"
-          value={selectedComposerTopicID}
-          onchange={(event) => (selectedComposerTopicID = event.currentTarget.value)}
-        >
-          <option value="">No topic</option>
-          {#each eligibleTopics as topic (topic.id)}
-            <option value={topic.id}>{topic.name}</option>
-          {/each}
-        </select>
-      </label>
-    {/if}
-
-    <ChatComposer
-      value={messageBody}
-      placeholder={selectedDirect && !selectedDirectWritable ? "No active recipient" : selectedChannelArchived ? ARCHIVED_CHANNEL_NOTICE : selectedDirect ? `Message ${dmTitle(selectedDirect, user?.id)}` : selectedChannel ? `Message #${channelDisplayTitle(selectedChannel)}` : "Pick a channel to start"}
-      ariaLabel="Message body"
-      submitLabel="Send"
-      disabled={(!!selectedDirect && !selectedDirectWritable) || selectedChannelArchived}
-      pendingUpload={pendingUpload}
-      replyTarget={replyTarget && replyContext === (selectedDirectID ? "dm" : "channel") ? replyTarget : null}
-      showUpload
-      showToolbar
-      slashCommands={selectedChannelID ? slashCommands : []}
-      botCommands={composerBotCommands}
-      {mentionPeople}
-      onValue={(value) => {
-        const previous = messageBody;
-        messageDraftChannelID = selectedChannelID;
-        messageBody = value;
-        if (value.trim() && value !== previous) notifyComposerTyping();
-        else if (!value.trim()) stopTyping();
-      }}
-      onSubmit={() => void sendMessage()}
-      onKeydown={handleComposerKey}
-      onEditLast={(input) => !messagesLoading && !activeHasNewer && editController.startLatest(activeConversationKey, messages, user?.id, "timeline", input)}
-      onFocus={activateMessageComposer}
-      onInputRef={(node) => (messageInput = node)}
-      onUploadFile={uploadFile}
-      onRemoveUpload={clearPendingUpload}
-      onClearReply={clearReplyTarget}
-    />
-    </div>
-  </main>
-
-  {#if selectedArtifact}
-    <aside
-      bind:this={artifactViewerElement}
-      class="artifact-viewer open"
-      inert={mobileNavOpen}
-      role={mobileNavViewport ? "dialog" : "complementary"}
-      aria-modal={mobileNavViewport ? "true" : undefined}
-      aria-label="Artifact viewer"
-      tabindex="-1"
+    <button
+      class="mobile-nav-toggle"
+      type="button"
+      aria-label="Toggle navigation"
+      aria-controls="workspace-navigation"
+      aria-expanded={mobileNavOpen}
+      onclick={() => (mobileNavOpen = !mobileNavOpen)}
     >
-      <ArtifactViewer upload={selectedArtifact} onClose={closeArtifactViewer} />
-    </aside>
-  {/if}
-  {#if searchPaneVisible && searchSession}
-    <SearchResults
-      session={searchSession}
-      covered={selectedArtifact !== null}
-      inert={mobileNavOpen || selectedArtifact !== null}
-      contextFor={searchResultContext}
-      onClose={resetSearch}
-      onOpenResult={(result) => void openSearchResult(result)}
-      onLoadMore={() => void loadMoreSearchResults()}
+      {#if mobileNavOpen}
+        &times;
+      {:else}
+        <span class="bars"><i></i><i></i><i></i></span>
+      {/if}
+    </button>
+
+    {#if mobileNavOpen}
+      <button
+        type="button"
+        class="mobile-nav-backdrop"
+        aria-label="Close navigation"
+        onclick={closeMobileNav}
+      ></button>
+    {/if}
+
+    <GuildRail
+      {workspaces}
+      homeHref={integratedTitleBar && homeLink.url === "/" ? "/app" : homeLink.url}
+      homeLabel={homeLink.label}
+      homeTitle={homeLinkTitle(homeLink)}
+      {selectedWorkspaceID}
+      {workspaceName}
+      {showWorkspaceCreate}
+      createPending={createPending === "workspace"}
+      createError={workspaceCreateError}
+      hrefForWorkspace={(workspaceID) => appHref(workspaceID)}
+      onSelectWorkspace={(workspaceID) => void selectWorkspace(workspaceID)}
+      onToggleWorkspaceCreate={toggleWorkspaceCreate}
+      onWorkspaceName={(value) => (workspaceName = value)}
+      onCreateWorkspace={() => void createWorkspace()}
     />
-  {:else}
-  <aside
-    class="thread"
-    class:open={sidePanelOpen}
-    class:covered={selectedArtifact !== null}
-    inert={mobileNavOpen || selectedArtifact !== null}
-    aria-hidden={selectedArtifact ? "true" : undefined}
-    aria-label={pinnedPanelOpen ? "Pinned messages pane" : selectedProfile ? "Profile pane" : "Thread pane"}
-  >
-    {#if pinnedPanelOpen}
-      <PinnedPanel
-        messages={pinnedMessages}
-        loading={pinnedMessagesLoading}
-        error={pinnedMessagesError}
-        {topics}
-        {mentionPeople}
-        {mentionAttentionUserID}
-        onClose={closeSidePanel}
-        onOpenThread={(message) => void openPinnedMessageThread(message)}
-        onOpenImage={openImageViewer}
-        onOpenArtifact={openArtifactViewer}
-        onUnpin={(message) => toggleMessagePin(message, true)}
-        onSelectTopic={(topicID) => {
-          pinnedPanelOpen = false;
-          void setTopicFilter(topicID);
-        }}
-      />
-    {:else if $threadView.root}
-      <ThreadPanel
-        history={thread}
-        root={$threadView.root}
-        {replies}
-        threadState={$threadView.state}
-        replyBody={$threadView.draft?.body ?? ""}
-        replyTarget={$threadView.draft?.quote ?? null}
-        replyError={$threadView.draft?.error || $threadView.error}
-        replySending={$threadView.draft?.sending ?? false}
-        {mentionPeople}
-        {mentionAttentionUserID}
-        {agentResponding}
-        respondingAgentNames={activeRespondingAgentNames}
-        replyDisabled={Boolean(selectedDirect && !selectedDirectWritable) || threadChannelArchived}
-        replyDisabledPlaceholder={threadChannelArchived ? ARCHIVED_CHANNEL_NOTICE : undefined}
-        onClose={closeSidePanel}
-        onBack={searchThreadDetour && searchSession ? () => void returnToSearchFromThread() : undefined}
-        onReplyBody={(value) => thread.updateDraft(value)}
-        onSubmitReply={() => void sendReply()}
-        onReplyKeydown={handleReplyKey}
-        onReplyFocus={() => (activeComposerContext = "thread")}
-        onReplyInputRef={(node) => (replyInput = node)}
-        currentUserID={user?.id}
-        {reactionController}
-        reactionsDisabled={Boolean(selectedDirect && !selectedDirectWritable)}
-        onSetReplyTarget={setReplyTarget}
-        onClearReply={() => thread.setQuote(null)}
-        canDeleteAnyMessage={canDeleteAnyMessage && !selectedDirectID}
-        {deletingMessageIDs}
-        onDeleteMessage={requestMessageDelete}
+
+    <Sidebar
+      workspaceID={selectedWorkspaceID}
+      workspaceName={selectedWorkspace?.name}
+      workspaceIconURL={
+        selectedWorkspace?.icon_url ? apiResourceURL(selectedWorkspace.icon_url) : ""
+      }
+      {connected}
+      {sidebarCollapsed}
+      showHeader={!integratedTitleBar}
+      {channels}
+      {directConversations}
+      {recentPeople}
+      currentUser={user}
+      {selectedChannelID}
+      {selectedDirectID}
+      {selectedProfile}
+      onToggleCollapse={handleSidebarCollapse}
+      hrefForChannel={(channelID) => appHref(selectedWorkspaceID, channelID)}
+      onOpenFollowup={openFollowup}
+      hrefForDirect={(conversationID) => appHref(selectedWorkspaceID, conversationID)}
+      onSelectChannel={(channelID) => void selectChannel(channelID)}
+      onCreateChannel={openCreateChannel}
+      onSelectDirect={(conversationID) => void selectDirectConversation(conversationID)}
+      onCreateDirect={openCreateDirect}
+      onHideDirect={(conversationID) => void hideDirectConversation(conversationID)}
+      hiddenDirectTitle={hiddenDirectUndo?.title}
+      onUndoHideDirect={() => void undoHideDirectConversation()}
+      onOpenProfile={openUserProfile}
+      onOpenSettings={openProfileSettings}
+      onOpenWorkspaceSettings={openWorkspaceSettings}
+    />
+
+    <main class="timeline" inert={mobileNavOpen}>
+      <!-- The integrated title bar owns the conversation title, so desktop drops
+         this header row entirely. -->
+      {#if !integratedTitleBar}
+        <Topbar
+          {selectedDirect}
+          {selectedChannel}
+          workspaceName={selectedWorkspace?.name}
+          currentUserID={user?.id}
+          {searchQuery}
+          threadOpen={$threadView.root !== null}
+          pinnedOpen={pinnedPanelOpen}
+          {channelNotifPreference}
+          {channelNotifSaving}
+          channelSettingsAvailable={canManageSelectedChannel}
+          onSearchQuery={(value) => (searchQuery = value)}
+          onSearch={() => void searchMessages()}
+          onResetSearch={resetSearch}
+          onToggleThread={toggleSidePanelFromTopbar}
+          onToggleChannelNotifications={() => void cycleChannelNotifPreference()}
+          onPinnedItems={togglePinnedPanel}
+          onOpenChannelSettings={openChannelSettings}
+        />
+      {/if}
+
+      {#if activeTopic}
+        <div class="topic-filter" role="status">
+          <span>Showing topic <strong>{activeTopic.name}</strong></span>
+          <button type="button" onclick={() => void setTopicFilter("")}>Clear filter</button>
+        </div>
+      {/if}
+
+      <MessageList
         channelID={selectedChannelID}
         {pinnedMessageIDs}
         onTogglePin={toggleMessagePin}
         onCopyLink={ensureMessageLink}
-        {editController}
-        editScope={activeConversationKey}
-        onMessageEdited={applyEditedMessage}
-        onActivateThreadComposer={() => (activeComposerContext = "thread")}
+        messages={visibleMessages}
+        {selectedDirect}
+        {selectedChannel}
+        {mentionPeople}
+        {mentionAttentionUserID}
+        restoreState={viewRestoreState}
+        {viewKey}
+        loading={messagesLoading}
+        unreadCount={activeUnreadCount}
+        unreadBoundarySeq={activeUnreadBoundarySeq}
+        unreadBoundaryLoaded={activeUnreadBoundaryLoaded}
+        unreadSince={activeUnreadSince}
+        hasOlder={activeHasOlder}
+        hasNewer={activeHasNewer}
+        loadingOlder={activeLoadingOlder}
+        loadingNewer={activeLoadingNewer}
+        prepending={olderPageState !== "idle"}
+        selectedThreadID={$threadView.root?.id}
+        currentUserID={user?.id}
+        {reactionController}
+        reactionsDisabled={Boolean(selectedDirect && !selectedDirectWritable)}
+        canDeleteAnyMessage={canDeleteAnyMessage && !selectedDirectID}
+        {deletingMessageIDs}
+        onListRef={(handle) => (messageList = handle)}
+        onActivateMessageComposer={activateMessageComposer}
         onInlineImagePointerUp={handleInlineImagePointerUp}
+        onOpenProfile={openUserProfile}
+        onReply={setReplyTarget}
+        onOpenThread={openThread}
         onJumpToQuote={(message) => void jumpToQuotedMessage(message)}
         onOpenImage={openImageViewer}
         onOpenArtifact={openArtifactViewer}
+        onLoadOlder={requestOlderMessages}
+        onLoadNewer={(source) => requestNewerMessages(source === "wheel")}
+        onJumpToUnread={() => void jumpToUnreadBoundary()}
+        onHistorySettled={handleHistorySettled}
+        onReachedBottom={markActiveViewRead}
+        onMarkRead={(readThroughSeq) => {
+          markActiveViewRead({ all: true, seq: readThroughSeq });
+        }}
+        onRetry={retryFailedMessage}
+        onDiscard={discardFailedMessage}
+        onDeleteMessage={requestMessageDelete}
+        {editController}
+        editScope={activeConversationKey}
+        onMessageEdited={applyEditedMessage}
+        {topics}
+        onSelectTopic={(topicID) => void setTopicFilter(topicID)}
       />
-    {:else if $threadView.selection}
-      <header>
-        <strong>Thread</strong>
-        <button class="close" aria-label="Close thread" onclick={closeSidePanel}>×</button>
-      </header>
-      {#if $threadView.error}
-        <p class="composer-notice" role="alert">{$threadView.error}</p>
-        <button type="button" class="ghost-action" onclick={() => $threadView.selection && void selectThread($threadView.selection.messageID)}>Retry loading thread</button>
-      {:else}
-        <p class="composer-notice" role="status">Loading thread…</p>
-      {/if}
-    {:else if selectedProfile}
-      <ProfilePane
-        profile={selectedProfile}
-        currentUser={user}
-        workspaceName={selectedWorkspace?.name}
-        currentUserRole={currentWorkspaceRole}
-        moderation={selectedProfileModeration}
-        onClose={closeSidePanel}
-        onEdit={openProfileSettings}
-        messagePending={createPending === "direct"}
-        messageError={directCreateError}
-        onMessage={(memberID) => void startDirectWithUser(memberID)}
-        onApprove={(memberID) => void updateMemberModeration(memberID, { role: "member", clear_timeout: true, blocked: false })}
-        onTimeout={(memberID) => void updateMemberModeration(memberID, { timeout_minutes: 60 })}
-        onBlock={(memberID) => void updateMemberModeration(memberID, { blocked: true })}
-        onUnblock={(memberID) => void updateMemberModeration(memberID, { blocked: false, clear_timeout: true })}
+
+      <AgentProgress turns={agentProgressTurns} />
+
+      <div class="composer-dock">
+        <TypingIndicator entries={typingEntries} currentUserID={user?.id} />
+        <AgentResponding
+          active={agentResponding && $threadView.root === null}
+          agentNames={activeRespondingAgentNames}
+        />
+
+        {#if realtimeError}
+          <p class="composer-notice composer-notice--error" role="status">
+            Live updates: {realtimeError}
+          </p>
+        {/if}
+
+        {#if workspaceMembersError}
+          <p class="composer-notice composer-notice--error" role="status">
+            Mentions unavailable: {workspaceMembersError}
+          </p>
+        {/if}
+
+        {#if composerNotice}
+          <div
+            class="composer-notice"
+            class:composer-notice--error={composerNotice.kind === "error"}
+            role="status"
+            aria-live="polite"
+          >
+            <span class="composer-notice__label">
+              {composerNotice.kind === "ephemeral" ? "Only visible to you" : "Action failed"}
+            </span>
+            <span class="composer-notice__text">{composerNotice.text}</span>
+            <button
+              type="button"
+              class="composer-notice__dismiss"
+              aria-label="Dismiss notice"
+              onclick={() => (composerNotice = null)}
+            >
+              ×
+            </button>
+          </div>
+        {/if}
+
+        {#if selectedChannelID && eligibleTopics.length > 0}
+          <label class="topic-picker">
+            <span>Topic</span>
+            <select
+              aria-label="Message topic"
+              value={selectedComposerTopicID}
+              onchange={(event) => (selectedComposerTopicID = event.currentTarget.value)}
+            >
+              <option value="">No topic</option>
+              {#each eligibleTopics as topic (topic.id)}
+                <option value={topic.id}>{topic.name}</option>
+              {/each}
+            </select>
+          </label>
+        {/if}
+
+        <ChatComposer
+          value={messageBody}
+          placeholder={
+            selectedDirect && !selectedDirectWritable
+              ? "No active recipient"
+              : selectedChannelArchived
+                ? ARCHIVED_CHANNEL_NOTICE
+                : selectedDirect
+                  ? `Message ${dmTitle(selectedDirect, user?.id)}`
+                  : selectedChannel
+                    ? `Message #${channelDisplayTitle(selectedChannel)}`
+                    : "Pick a channel to start"
+          }
+          ariaLabel="Message body"
+          submitLabel="Send"
+          disabled={(!!selectedDirect && !selectedDirectWritable) || selectedChannelArchived}
+          {pendingUpload}
+          replyTarget={
+            replyTarget && replyContext === (selectedDirectID ? "dm" : "channel")
+              ? replyTarget
+              : null
+          }
+          showUpload
+          showToolbar
+          slashCommands={selectedChannelID ? slashCommands : []}
+          botCommands={composerBotCommands}
+          {mentionPeople}
+          onValue={(value) => {
+            const previous = messageBody;
+            messageDraftChannelID = selectedChannelID;
+            messageBody = value;
+            if (value.trim() && value !== previous) notifyComposerTyping();
+            else if (!value.trim()) stopTyping();
+          }}
+          onSubmit={() => void sendMessage()}
+          onKeydown={handleComposerKey}
+          onEditLast={(input) =>
+            !messagesLoading &&
+            !activeHasNewer &&
+            editController.startLatest(activeConversationKey, messages, user?.id, "timeline", input)
+          }
+          onFocus={activateMessageComposer}
+          onInputRef={(node) => (messageInput = node)}
+          onUploadFile={uploadFile}
+          onRemoveUpload={clearPendingUpload}
+          onClearReply={clearReplyTarget}
+        />
+      </div>
+    </main>
+
+    {#if selectedArtifact}
+      <aside
+        bind:this={artifactViewerElement}
+        class="artifact-viewer open"
+        inert={mobileNavOpen}
+        role={mobileNavViewport ? "dialog" : "complementary"}
+        aria-modal={mobileNavViewport ? "true" : undefined}
+        aria-label="Artifact viewer"
+        tabindex="-1"
+      >
+        <ArtifactViewer upload={selectedArtifact} onClose={closeArtifactViewer} />
+      </aside>
+    {/if}
+    {#if searchPaneVisible && searchSession}
+      <SearchResults
+        session={searchSession}
+        covered={selectedArtifact !== null}
+        inert={mobileNavOpen || selectedArtifact !== null}
+        contextFor={searchResultContext}
+        onClose={resetSearch}
+        onOpenResult={(result) => void openSearchResult(result)}
+        onLoadMore={() => void loadMoreSearchResults()}
       />
     {:else}
-      <ThreadEmptyState />
+      <aside
+        class="thread"
+        class:open={sidePanelOpen}
+        class:covered={selectedArtifact !== null}
+        inert={mobileNavOpen || selectedArtifact !== null}
+        aria-hidden={selectedArtifact ? "true" : undefined}
+        aria-label={
+          pinnedPanelOpen
+            ? "Pinned messages pane"
+            : selectedProfile
+              ? "Profile pane"
+              : "Thread pane"
+        }
+      >
+        {#if pinnedPanelOpen}
+          <PinnedPanel
+            messages={pinnedMessages}
+            loading={pinnedMessagesLoading}
+            error={pinnedMessagesError}
+            {topics}
+            {mentionPeople}
+            {mentionAttentionUserID}
+            onClose={closeSidePanel}
+            onOpenThread={(message) => void openPinnedMessageThread(message)}
+            onOpenImage={openImageViewer}
+            onOpenArtifact={openArtifactViewer}
+            onUnpin={(message) => toggleMessagePin(message, true)}
+            onSelectTopic={(topicID) => {
+              pinnedPanelOpen = false;
+              void setTopicFilter(topicID);
+            }}
+          />
+        {:else if $threadView.root}
+          <ThreadPanel
+            history={thread}
+            root={$threadView.root}
+            {replies}
+            threadState={$threadView.state}
+            replyBody={$threadView.draft?.body ?? ""}
+            replyTarget={$threadView.draft?.quote ?? null}
+            replyError={$threadView.draft?.error || $threadView.error}
+            replySending={$threadView.draft?.sending ?? false}
+            {mentionPeople}
+            {mentionAttentionUserID}
+            {agentResponding}
+            respondingAgentNames={activeRespondingAgentNames}
+            replyDisabled={
+              Boolean(selectedDirect && !selectedDirectWritable) || threadChannelArchived
+            }
+            replyDisabledPlaceholder={threadChannelArchived ? ARCHIVED_CHANNEL_NOTICE : undefined}
+            onClose={closeSidePanel}
+            onBack={
+              searchThreadDetour && searchSession
+                ? () => void returnToSearchFromThread()
+                : undefined
+            }
+            onReplyBody={(value) => thread.updateDraft(value)}
+            onSubmitReply={() => void sendReply()}
+            onReplyKeydown={handleReplyKey}
+            onReplyFocus={() => (activeComposerContext = "thread")}
+            onReplyInputRef={(node) => (replyInput = node)}
+            currentUserID={user?.id}
+            {reactionController}
+            reactionsDisabled={Boolean(selectedDirect && !selectedDirectWritable)}
+            onSetReplyTarget={setReplyTarget}
+            onClearReply={() => thread.setQuote(null)}
+            canDeleteAnyMessage={canDeleteAnyMessage && !selectedDirectID}
+            {deletingMessageIDs}
+            onDeleteMessage={requestMessageDelete}
+            channelID={selectedChannelID}
+            {pinnedMessageIDs}
+            onTogglePin={toggleMessagePin}
+            onCopyLink={ensureMessageLink}
+            {editController}
+            editScope={activeConversationKey}
+            onMessageEdited={applyEditedMessage}
+            onActivateThreadComposer={() => (activeComposerContext = "thread")}
+            onInlineImagePointerUp={handleInlineImagePointerUp}
+            onJumpToQuote={(message) => void jumpToQuotedMessage(message)}
+            onOpenImage={openImageViewer}
+            onOpenArtifact={openArtifactViewer}
+          />
+        {:else if $threadView.selection}
+          <header>
+            <strong>Thread</strong>
+            <button class="close" aria-label="Close thread" onclick={closeSidePanel}>×</button>
+          </header>
+          {#if $threadView.error}
+            <p class="composer-notice" role="alert">{$threadView.error}</p>
+            <button
+              type="button"
+              class="ghost-action"
+              onclick={() =>
+                $threadView.selection && void selectThread($threadView.selection.messageID)
+              }
+            >
+              Retry loading thread
+            </button>
+          {:else}
+            <p class="composer-notice" role="status">Loading thread…</p>
+          {/if}
+        {:else if selectedProfile}
+          <ProfilePane
+            profile={selectedProfile}
+            currentUser={user}
+            workspaceName={selectedWorkspace?.name}
+            currentUserRole={currentWorkspaceRole}
+            moderation={selectedProfileModeration}
+            onClose={closeSidePanel}
+            onEdit={openProfileSettings}
+            messagePending={createPending === "direct"}
+            messageError={directCreateError}
+            onMessage={(memberID) => void startDirectWithUser(memberID)}
+            onApprove={(memberID) =>
+              void updateMemberModeration(memberID, {
+                role: "member",
+                clear_timeout: true,
+                blocked: false,
+              })
+            }
+            onTimeout={(memberID) => void updateMemberModeration(memberID, { timeout_minutes: 60 })}
+            onBlock={(memberID) => void updateMemberModeration(memberID, { blocked: true })}
+            onUnblock={(memberID) =>
+              void updateMemberModeration(memberID, { blocked: false, clear_timeout: true })
+            }
+          />
+        {:else}
+          <ThreadEmptyState />
+        {/if}
+      </aside>
     {/if}
-  </aside>
+  </div>
+  {#if settingsModalOpen && user}
+    <SettingsModal
+      {user}
+      {workspaces}
+      currentWorkspaceID={selectedWorkspaceID}
+      initialSection={settingsModalSection}
+      {hideCommentary}
+      {hideToolCalls}
+      {userAlign}
+      {otherAlign}
+      isDesktop={desktop != null}
+      onUserUpdated={handleSettingsUserUpdated}
+      onHideCommentary={setHideCommentary}
+      onHideToolCalls={setHideToolCalls}
+      onUserAlign={setUserAlign}
+      onOtherAlign={setOtherAlign}
+      onBrowserNotificationsChanged={(value) => (browserNotificationsEnabled = value)}
+      onClose={closeModal}
+    />
   {/if}
-</div>
-{#if settingsModalOpen && user}
-  <SettingsModal
-    {user}
-    {workspaces}
-    currentWorkspaceID={selectedWorkspaceID}
-    initialSection={settingsModalSection}
-    {hideCommentary}
-    {hideToolCalls}
-    {userAlign}
-    {otherAlign}
-    isDesktop={desktop != null}
-    onUserUpdated={handleSettingsUserUpdated}
-    onHideCommentary={setHideCommentary}
-    onHideToolCalls={setHideToolCalls}
-    onUserAlign={setUserAlign}
-    onOtherAlign={setOtherAlign}
-    onBrowserNotificationsChanged={(value) => (browserNotificationsEnabled = value)}
-    onClose={closeModal}
-  />
-{/if}
-{#if channelSettingsOpen && selectedChannel}
-  <ChannelSettingsModal
-    channel={selectedChannel}
-    canDelete={user?.kind === "human" && selectedChannel.name !== "guest" && !selectedChannel.external_managed && !selectedChannel.external_ref}
-    onDelete={(id, name) => void deleteSelectedChannel(id, name)}
-    saving={channelSettingsSaving}
-    error={channelSettingsError}
-    onClose={closeModal}
-    onArchivedChange={(archived) => void setSelectedChannelArchived(archived)}
-  />
-{/if}
-{#if showCreateChannel}
-  <CreateChannelModal
-    {channelName}
-    pending={createPending === "channel"}
-    error={channelCreateError}
-    onChannelName={(value) => (channelName = value)}
-    onClose={closeModal}
-    onCreate={() => void createChannel()}
-  />
-{/if}
-{#if showCreateDirect}
-  <CreateDirectModal
-    people={mentionPeople}
-    currentUserID={user?.id}
-    memberID={directMemberID}
-    pending={createPending === "direct"}
-    error={directCreateError || workspaceMembersError}
-    onMemberID={(value) => (directMemberID = value)}
-    onClose={closeModal}
-    onStart={(memberID) => void startDirectWithUser(memberID)}
-  />
-{/if}
-{#if pendingDeleteMessage}
-  <DeleteMessageModal
-    message={pendingDeleteMessage}
-    deleting={deletingMessageIDs.has(pendingDeleteMessage.id)}
-    error={deleteMessageError}
-    onClose={closeModal}
-    onConfirm={() => void confirmMessageDelete()}
-  />
-{/if}
-{#if selectedImage}
-  <ImageViewer url={selectedImage.url} title={selectedImage.title} onClose={closeModal} />
-{/if}
+  {#if channelSettingsOpen && selectedChannel}
+    <ChannelSettingsModal
+      channel={selectedChannel}
+      canDelete={
+        user?.kind === "human" &&
+        selectedChannel.name !== "guest" &&
+        !selectedChannel.external_managed &&
+        !selectedChannel.external_ref
+      }
+      onDelete={(id, name) => void deleteSelectedChannel(id, name)}
+      saving={channelSettingsSaving}
+      error={channelSettingsError}
+      onClose={closeModal}
+      onArchivedChange={(archived) => void setSelectedChannelArchived(archived)}
+    />
+  {/if}
+  {#if showCreateChannel}
+    <CreateChannelModal
+      {channelName}
+      pending={createPending === "channel"}
+      error={channelCreateError}
+      onChannelName={(value) => (channelName = value)}
+      onClose={closeModal}
+      onCreate={() => void createChannel()}
+    />
+  {/if}
+  {#if showCreateDirect}
+    <CreateDirectModal
+      people={mentionPeople}
+      currentUserID={user?.id}
+      memberID={directMemberID}
+      pending={createPending === "direct"}
+      error={directCreateError || workspaceMembersError}
+      onMemberID={(value) => (directMemberID = value)}
+      onClose={closeModal}
+      onStart={(memberID) => void startDirectWithUser(memberID)}
+    />
+  {/if}
+  {#if pendingDeleteMessage}
+    <DeleteMessageModal
+      message={pendingDeleteMessage}
+      deleting={deletingMessageIDs.has(pendingDeleteMessage.id)}
+      error={deleteMessageError}
+      onClose={closeModal}
+      onConfirm={() => void confirmMessageDelete()}
+    />
+  {/if}
+  {#if selectedImage}
+    <ImageViewer url={selectedImage.url} title={selectedImage.title} onClose={closeModal} />
+  {/if}
 {/if}

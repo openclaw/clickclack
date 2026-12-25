@@ -88,8 +88,11 @@
 
   const filteredGifs = $derived.by(() => {
     const query = gifQuery.trim().toLowerCase();
-    return gifLibrary.filter((gif) =>
-      !query || gif.title.toLowerCase().includes(query) || gif.tags.some((tag) => tag.includes(query)),
+    return gifLibrary.filter(
+      (gif) =>
+        !query ||
+        gif.title.toLowerCase().includes(query) ||
+        gif.tags.some((tag) => tag.includes(query)),
     );
   });
 
@@ -178,7 +181,11 @@
       });
     return [...registered, ...declared]
       .filter((suggestion) => !query || suggestion.sortText.includes(query))
-      .sort((a, b) => Number(!a.sortText.startsWith(query)) - Number(!b.sortText.startsWith(query)) || a.sortText.localeCompare(b.sortText))
+      .sort(
+        (a, b) =>
+          Number(!a.sortText.startsWith(query)) - Number(!b.sortText.startsWith(query)) ||
+          a.sortText.localeCompare(b.sortText),
+      )
       .slice(0, 6);
   }
 
@@ -208,7 +215,11 @@
         };
       })
       .filter((suggestion) => !query || suggestion.sortText.includes(query))
-      .sort((a, b) => Number(!a.sortText.startsWith(query)) - Number(!b.sortText.startsWith(query)) || a.sortText.localeCompare(b.sortText))
+      .sort(
+        (a, b) =>
+          Number(!a.sortText.startsWith(query)) - Number(!b.sortText.startsWith(query)) ||
+          a.sortText.localeCompare(b.sortText),
+      )
       .slice(0, 6);
   }
 
@@ -279,7 +290,9 @@
       if (event.key === "ArrowDown" || event.key === "ArrowUp") {
         event.preventDefault();
         const direction = event.key === "ArrowDown" ? 1 : -1;
-        selectedSuggestionIndex = (selectedSuggestionIndex + direction + activeSuggestions.length) % activeSuggestions.length;
+        selectedSuggestionIndex =
+          (selectedSuggestionIndex + direction + activeSuggestions.length) %
+          activeSuggestions.length;
         return;
       }
       if (event.key === "Enter" || event.key === "Tab") {
@@ -289,8 +302,13 @@
       }
     }
     if (
-      event.key === "ArrowUp" && unmodified &&
-      !disabled && value === "" && !pendingUpload && !replyTarget && !showGifPicker &&
+      event.key === "ArrowUp" &&
+      unmodified &&
+      !disabled &&
+      value === "" &&
+      !pendingUpload &&
+      !replyTarget &&
+      !showGifPicker &&
       onEditLast?.(input)
     ) {
       event.preventDefault();
@@ -301,7 +319,11 @@
 </script>
 
 <!-- svelte-ignore a11y_no_static_element_interactions (Delegates keys from descendant controls.) -->
-<div class={formClass} data-handles-escape={activeSuggestions.length > 0 ? "" : undefined} onkeydown={handleKeydown}>
+<div
+  class={formClass}
+  data-handles-escape={activeSuggestions.length > 0 ? "" : undefined}
+  onkeydown={handleKeydown}
+>
   {#if showToolbar && showGifPicker && !disabled}
     <GifPicker
       gifs={filteredGifs}
@@ -312,7 +334,13 @@
     />
   {/if}
   {#if activeSuggestions.length > 0}
-    <div class="composer-suggestions" role="listbox" aria-label={activeToken?.kind === "slash" ? "Slash command suggestions" : "Mention suggestions"}>
+    <div
+      class="composer-suggestions"
+      role="listbox"
+      aria-label={
+        activeToken?.kind === "slash" ? "Slash command suggestions" : "Mention suggestions"
+      }
+    >
       {#each activeSuggestions as suggestion, index (suggestion.id)}
         <button
           type="button"
@@ -330,10 +358,16 @@
             {/if}
           </span>
           <span class="suggestion-copy">
-            <strong>{suggestion.label}{#if suggestion.hint}<em class="suggestion-hint"> {suggestion.hint}</em>{/if}</strong>
+            <strong>
+              {suggestion.label}{#if suggestion.hint}
+                <em class="suggestion-hint">{suggestion.hint}</em>
+              {/if}
+            </strong>
             <span>{suggestion.detail}</span>
           </span>
-          <span class="suggestion-kind">{suggestion.source ?? (suggestion.kind === "slash" ? "command" : "mention")}</span>
+          <span class="suggestion-kind">
+            {suggestion.source ?? (suggestion.kind === "slash" ? "command" : "mention")}
+          </span>
         </button>
       {/each}
     </div>
@@ -350,13 +384,30 @@
     {#if pendingUpload}
       <div class="composer-attachment">
         <span class="attachment-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="14" height="14"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M21.44 11.05 12.5 20a6 6 0 0 1-8.49-8.49l8.49-8.48a4 4 0 0 1 5.66 5.66l-8.49 8.49a2 2 0 0 1-2.83-2.83L13.41 7.5"/></svg>
+          <svg viewBox="0 0 24 24" width="14" height="14">
+            <path
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              d="M21.44 11.05 12.5 20a6 6 0 0 1-8.49-8.49l8.49-8.48a4 4 0 0 1 5.66 5.66l-8.49 8.49a2 2 0 0 1-2.83-2.83L13.41 7.5"
+            />
+          </svg>
         </span>
         {#if isImageUpload(pendingUpload)}
           <img class="pending-image" src={uploadURL(pendingUpload)} alt={pendingUpload.filename} />
         {/if}
-        <span class="attachment-name">{pendingUpload.filename} · {formatBytes(pendingUpload.byte_size)}</span>
-        <button type="button" class="attachment-remove" aria-label="Remove attachment" onclick={onRemoveUpload}>×</button>
+        <span class="attachment-name">
+          {pendingUpload.filename} · {formatBytes(pendingUpload.byte_size)}
+        </span>
+        <button
+          type="button"
+          class="attachment-remove"
+          aria-label="Remove attachment"
+          onclick={onRemoveUpload}
+        >
+          ×
+        </button>
       </div>
     {/if}
     {#if replyTarget}
@@ -367,13 +418,19 @@
         <label class="composer-icon" title="Upload file">
           <input type="file" aria-label="Upload file" {disabled} onchange={onUploadFile} />
           <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-            <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M21.44 11.05 12.5 20a6 6 0 0 1-8.49-8.49l8.49-8.48a4 4 0 0 1 5.66 5.66l-8.49 8.49a2 2 0 0 1-2.83-2.83L13.41 7.5"/>
+            <path
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              d="M21.44 11.05 12.5 20a6 6 0 0 1-8.49-8.49l8.49-8.48a4 4 0 0 1 5.66 5.66l-8.49 8.49a2 2 0 0 1-2.83-2.83L13.41 7.5"
+            />
           </svg>
         </label>
       {/if}
       <textarea
         bind:this={input}
-        value={value}
+        {value}
         {@attach fromAction(autoGrow, () => value)}
         rows="1"
         {placeholder}
@@ -385,15 +442,20 @@
         onmouseup={() => updateCaret()}
         onselect={() => updateCaret()}
       ></textarea>
-      <button type="submit" class="send" aria-label={submitLabel} disabled={disabled || !value.trim()}>
+      <button
+        type="submit"
+        class="send"
+        aria-label={submitLabel}
+        disabled={disabled || !value.trim()}
+      >
         <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-          <path fill="currentColor" d="M3 3.5 21 12 3 20.5l3.6-7.5L15 12 6.6 11l-3.6-7.5Z"/>
+          <path fill="currentColor" d="M3 3.5 21 12 3 20.5l3.6-7.5L15 12 6.6 11l-3.6-7.5Z" />
         </svg>
       </button>
     </div>
     {#if showToolbar}
       <ComposerToolbar
-        showGifPicker={showGifPicker}
+        {showGifPicker}
         {disabled}
         onWrap={applyMarkdownWrap}
         onToggleGif={() => {

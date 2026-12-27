@@ -3474,13 +3474,14 @@ func TestBotGenericRoutesRequireDMScopeForDirectMessages(t *testing.T) {
 	server := httptest.NewServer(New(st, realtime.NewHub(), Options{UploadDir: filepath.Join(dataDir, "uploads")}).Handler())
 	t.Cleanup(server.Close)
 
+	expectStatusWithBearer(t, token.Token, http.MethodGet, server.URL+"/api/messages/by-nonce?workspace_id="+workspace.ID+"&nonce=bot-dm-nonce", nil, http.StatusNotFound)
+	expectStatusWithBearer(t, token.Token, http.MethodGet, server.URL+"/api/uploads/"+upload.ID, nil, http.StatusNotFound)
 	cases := []struct {
 		method string
 		path   string
 		body   string
 	}{
 		{http.MethodGet, "/api/messages/" + message.ID, ""},
-		{http.MethodGet, "/api/messages/by-nonce?workspace_id=" + workspace.ID + "&nonce=bot-dm-nonce", ""},
 		{http.MethodPatch, "/api/messages/" + message.ID, `{"body":"blocked"}`},
 		{http.MethodDelete, "/api/messages/" + message.ID, ""},
 		{http.MethodGet, "/api/messages/" + message.ID + "/thread", ""},
@@ -3488,7 +3489,6 @@ func TestBotGenericRoutesRequireDMScopeForDirectMessages(t *testing.T) {
 		{http.MethodPost, "/api/messages/" + message.ID + "/reactions", `{"emoji":"ok"}`},
 		{http.MethodDelete, "/api/messages/" + message.ID + "/reactions/" + url.PathEscape("ok"), ""},
 		{http.MethodPost, "/api/messages/" + message.ID + "/attachments", `{"upload_id":"` + upload.ID + `"}`},
-		{http.MethodGet, "/api/uploads/" + upload.ID, ""},
 		{http.MethodPost, "/api/realtime/ephemeral", `{"workspace_id":"` + workspace.ID + `","direct_conversation_id":"` + dm.ID + `","type":"typing.started"}`},
 	}
 	for _, tc := range cases {

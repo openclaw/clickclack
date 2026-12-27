@@ -32,7 +32,10 @@ POST /api/messages/{message_id}/attachments        # { upload_id }
   original upload with `200` without reading or storing the multipart body.
   The nonce lookup endpoint returns the same metadata without downloading the
   file and includes `X-ClickClack-Upload-Nonce: supported`, including on a
-  `404` lookup miss. Reusing the nonce for another workspace returns `409`.
+  `404` lookup miss. Lookup and replay recheck visibility before returning
+  metadata. A hidden file returns `404 upload not found`, including a DM attachment
+  when a bot token lacks `dms:read`. Reusing the nonce across accessible workspaces
+  returns `409`.
 - Guests cannot upload or attach files while they are still in the waiting
   room. Timed-out and blocked users are also upload-restricted.
 

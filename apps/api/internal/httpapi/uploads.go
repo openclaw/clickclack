@@ -64,11 +64,7 @@ func (s *Server) createUpload(w http.ResponseWriter, r *http.Request) {
 			existing, err := s.store.GetUploadByNonce(r.Context(), act.user.ID, nonce)
 			switch {
 			case err == nil:
-				if existing.WorkspaceID != workspaceID {
-					writeStoreError(w, store.ErrUploadNonceConflict)
-					return
-				}
-				writeJSON(w, http.StatusOK, map[string]any{"upload": existing})
+				s.writeUploadReplay(w, r, act, workspaceID, existing)
 				return
 			case !errors.Is(err, sql.ErrNoRows):
 				writeStoreError(w, err)
@@ -152,7 +148,7 @@ func (s *Server) createUpload(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		if replayed != nil {
-			writeJSON(w, http.StatusOK, map[string]any{"upload": *replayed})
+			s.writeUploadReplay(w, r, act, workspaceID, *replayed)
 			return
 		}
 		reservationID = reservation.ID
@@ -198,11 +194,8 @@ func (s *Server) createUpload(w http.ResponseWriter, r *http.Request) {
 		// Keep committed false so the deferred cleanup discards this request's object.
 		existing, lookupErr := s.store.GetUploadByNonce(r.Context(), act.user.ID, nonce)
 		switch {
-		case lookupErr == nil && existing.WorkspaceID == workspaceID:
-			writeJSON(w, http.StatusOK, map[string]any{"upload": existing})
-			return
 		case lookupErr == nil:
-			writeStoreError(w, store.ErrUploadNonceConflict)
+			s.writeUploadReplay(w, r, act, workspaceID, existing)
 			return
 		case !errors.Is(lookupErr, sql.ErrNoRows):
 			writeStoreError(w, lookupErr)
@@ -224,8 +217,6 @@ func (s *Server) reserveUploadQuota(ctx context.Context, workspaceID, ownerID, n
 		}
 		existing, lookupErr := s.store.GetUploadByNonce(ctx, ownerID, nonce)
 		switch {
-		case lookupErr == nil && existing.WorkspaceID != workspaceID:
-			return store.UploadQuotaReservation{}, nil, store.ErrUploadNonceConflict
 		case lookupErr == nil:
 			return store.UploadQuotaReservation{}, &existing, nil
 		case !errors.Is(lookupErr, sql.ErrNoRows):
@@ -348,18 +339,30 @@ func (s *Server) getUploadByNonce(w http.ResponseWriter, r *http.Request) {
 	}
 	upload, err := s.store.GetUploadByNonce(r.Context(), act.user.ID, nonce)
 	if errors.Is(err, sql.ErrNoRows) {
-		writeError(w, http.StatusNotFound, err)
+		writeError(w, http.StatusNotFound, errUploadNotFound)
 		return
 	}
 	if err != nil {
 		writeStoreError(w, err)
 		return
 	}
-	if upload.WorkspaceID != workspaceID {
+	s.writeUploadReplay(w, r, act, workspaceID, upload)
+}
+
+func (s *Server) writeUploadReplay(w http.ResponseWriter, r *http.Request, act actor, workspaceID string, upload store.Upload) {
+	visible, err := s.store.GetUpload(r.Context(), upload.ID, act.user.ID)
+	if err != nil {
+		writeError(w, http.StatusNotFound, uploadLookupError(err))
+		return
+	}
+	if !s.requireBotUploadResource(w, r, act, visible, "", http.StatusNotFound) {
+		return
+	}
+	if visible.WorkspaceID != workspaceID {
 		writeStoreError(w, store.ErrUploadNonceConflict)
 		return
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"upload": upload})
+	writeJSON(w, http.StatusOK, map[string]any{"upload": visible})
 }
 
 func (s *Server) getUpload(w http.ResponseWriter, r *http.Request) {
@@ -378,10 +381,10 @@ func (s *Server) getUpload(w http.ResponseWriter, r *http.Request) {
 	}
 	upload, err := s.store.GetUpload(r.Context(), chi.URLParam(r, "upload_id"), act.user.ID)
 	if err != nil {
-		writeError(w, http.StatusNotFound, err)
+		writeError(w, http.StatusNotFound, uploadLookupError(err))
 		return
 	}
-	if !s.requireBotUploadResource(w, r, act, upload, "") {
+	if !s.requireBotUploadResource(w, r, act, upload, "", http.StatusNotFound) {
 		return
 	}
 	setUploadResponseHeaders(w, upload)
@@ -460,10 +463,10 @@ func (s *Server) attachUpload(w http.ResponseWriter, r *http.Request) {
 	}
 	upload, err := s.store.GetUpload(r.Context(), body.UploadID, act.user.ID)
 	if err != nil {
-		writeError(w, http.StatusForbidden, err)
+		writeError(w, http.StatusForbidden, uploadLookupError(err))
 		return
 	}
-	if !s.requireBotUploadResource(w, r, act, upload, message.ID) {
+	if !s.requireBotUploadResource(w, r, act, upload, message.ID, http.StatusForbidden) {
 		return
 	}
 	event, err := s.store.AttachUpload(r.Context(), store.AttachUploadInput{MessageID: chi.URLParam(r, "message_id"), UploadID: body.UploadID, UserID: act.user.ID})

@@ -24,7 +24,7 @@ func (s *Store) PinMessage(ctx context.Context, channelID, messageID, userID str
 		MessageID: messageID, ChannelID: sqlText(channelID),
 	}); err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
-			return store.PinnedMessage{}, store.Event{}, errors.New("message is not in this channel")
+			return store.PinnedMessage{}, store.Event{}, store.ErrMessageNotInChannel
 		}
 		return store.PinnedMessage{}, store.Event{}, err
 	}
@@ -106,14 +106,14 @@ func (s *Store) UnpinMessage(ctx context.Context, channelID, messageID, userID s
 	if err != nil {
 		return store.Event{}, err
 	}
+	if msg.ChannelID == "" || msg.ChannelID != channelID {
+		return store.Event{}, store.ErrMessageNotInChannel
+	}
 	if err := requireMessageAccessTx(ctx, tx, msg, userID); err != nil {
 		return store.Event{}, err
 	}
 	if err := requireNoModerationBlockTx(ctx, tx, msg.WorkspaceID, userID); err != nil {
 		return store.Event{}, err
-	}
-	if msg.ChannelID == "" || msg.ChannelID != channelID {
-		return store.Event{}, errors.New("message is not in this channel")
 	}
 
 	affected, err := s.q.WithTx(tx).UnpinMessage(ctx, storedb.UnpinMessageParams{

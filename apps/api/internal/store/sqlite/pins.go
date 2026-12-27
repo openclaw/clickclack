@@ -21,18 +21,14 @@ func (s *Store) PinMessage(ctx context.Context, channelID, messageID, userID str
 	if err != nil {
 		return store.PinnedMessage{}, store.Event{}, err
 	}
+	if msg.ChannelID == "" || msg.ChannelID != channelID {
+		return store.PinnedMessage{}, store.Event{}, store.ErrMessageNotInChannel
+	}
 	if err := requireMessageAccessTx(ctx, tx, msg, userID); err != nil {
 		return store.PinnedMessage{}, store.Event{}, err
 	}
 	if err := requireNoModerationBlockTx(ctx, tx, msg.WorkspaceID, userID); err != nil {
 		return store.PinnedMessage{}, store.Event{}, err
-	}
-
-	// These are ordinary validation errors: the HTTP store-error boundary maps
-	// untyped validation failures to 400 (and has request-level coverage).
-	// Messages can only be pinned in their own channel
-	if msg.ChannelID == "" || msg.ChannelID != channelID {
-		return store.PinnedMessage{}, store.Event{}, errors.New("message is not in this channel")
 	}
 	if msg.DeletedAt != nil {
 		return store.PinnedMessage{}, store.Event{}, errors.New("deleted messages cannot be pinned")
@@ -102,16 +98,14 @@ func (s *Store) UnpinMessage(ctx context.Context, channelID, messageID, userID s
 	if err != nil {
 		return store.Event{}, err
 	}
+	if msg.ChannelID == "" || msg.ChannelID != channelID {
+		return store.Event{}, store.ErrMessageNotInChannel
+	}
 	if err := requireMessageAccessTx(ctx, tx, msg, userID); err != nil {
 		return store.Event{}, err
 	}
 	if err := requireNoModerationBlockTx(ctx, tx, msg.WorkspaceID, userID); err != nil {
 		return store.Event{}, err
-	}
-
-	// Messages can only be unpinned from their own channel
-	if msg.ChannelID == "" || msg.ChannelID != channelID {
-		return store.Event{}, errors.New("message is not in this channel")
 	}
 
 	qtx := s.q.WithTx(tx)

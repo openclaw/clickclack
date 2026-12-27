@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"github.com/openclaw/clickclack/apps/api/internal/store"
+	"github.com/openclaw/clickclack/apps/api/internal/store/postgres/storedb"
 )
 
 func (s *Store) ListTopics(ctx context.Context, workspaceID, requesterID string) ([]store.Topic, error) {
@@ -111,15 +112,15 @@ func requireTopicTx(ctx context.Context, tx *sql.Tx, workspaceID, channelID, top
 	if topicID == "" {
 		return nil
 	}
-	var topicWorkspace, topicChannel string
-	if err := tx.QueryRowContext(ctx, `SELECT workspace_id, COALESCE(channel_id, '') FROM topics WHERE id = $1 AND archived_at IS NULL`, topicID).Scan(&topicWorkspace, &topicChannel); err != nil {
+	topic, err := storedb.New(tx).GetAvailableTopic(ctx, topicID)
+	if errors.Is(err, sql.ErrNoRows) {
+		return errors.New("topic is unavailable")
+	}
+	if err != nil {
 		return err
 	}
-	if topicWorkspace != workspaceID {
-		return errors.New("topic is not in workspace")
-	}
-	if topicChannel != "" && topicChannel != channelID {
-		return errors.New("topic is not available in this channel")
+	if topic.WorkspaceID != workspaceID || (topic.ChannelID != "" && topic.ChannelID != channelID) {
+		return errors.New("topic is unavailable")
 	}
 	return nil
 }

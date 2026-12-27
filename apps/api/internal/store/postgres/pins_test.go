@@ -118,6 +118,28 @@ func TestPinMessageWaitsForConcurrentDelete(t *testing.T) {
 	}
 }
 
+func TestRejectedPinDoesNotWaitForOtherChannel(t *testing.T) {
+	f := newEventOrderFixture(t)
+	ctx, cancel := context.WithTimeout(t.Context(), 3*time.Second)
+	defer cancel()
+	other, _, err := f.st.CreateChannel(ctx, store.CreateChannelInput{WorkspaceID: f.workspace.ID, UserID: f.owner.ID, Name: "other"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	msg, _, err := f.st.CreateMessage(ctx, store.CreateMessageInput{ChannelID: other.ID, AuthorID: f.owner.ID, Body: "elsewhere"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	blocker := mustBeginPostgresTx(t, ctx, f.st.db)
+	defer blocker.Rollback()
+	if _, err := blocker.ExecContext(ctx, "SELECT id FROM channels WHERE id=$1 FOR UPDATE", other.ID); err != nil {
+		t.Fatal(err)
+	}
+	if _, _, err := f.st.PinMessage(ctx, f.channel.ID, msg.ID, f.owner.ID); err == nil || err.Error() != "message is not in this channel" {
+		t.Fatalf("mismatched pin should reject without waiting for the other channel: %v", err)
+	}
+}
+
 func TestDeletePinnedMessageRemovesPinAndOrdersEvents(t *testing.T) {
 	ctx := context.Background()
 	st := newIsolatedPostgresTestStore(t)

@@ -1496,7 +1496,14 @@ paths:
               schema:
                 $ref: "#/components/schemas/PinMessageResponse"
         "404":
-          $ref: "#/components/responses/ChannelNotFound"
+          description: Channel or message not found
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [error]
+                properties:
+                  error: { type: string, enum: ["channel not found", "message not found"] }
   /api/channels/{channel_id}/pins/{message_id}:
     delete:
       operationId: unpinMessage

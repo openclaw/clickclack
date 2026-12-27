@@ -4902,7 +4902,18 @@ export interface operations {
           "application/json": components["schemas"]["PinMessageResponse"];
         };
       };
-      404: components["responses"]["ChannelNotFound"];
+      /** @description Channel or message not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {string} */
+            error: "channel not found" | "message not found";
+          };
+        };
+      };
     };
   };
   unpinMessage: {

@@ -84,11 +84,15 @@ message, thread, and realtime endpoints listed above.
   budgets surface as `429`.
 - An unknown message ID, or one the caller cannot see, surfaces as `404` with
   `message not found` on the `/api/messages/{id}` routes.
-- Pinning an unknown message, or one in another channel or DM the caller cannot
-  see, returns `404` with `message not found`; unpinning one returns `404` with
-  `pinned message not found`. An unknown `upload_id`
-  reports `upload not found`, and posting with an unknown or archived `topic_id`
-  returns `400` with `topic is unavailable`.
+- Pinning a missing or hidden message returns `404 message not found`. Unpinning
+  one returns `404 pinned message not found`. Clients that previously handled
+  `400` or `403` for these targets should also handle `404`. A readable message
+  from another channel still returns `400`. Visibility includes the bot token’s
+  workspace and DM scopes.
+- Missing and hidden uploads report `upload not found` with `404` on download or
+  `403` on attachment. A message nonce lookup outside the token’s access returns
+  `404 message not found`. Posting with a missing, archived or out-of-scope topic
+  returns `400 topic is unavailable`.
 - An unknown channel ID, or one in a workspace the caller does not belong to,
   returns `404` with `channel not found` on channel updates, history, posts, pins,
   read receipts, notification settings, audiences and incoming webhooks. A

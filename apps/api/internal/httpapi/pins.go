@@ -9,6 +9,26 @@ import (
 	"github.com/openclaw/clickclack/apps/api/internal/store"
 )
 
+func (s *Server) pinTargetError(r *http.Request, act actor, messageID string, err error) error {
+	if !errors.Is(err, store.ErrMessageNotInChannel) {
+		return err
+	}
+	if act.requireScope("messages:read") != nil {
+		return sql.ErrNoRows
+	}
+	msg, lookupErr := s.store.GetMessage(r.Context(), messageID, act.user.ID)
+	if errors.Is(lookupErr, store.ErrModerationRestricted) {
+		return sql.ErrNoRows
+	}
+	if lookupErr != nil {
+		return lookupErr
+	}
+	if act.requireWorkspace(msg.WorkspaceID) != nil || (msg.DirectConversationID != "" && act.requireScope("dms:read") != nil) {
+		return sql.ErrNoRows
+	}
+	return err
+}
+
 func (s *Server) pinMessage(w http.ResponseWriter, r *http.Request) {
 	act, err := s.currentActor(r)
 	if err != nil {
@@ -40,6 +60,7 @@ func (s *Server) pinMessage(w http.ResponseWriter, r *http.Request) {
 	if err == nil && event.ID != "" {
 		s.publishEvent(r.Context(), event)
 	}
+	err = s.pinTargetError(r, act, body.MessageID, err)
 	if errors.Is(err, sql.ErrNoRows) {
 		writeError(w, http.StatusNotFound, errMessageNotFound)
 		return
@@ -69,6 +90,7 @@ func (s *Server) unpinMessage(w http.ResponseWriter, r *http.Request) {
 		s.publishEvent(r.Context(), event)
 	}
 	if err != nil {
+		err = s.pinTargetError(r, act, messageID, err)
 		if errors.Is(err, store.ErrPinnedMessageNotFound) || errors.Is(err, sql.ErrNoRows) {
 			writeError(w, http.StatusNotFound, store.ErrPinnedMessageNotFound)
 			return

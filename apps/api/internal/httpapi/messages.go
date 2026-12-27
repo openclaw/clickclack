@@ -174,15 +174,14 @@ func (s *Server) getMessageByNonce(w http.ResponseWriter, r *http.Request) {
 	}
 	message, err := s.store.GetMessageByNonce(r.Context(), act.user.ID, nonce)
 	switch {
+	case errors.Is(err, sql.ErrNoRows), errors.Is(err, store.ErrModerationRestricted):
+		writeError(w, http.StatusNotFound, errMessageNotFound)
+	case err == nil && (act.requireWorkspace(message.WorkspaceID) != nil || (message.DirectConversationID != "" && act.requireScope("dms:write") != nil)):
+		writeError(w, http.StatusNotFound, errMessageNotFound)
 	case err == nil && message.WorkspaceID != workspaceID:
 		writeStoreError(w, store.ErrClientNonceConflict)
 	case err == nil:
-		if !requireBotMessageDirectScope(w, act, message, "dms:write") {
-			return
-		}
 		writeJSON(w, http.StatusOK, map[string]any{"message": message})
-	case errors.Is(err, sql.ErrNoRows):
-		writeError(w, http.StatusNotFound, errMessageNotFound)
 	default:
 		writeStoreError(w, err)
 	}

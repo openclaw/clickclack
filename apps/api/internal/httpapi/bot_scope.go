@@ -24,21 +24,27 @@ func (s *Server) requireCreateUpload(w http.ResponseWriter, r *http.Request, act
 		return false
 	}
 	sameMessageID := ""
+	var nonceErr error
 	if act.botTokenID != "" && strings.TrimSpace(nonce) != "" {
 		existing, err := s.store.GetMessageByNonce(r.Context(), act.user.ID, nonce)
 		switch {
 		case err == nil && ((channelID != "" && existing.ChannelID != channelID) || (conversationID != "" && existing.DirectConversationID != conversationID)):
-			writeStoreError(w, store.ErrClientNonceConflict)
-			return false
+			nonceErr = store.ErrClientNonceConflict
 		case err == nil:
 			sameMessageID = existing.ID
 		case errors.Is(err, sql.ErrNoRows):
 		default:
-			writeStoreError(w, err)
-			return false
+			nonceErr = err
 		}
 	}
-	return s.requireBotUploadResource(w, r, act, upload, sameMessageID)
+	if !s.requireBotUploadResource(w, r, act, upload, sameMessageID, http.StatusForbidden) {
+		return false
+	}
+	if nonceErr != nil {
+		writeStoreError(w, nonceErr)
+		return false
+	}
+	return true
 }
 
 var errUploadNotFound = errors.New("upload not found")
@@ -101,8 +107,9 @@ func requireBotMessageDirectScope(w http.ResponseWriter, act actor, message stor
 	return true
 }
 
-func (s *Server) requireBotUploadResource(w http.ResponseWriter, r *http.Request, act actor, upload store.Upload, sameMessageID string) bool {
-	if !s.requireBotWorkspace(w, act, upload.WorkspaceID, nil) {
+func (s *Server) requireBotUploadResource(w http.ResponseWriter, r *http.Request, act actor, upload store.Upload, sameMessageID string, missingStatus int) bool {
+	if act.requireWorkspace(upload.WorkspaceID) != nil {
+		writeError(w, missingStatus, errUploadNotFound)
 		return false
 	}
 	if act.botTokenID == "" {
@@ -121,11 +128,9 @@ func (s *Server) requireBotUploadResource(w http.ResponseWriter, r *http.Request
 		writeError(w, http.StatusForbidden, err)
 		return false
 	}
-	if hasDirectAttachment {
-		if err := act.requireScope("dms:read"); err != nil {
-			writeError(w, http.StatusForbidden, err)
-			return false
-		}
+	if hasDirectAttachment && act.requireScope("dms:read") != nil {
+		writeError(w, missingStatus, errUploadNotFound)
+		return false
 	}
 	return true
 }

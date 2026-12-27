@@ -268,14 +268,14 @@ func (s *Store) GetUpload(ctx context.Context, uploadID, userID string) (store.U
 		if upload.OwnerID == userID {
 			return upload, nil
 		}
-		return store.Upload{}, errors.New("upload is not visible")
+		return store.Upload{}, sql.ErrNoRows
 	}
 	visible, err := uploadVisibleToUserTx(ctx, s.db, uploadID, userID)
 	if err != nil {
 		return store.Upload{}, err
 	}
 	if !visible {
-		return store.Upload{}, errors.New("upload is not visible")
+		return store.Upload{}, sql.ErrNoRows
 	}
 	return upload, nil
 }

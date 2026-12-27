@@ -348,7 +348,7 @@ func (s *Server) getUploadByNonce(w http.ResponseWriter, r *http.Request) {
 	}
 	upload, err := s.store.GetUploadByNonce(r.Context(), act.user.ID, nonce)
 	if errors.Is(err, sql.ErrNoRows) {
-		writeError(w, http.StatusNotFound, err)
+		writeError(w, http.StatusNotFound, errUploadNotFound)
 		return
 	}
 	if err != nil {
@@ -378,7 +378,7 @@ func (s *Server) getUpload(w http.ResponseWriter, r *http.Request) {
 	}
 	upload, err := s.store.GetUpload(r.Context(), chi.URLParam(r, "upload_id"), act.user.ID)
 	if err != nil {
-		writeError(w, http.StatusNotFound, err)
+		writeError(w, http.StatusNotFound, uploadLookupError(err))
 		return
 	}
 	if !s.requireBotUploadResource(w, r, act, upload, "") {
@@ -460,7 +460,7 @@ func (s *Server) attachUpload(w http.ResponseWriter, r *http.Request) {
 	}
 	upload, err := s.store.GetUpload(r.Context(), body.UploadID, act.user.ID)
 	if err != nil {
-		writeError(w, http.StatusForbidden, err)
+		writeError(w, http.StatusForbidden, uploadLookupError(err))
 		return
 	}
 	if !s.requireBotUploadResource(w, r, act, upload, message.ID) {

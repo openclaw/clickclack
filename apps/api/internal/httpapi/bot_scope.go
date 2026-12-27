@@ -20,7 +20,7 @@ func (s *Server) requireCreateUpload(w http.ResponseWriter, r *http.Request, act
 	}
 	upload, err := s.store.GetUpload(r.Context(), uploadID, act.user.ID)
 	if err != nil {
-		writeError(w, http.StatusForbidden, err)
+		writeError(w, http.StatusForbidden, uploadLookupError(err))
 		return false
 	}
 	sameMessageID := ""
@@ -39,6 +39,15 @@ func (s *Server) requireCreateUpload(w http.ResponseWriter, r *http.Request, act
 		}
 	}
 	return s.requireBotUploadResource(w, r, act, upload, sameMessageID)
+}
+
+var errUploadNotFound = errors.New("upload not found")
+
+func uploadLookupError(err error) error {
+	if errors.Is(err, sql.ErrNoRows) {
+		return errUploadNotFound
+	}
+	return err
 }
 
 var errChannelNotFound = errors.New("channel not found")

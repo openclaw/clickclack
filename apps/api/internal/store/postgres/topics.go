@@ -113,6 +113,9 @@ func requireTopicTx(ctx context.Context, tx *sql.Tx, workspaceID, channelID, top
 	}
 	var topicWorkspace, topicChannel string
 	if err := tx.QueryRowContext(ctx, `SELECT workspace_id, COALESCE(channel_id, '') FROM topics WHERE id = $1 AND archived_at IS NULL`, topicID).Scan(&topicWorkspace, &topicChannel); err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return errors.New("topic is unavailable")
+		}
 		return err
 	}
 	if topicWorkspace != workspaceID {

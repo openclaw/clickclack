@@ -182,7 +182,7 @@ func (s *Server) getMessageByNonce(w http.ResponseWriter, r *http.Request) {
 		}
 		writeJSON(w, http.StatusOK, map[string]any{"message": message})
 	case errors.Is(err, sql.ErrNoRows):
-		writeError(w, http.StatusNotFound, err)
+		writeError(w, http.StatusNotFound, errMessageNotFound)
 	default:
 		writeStoreError(w, err)
 	}

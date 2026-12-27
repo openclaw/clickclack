@@ -1,6 +1,7 @@
 package httpapi
 
 import (
+	"database/sql"
 	"errors"
 	"net/http"
 
@@ -39,6 +40,10 @@ func (s *Server) pinMessage(w http.ResponseWriter, r *http.Request) {
 	if err == nil && event.ID != "" {
 		s.publishEvent(r.Context(), event)
 	}
+	if errors.Is(err, sql.ErrNoRows) {
+		writeError(w, http.StatusNotFound, errMessageNotFound)
+		return
+	}
 	writeResultStatus(w, http.StatusCreated, map[string]any{"pinned_message": pin, "event": event}, err)
 }
 
@@ -64,8 +69,8 @@ func (s *Server) unpinMessage(w http.ResponseWriter, r *http.Request) {
 		s.publishEvent(r.Context(), event)
 	}
 	if err != nil {
-		if errors.Is(err, store.ErrPinnedMessageNotFound) {
-			writeError(w, http.StatusNotFound, err)
+		if errors.Is(err, store.ErrPinnedMessageNotFound) || errors.Is(err, sql.ErrNoRows) {
+			writeError(w, http.StatusNotFound, store.ErrPinnedMessageNotFound)
 			return
 		}
 		writeStoreError(w, err)

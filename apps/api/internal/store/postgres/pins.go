@@ -24,6 +24,13 @@ func (s *Store) PinMessage(ctx context.Context, channelID, messageID, userID str
 		MessageID: messageID, ChannelID: sqlText(channelID),
 	}); err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
+			msg, err := getMessageTx(ctx, tx, messageID)
+			if err != nil {
+				return store.PinnedMessage{}, store.Event{}, err
+			}
+			if err := requireMessageAccessTx(ctx, tx, msg, userID); err != nil {
+				return store.PinnedMessage{}, store.Event{}, err
+			}
 			return store.PinnedMessage{}, store.Event{}, errors.New("message is not in this channel")
 		}
 		return store.PinnedMessage{}, store.Event{}, err

@@ -24,14 +24,7 @@ func (s *Store) PinMessage(ctx context.Context, channelID, messageID, userID str
 		MessageID: messageID, ChannelID: sqlText(channelID),
 	}); err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
-			msg, err := getMessageTx(ctx, tx, messageID)
-			if err != nil {
-				return store.PinnedMessage{}, store.Event{}, err
-			}
-			if err := requireMessageAccessTx(ctx, tx, msg, userID); err != nil {
-				return store.PinnedMessage{}, store.Event{}, err
-			}
-			return store.PinnedMessage{}, store.Event{}, errors.New("message is not in this channel")
+			return store.PinnedMessage{}, store.Event{}, pinTargetErrorTx(ctx, tx, channelID, messageID, userID)
 		}
 		return store.PinnedMessage{}, store.Event{}, err
 	}
@@ -102,6 +95,22 @@ func (s *Store) PinMessage(ctx context.Context, channelID, messageID, userID str
 	return pin, event, tx.Commit()
 }
 
+func pinTargetErrorTx(ctx context.Context, tx *sql.Tx, channelID, messageID, userID string) error {
+	msg, err := getMessageTx(ctx, tx, messageID)
+	if err != nil {
+		return err
+	}
+	if msg.DirectConversationID != "" {
+		err = requireDirectAccessTx(ctx, tx, msg.DirectConversationID, userID)
+	} else {
+		err = requireGuestChannelAccessTx(ctx, tx, msg.WorkspaceID, msg.ChannelID, userID)
+	}
+	if err != nil {
+		return store.HideMessageFromOtherChannel(err, msg.ChannelID, channelID)
+	}
+	return errors.New("message is not in this channel")
+}
+
 func (s *Store) UnpinMessage(ctx context.Context, channelID, messageID, userID string) (store.Event, error) {
 	tx, err := s.db.BeginTx(ctx, nil)
 	if err != nil {
@@ -114,7 +123,7 @@ func (s *Store) UnpinMessage(ctx context.Context, channelID, messageID, userID s
 		return store.Event{}, err
 	}
 	if err := requireMessageAccessTx(ctx, tx, msg, userID); err != nil {
-		return store.Event{}, err
+		return store.Event{}, store.HideMessageFromOtherChannel(err, msg.ChannelID, channelID)
 	}
 	if err := requireNoModerationBlockTx(ctx, tx, msg.WorkspaceID, userID); err != nil {
 		return store.Event{}, err

@@ -22,7 +22,7 @@ func (s *Store) PinMessage(ctx context.Context, channelID, messageID, userID str
 		return store.PinnedMessage{}, store.Event{}, err
 	}
 	if err := requireMessageAccessTx(ctx, tx, msg, userID); err != nil {
-		return store.PinnedMessage{}, store.Event{}, err
+		return store.PinnedMessage{}, store.Event{}, store.HideMessageFromOtherChannel(err, msg.ChannelID, channelID)
 	}
 	if err := requireNoModerationBlockTx(ctx, tx, msg.WorkspaceID, userID); err != nil {
 		return store.PinnedMessage{}, store.Event{}, err
@@ -103,7 +103,7 @@ func (s *Store) UnpinMessage(ctx context.Context, channelID, messageID, userID s
 		return store.Event{}, err
 	}
 	if err := requireMessageAccessTx(ctx, tx, msg, userID); err != nil {
-		return store.Event{}, err
+		return store.Event{}, store.HideMessageFromOtherChannel(err, msg.ChannelID, channelID)
 	}
 	if err := requireNoModerationBlockTx(ctx, tx, msg.WorkspaceID, userID); err != nil {
 		return store.Event{}, err

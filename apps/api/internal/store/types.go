@@ -2,6 +2,7 @@ package store
 
 import (
 	"context"
+	"database/sql"
 	"errors"
 	"strings"
 	"time"
@@ -31,6 +32,13 @@ var ErrInvalidEventDeliveryCursor = errors.New("invalid or stale event delivery 
 // ErrModerationRestricted is returned when a workspace moderation rule blocks
 // a write. HTTP callers surface it as a 403 or 429 depending on the rule.
 var ErrModerationRestricted = errors.New("moderation restriction")
+
+func HideMessageFromOtherChannel(err error, messageChannelID, channelID string) error {
+	if messageChannelID != channelID && errors.Is(err, ErrModerationRestricted) {
+		return sql.ErrNoRows
+	}
+	return err
+}
 
 var ErrChannelDeletion = errors.New("cannot delete channel")
 

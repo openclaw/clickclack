@@ -4,7 +4,7 @@
 
 - Update Vite and the Svelte build plugin and refresh the web assets embedded in the server.
 - Development: schedule dependency updates with the existing two-day npm cooldown and a seven-day cooldown for Go modules, Docker images, and GitHub Actions.
-- Name the missing message, topic or upload when pinning, posting, attaching or looking one up by nonce, instead of returning a database error. Pinning or unpinning an unknown message now returns 404. Thanks @KrasimirKralev.
+- Name the missing message, topic or upload when pinning, posting, attaching or looking one up by nonce, instead of returning a database error. Pinning or unpinning an unknown message, or one the caller cannot see, now returns 404. Thanks @KrasimirKralev.
 
 ## 0.13.0 - 2026-12-22
 

@@ -84,8 +84,9 @@ message, thread, and realtime endpoints listed above.
   budgets surface as `429`.
 - An unknown message ID, or one the caller cannot see, surfaces as `404` with
   `message not found` on the `/api/messages/{id}` routes.
-- Pinning an unknown message returns `404` with `message not found`; unpinning
-  one returns `404` with `pinned message not found`. An unknown `upload_id`
+- Pinning an unknown message, or one in another channel or DM the caller cannot
+  see, returns `404` with `message not found`; unpinning one returns `404` with
+  `pinned message not found`. An unknown `upload_id`
   reports `upload not found`, and posting with an unknown or archived `topic_id`
   returns `400` with `topic is unavailable`.
 - An unknown channel ID, or one in a workspace the caller does not belong to,

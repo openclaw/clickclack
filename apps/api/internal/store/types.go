@@ -47,6 +47,8 @@ var ErrMessageNotWritable = errors.New("message is not writable")
 // active workspace member left in a retained direct conversation.
 var ErrDirectConversationNoActivePeer = errors.New("direct conversation has no active recipient")
 
+var ErrDirectConversationMemberNotInWorkspace = errors.New("direct conversation members must belong to this workspace")
+
 // ErrPostRateLimited is returned when a waiting-room guest exhausts the small
 // daily post budget.
 var ErrPostRateLimited = errors.New("waiting room post limit reached")

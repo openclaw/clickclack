@@ -98,6 +98,10 @@ message, thread, and realtime endpoints listed above.
   read receipts, notification settings, audiences and incoming webhooks. A
   reconnecting embed can then clear deleted history and stop retrying. Channel
   deletion still requires a human owner and returns `403` for non-owners.
+- An unknown direct conversation ID, or one the caller does not belong to, returns
+  `404 direct conversation not found` on the `/api/dms/{id}` routes. These used to
+  return `400`, or `403` for bot tokens. A bot token still gets `403` for a
+  conversation it belongs to in another workspace.
 
 ## SDK
 

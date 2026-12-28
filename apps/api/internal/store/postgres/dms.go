@@ -86,7 +86,9 @@ func (s *Store) CreateDirectConversation(ctx context.Context, input store.Create
 		return store.DirectConversation{}, err
 	}
 	for _, memberID := range memberIDs {
-		if err := requireCanSendDirectTx(ctx, tx, input.WorkspaceID, memberID); err != nil {
+		if err := requireCanSendDirectTx(ctx, tx, input.WorkspaceID, memberID); errors.Is(err, sql.ErrNoRows) {
+			return store.DirectConversation{}, store.ErrDirectConversationMemberNotInWorkspace
+		} else if err != nil {
 			return store.DirectConversation{}, err
 		}
 	}

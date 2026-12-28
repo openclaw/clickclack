@@ -135,11 +135,26 @@ func (s *Server) requireBotUploadResource(w http.ResponseWriter, r *http.Request
 	return true
 }
 
-func (s *Server) requireBotDirectWorkspace(w http.ResponseWriter, r *http.Request, act actor, conversationID string) bool {
-	if act.botTokenID == "" {
-		return true
+var errDirectConversationNotFound = errors.New("direct conversation not found")
+
+func writeDirectConversationResult(w http.ResponseWriter, body any, err error) {
+	if errors.Is(err, sql.ErrNoRows) {
+		writeError(w, http.StatusNotFound, errDirectConversationNotFound)
+		return
 	}
+	writeResult(w, body, err)
+}
+
+func (s *Server) requireBotDirectWorkspace(w http.ResponseWriter, r *http.Request, act actor, conversationID string) bool {
 	dm, err := s.store.GetDirectConversation(r.Context(), conversationID, act.user.ID)
+	if errors.Is(err, sql.ErrNoRows) {
+		writeError(w, http.StatusNotFound, errDirectConversationNotFound)
+		return false
+	}
+	if err != nil && act.botTokenID == "" {
+		writeStoreError(w, err)
+		return false
+	}
 	return s.requireBotWorkspace(w, act, dm.WorkspaceID, err)
 }
 

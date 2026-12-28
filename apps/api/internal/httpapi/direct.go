@@ -1,6 +1,7 @@
 package httpapi
 
 import (
+	"database/sql"
 	"errors"
 	"net/http"
 
@@ -63,11 +64,11 @@ func (s *Server) getDirectConversation(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusForbidden, err)
 		return
 	}
-	if !s.requireBotDirectWorkspace(w, r, act, chi.URLParam(r, "conversation_id")) {
+	if act.botTokenID != "" && !s.requireBotDirectWorkspace(w, r, act, chi.URLParam(r, "conversation_id")) {
 		return
 	}
 	dm, err := s.store.GetDirectConversation(r.Context(), chi.URLParam(r, "conversation_id"), act.user.ID)
-	writeResult(w, map[string]any{"conversation": dm}, err)
+	writeDirectConversationResult(w, map[string]any{"conversation": dm}, err)
 }
 
 func (s *Server) hideDirectConversation(w http.ResponseWriter, r *http.Request) {
@@ -85,7 +86,7 @@ func (s *Server) hideDirectConversation(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 	err = s.store.HideDirectConversation(r.Context(), chi.URLParam(r, "conversation_id"), act.user.ID)
-	writeResult(w, map[string]any{"ok": true}, err)
+	writeDirectConversationResult(w, map[string]any{"ok": true}, err)
 }
 
 func (s *Server) reopenDirectConversation(w http.ResponseWriter, r *http.Request) {
@@ -103,7 +104,7 @@ func (s *Server) reopenDirectConversation(w http.ResponseWriter, r *http.Request
 		return
 	}
 	dm, err := s.store.ReopenDirectConversation(r.Context(), chi.URLParam(r, "conversation_id"), act.user.ID)
-	writeResult(w, map[string]any{"conversation": dm}, err)
+	writeDirectConversationResult(w, map[string]any{"conversation": dm}, err)
 }
 
 func (s *Server) listDirectMessages(w http.ResponseWriter, r *http.Request) {
@@ -121,10 +122,14 @@ func (s *Server) listDirectMessages(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, err)
 		return
 	}
-	if !s.requireBotDirectWorkspace(w, r, act, chi.URLParam(r, "conversation_id")) {
+	if act.botTokenID != "" && !s.requireBotDirectWorkspace(w, r, act, chi.URLParam(r, "conversation_id")) {
 		return
 	}
 	messages, err := s.store.ListDirectMessages(r.Context(), chi.URLParam(r, "conversation_id"), act.user.ID, page)
+	if errors.Is(err, sql.ErrNoRows) {
+		writeError(w, http.StatusNotFound, errDirectConversationNotFound)
+		return
+	}
 	writeMessagePage(w, messages, err)
 }
 

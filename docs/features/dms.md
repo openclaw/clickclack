@@ -67,7 +67,10 @@ sessions.
 - Sending a DM requires membership in the conversation
   (`direct_conversation_members`).
 - DM creation requires that all `member_ids` are members of the same
-  workspace.
+  workspace. An unknown ID, or a user outside the workspace, returns
+  `400 direct conversation members must belong to this workspace`.
+- The `/api/dms/{id}` routes return `404 direct conversation not found` for an
+  unknown conversation and for one the caller does not belong to.
 - Editing, deleting, reacting to, attaching uploads to, or opening threads on
   a DM message requires direct conversation membership. Edits and deletes are
   author-only.

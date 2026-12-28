@@ -16,7 +16,7 @@
   },
   "dependencies": {
     "@fontsource-variable/bricolage-grotesque": "5.3.1",
-    "@fontsource-variable/geist": "^5.3.1",
+    "@fontsource-variable/geist": "^6.0.0",
     "@fontsource-variable/geist-mono": "^5.3.1",
     "@sveltejs/vite-plugin-svelte": "^7.4.0",
     "dompurify": "^3.5.2",

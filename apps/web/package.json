@@ -30,7 +30,7 @@
     "vite": "^8.4.5"
   },
   "devDependencies": {
-    "@sveltejs/adapter-static": "^4.0.1",
+    "@sveltejs/adapter-static": "^4.0.2",
     "@sveltejs/kit": "^3.5.3",
     "@types/node": "^26.6.12",
     "@typescript/native": "npm:typescript@^7.1.2",

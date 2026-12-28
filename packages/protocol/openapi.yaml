@@ -1973,6 +1973,13 @@ paths:
           description: Created DM
         "400":
           description: Invalid member list, or a member outside this workspace
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [error]
+                properties:
+                  error: { type: string }
   /api/dms/{conversation_id}:
     get:
       operationId: getDirectConversation

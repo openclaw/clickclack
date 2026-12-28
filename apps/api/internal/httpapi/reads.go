@@ -50,7 +50,7 @@ func (s *Server) markDirectRead(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusForbidden, err)
 		return
 	}
-	if act.botTokenID != "" && !s.requireBotDirectWorkspace(w, r, act, chi.URLParam(r, "conversation_id")) {
+	if !s.requireBotDirectWorkspace(w, r, act, chi.URLParam(r, "conversation_id")) {
 		return
 	}
 	receipt, event, err := s.store.MarkDirectRead(r.Context(), chi.URLParam(r, "conversation_id"), act.user.ID, body.Seq)

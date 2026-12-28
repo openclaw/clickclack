@@ -138,6 +138,8 @@ func writeStoreError(w http.ResponseWriter, err error) {
 		writeError(w, http.StatusForbidden, err)
 	case errors.Is(err, store.ErrMessageNotWritable):
 		writeError(w, http.StatusForbidden, err)
+	case errors.Is(err, store.ErrDirectConversationNotFound):
+		writeError(w, http.StatusNotFound, err)
 	case errors.Is(err, store.ErrDirectConversationNoActivePeer):
 		writeError(w, http.StatusConflict, err)
 	default:

@@ -64,7 +64,7 @@ func (s *Server) getDirectConversation(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusForbidden, err)
 		return
 	}
-	if act.botTokenID != "" && !s.requireBotDirectWorkspace(w, r, act, chi.URLParam(r, "conversation_id")) {
+	if !s.requireBotDirectWorkspace(w, r, act, chi.URLParam(r, "conversation_id")) {
 		return
 	}
 	dm, err := s.store.GetDirectConversation(r.Context(), chi.URLParam(r, "conversation_id"), act.user.ID)
@@ -122,12 +122,12 @@ func (s *Server) listDirectMessages(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, err)
 		return
 	}
-	if act.botTokenID != "" && !s.requireBotDirectWorkspace(w, r, act, chi.URLParam(r, "conversation_id")) {
+	if !s.requireBotDirectWorkspace(w, r, act, chi.URLParam(r, "conversation_id")) {
 		return
 	}
 	messages, err := s.store.ListDirectMessages(r.Context(), chi.URLParam(r, "conversation_id"), act.user.ID, page)
 	if errors.Is(err, sql.ErrNoRows) {
-		writeError(w, http.StatusNotFound, errDirectConversationNotFound)
+		writeError(w, http.StatusNotFound, store.ErrDirectConversationNotFound)
 		return
 	}
 	writeMessagePage(w, messages, err)

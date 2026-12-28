@@ -6,6 +6,7 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/openclaw/clickclack/apps/api/internal/realtime"
 	"github.com/openclaw/clickclack/apps/api/internal/store"
@@ -37,7 +38,7 @@ func testDirectConversationNotFound(t *testing.T, st store.Store) {
 	}
 	workspace := workspaces[0]
 	users := map[string]store.User{}
-	for _, name := range []string{"member", "peer", "elsewhere"} {
+	for _, name := range []string{"member", "peer", "restricted", "elsewhere"} {
 		user, err := st.CreateUser(ctx, store.CreateUserInput{DisplayName: name, Email: name + "@example.test"})
 		if err != nil {
 			t.Fatal(err)
@@ -71,6 +72,11 @@ func testDirectConversationNotFound(t *testing.T, st store.Store) {
 		return dm.ID
 	}
 	private := createDM(owner.ID, users["peer"].ID)
+	timedOut := createDM(owner.ID, users["restricted"].ID)
+	timeoutUntil := time.Now().Add(time.Hour).UTC().Format(time.RFC3339Nano)
+	if _, _, err := st.UpdateMemberModeration(ctx, store.UpdateMemberModerationInput{WorkspaceID: workspace.ID, ActorUserID: owner.ID, TargetUserID: users["restricted"].ID, Role: store.WorkspaceRoleGuest, TimeoutUntil: &timeoutUntil}); err != nil {
+		t.Fatal(err)
+	}
 	shared := createDM(owner.ID, users["member"].ID, bot.ID)
 	server := httptest.NewServer(New(st, realtime.NewHub(), Options{}).Handler())
 	t.Cleanup(server.Close)
@@ -134,5 +140,9 @@ func testDirectConversationNotFound(t *testing.T, st store.Store) {
 				t.Errorf("%s POST /api/dms with %s: got %d %s", caller.name, id, status, payload)
 			}
 		}
+	}
+	status, payload := call(http.MethodPost, "/api/dms/"+timedOut+"/messages", `{"body":"hello"}`, func(req *http.Request) { req.Header.Set("X-ClickClack-User", users["restricted"].ID) })
+	if status != http.StatusForbidden || !strings.Contains(payload, "member is timed out until") {
+		t.Errorf("timed-out guest send: got %d %s", status, payload)
 	}
 }

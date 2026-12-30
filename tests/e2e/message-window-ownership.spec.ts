@@ -1,6 +1,6 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page, type Request } from "@playwright/test";
 import { randomUUID } from "node:crypto";
-import type { Message } from "../../apps/web/src/lib/types";
+import type { Message, Upload } from "../../apps/web/src/lib/types";
 import { waitForAppReady } from "./app-ready";
 import { settleScrollFrames } from "./message-frames";
 import { deferred } from "./thread-fixture";
@@ -737,19 +737,38 @@ for (const kind of ["channel", "dm"] as const) {
       const { path, messages } = await conversationFixture(page, kind, true);
       await page.locator(".search-result").filter({ hasText: "windowtarget Bravo" }).click();
       await expectInTimeline(page, messages[130]);
+      let uploadedId: string | undefined;
       if (failure === "attachment") {
-        await page.getByLabel("Upload file", { exact: true }).setInputFiles({
-          name: "history-attachment.txt",
-          mimeType: "text/plain",
-          buffer: Buffer.from("Attachment sent before selecting history"),
-        });
-        await expect(page.locator(".attachment-name")).toContainText("history-attachment.txt");
+        const [receipt] = await Promise.all([
+          page.waitForResponse(
+            (response) =>
+              response.request().method() === "POST" &&
+              new URL(response.url()).pathname === "/api/uploads",
+          ),
+          page
+            .getByLabel("Upload file", { exact: true })
+            .setInputFiles({
+              name: "history-attachment.txt",
+              mimeType: "text/plain",
+              buffer: Buffer.from("Attachment sent before selecting history"),
+            })
+            .then(() =>
+              expect(page.locator(".attachment-name")).toContainText("history-attachment.txt"),
+            ),
+        ]);
+        expect(receipt.ok()).toBe(true);
+        const { upload }: { upload: Upload } = await receipt.json();
+        expect(upload.id).toBeTruthy();
+        uploadedId = upload.id;
       }
       const entered = deferred(),
         release = deferred(),
         delivered = deferred();
+      let submission: Request | undefined;
       await page.route(`**${path}/messages`, async (route) => {
-        if (route.request().method() !== "POST") return route.continue();
+        const request = route.request();
+        if (request.method() !== "POST") return route.continue();
+        submission ??= request;
         entered.resolve();
         await release.promise;
         await route.fulfill({ status: 503, json: { error: "Submission unavailable" } });
@@ -769,6 +788,12 @@ for (const kind of ["channel", "dm"] as const) {
         await settleScrollFrames(page);
         await expectInTimeline(page, messages[10]);
         await expect(page.locator(".message-row.is-failed")).toHaveCount(1);
+        if (failure === "attachment") {
+          expect(
+            submission?.postDataJSON()?.upload_id,
+            "submission uses the upload ID returned by the server",
+          ).toBe(uploadedId);
+        }
       } finally {
         release.resolve();
       }

@@ -1,17 +1,14 @@
 # Shared Maintainer Skills
 
-Before running Crabbox proof, install the
-[pinned Crabbox skill](https://github.com/openclaw/crabbox/blob/6b3bbea1b6b999e440c5f945280e2a58841602f9/skills/crabbox/SKILL.md)
-with GitHub CLI.
+Use the [Crabbox skill pinned to the owner repository](https://github.com/openclaw/crabbox/blob/6b3bbea1b6b999e440c5f945280e2a58841602f9/skills/crabbox/SKILL.md)
+for Crabbox proof.
 
-Use the agent's configured skills directory with `--dir` if it differs from
-the example. If a `crabbox` directory or symlink already exists, move the entry
-outside the agent's skill discovery paths and leave any symlink target in place.
-Confirm the `crabbox` entry is absent before running the command.
-
-```sh
-gh skill install openclaw/crabbox skills/crabbox --pin 6b3bbea1b6b999e440c5f945280e2a58841602f9 --dir "$HOME/.agents/skills"
-```
+For a new installation, follow the
+[Crabbox installation guide](https://github.com/openclaw/crabbox/blob/main/docs/integrations/agents.md).
+Select the pinned commit above and an operator-owned skills directory whose
+resolved path is outside any shared catalog checkout and has no `crabbox` entry.
+Keep an existing working `crabbox` skill in place until you can follow the
+owner's staged migration procedure.
 
 Read the complete installed `~/.agents/skills/crabbox/SKILL.md` and its required
 references before use. Honor an alternate installation location configured by

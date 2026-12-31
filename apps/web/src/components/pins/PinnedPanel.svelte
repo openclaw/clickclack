@@ -209,7 +209,7 @@
     flex-direction: column;
     height: 100%;
     background: var(--panel, #fff);
-    border-left: 1px solid var(--border, #e0e0e0);
+    border-left: 1px solid var(--line);
     min-width: 320px;
     max-width: 420px;
   }
@@ -219,7 +219,7 @@
     align-items: center;
     justify-content: space-between;
     padding: 12px 16px;
-    border-bottom: 1px solid var(--border, #e0e0e0);
+    border-bottom: 1px solid var(--line);
     flex-shrink: 0;
   }
 
@@ -255,7 +255,7 @@
     border-radius: 6px;
     background: transparent;
     cursor: pointer;
-    color: var(--text-muted, #666);
+    color: var(--muted);
     transition: background 0.1s;
   }
 
@@ -272,7 +272,7 @@
   .pinned-panel__status {
     padding: 20px;
     text-align: center;
-    color: var(--text-muted, #666);
+    color: var(--muted);
     font-size: 13px;
   }
 
@@ -286,7 +286,7 @@
     align-items: center;
     justify-content: center;
     padding: 40px 20px;
-    color: var(--text-muted, #999);
+    color: var(--muted);
     text-align: center;
   }
 
@@ -314,8 +314,8 @@
   .pinned-panel__item {
     padding: 10px 12px;
     border-radius: var(--radius, 8px);
-    background: var(--bg-subtle, #f8f8f8);
-    border: 1px solid var(--border, #eee);
+    background: var(--bg);
+    border: 1px solid var(--line);
   }
 
   .pinned-item__meta {
@@ -333,7 +333,7 @@
 
   .pinned-item__time {
     font-size: 11px;
-    color: var(--text-muted, #999);
+    color: var(--muted);
   }
 
   .pinned-item__body {
@@ -375,7 +375,7 @@
     border-radius: 4px;
     background: transparent;
     cursor: pointer;
-    color: var(--text-muted, #888);
+    color: var(--muted);
     transition:
       background 0.1s,
       color 0.1s;

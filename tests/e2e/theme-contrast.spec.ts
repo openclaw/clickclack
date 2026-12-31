@@ -1,4 +1,6 @@
 import { expect, test } from "@playwright/test";
+import { waitForAppReady } from "./app-ready";
+import { createGeneralChannel } from "./channel-fixture";
 
 type RGB = [number, number, number];
 
@@ -93,5 +95,36 @@ for (const colorScheme of ["light", "dark"] as const) {
     expect(hoverAppearance.backgroundImage).toBe(appearance.backgroundImage);
     expect(parseColor(hoverAppearance.color)).toEqual(parseColor(appearance.foreground));
     expect(hoverAppearance.filter).toBe("none");
+  });
+}
+
+for (const colorScheme of ["light", "dark"] as const) {
+  test(`pinned messages meet WCAG contrast in ${colorScheme} mode`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme });
+    const { channel, route } = await createGeneralChannel(page, "Pin Contrast");
+    const body = "Release notes are due on Friday";
+    const messageResponse = await page.request.post(`/api/channels/${channel.id}/messages`, {
+      data: { body },
+    });
+    expect(messageResponse.ok()).toBe(true);
+    const { message } = await messageResponse.json();
+    const pinResponse = await page.request.post(`/api/channels/${channel.id}/pins`, {
+      data: { message_id: message.id },
+    });
+    expect(pinResponse.ok()).toBe(true);
+    await page.goto(route);
+    await waitForAppReady(page);
+    await page.getByRole("button", { name: "Pinned items" }).click();
+    const panel = page.getByRole("complementary", { name: "Pinned messages pane" });
+    const item = panel.locator(".pinned-panel__item");
+    await expect(item.getByText(body)).toBeVisible();
+
+    const background = await item.evaluate((element) => getComputedStyle(element).backgroundColor);
+    for (const selector of [".pinned-item__author", ".pinned-item__time", ".pinned-item__body p"]) {
+      const color = await item
+        .locator(selector)
+        .evaluate((element) => getComputedStyle(element).color);
+      expect.soft(contrastRatio(color, background), selector).toBeGreaterThanOrEqual(4.5);
+    }
   });
 }

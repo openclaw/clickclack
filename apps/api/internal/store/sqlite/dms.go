@@ -86,7 +86,9 @@ func (s *Store) CreateDirectConversation(ctx context.Context, input store.Create
 		return store.DirectConversation{}, err
 	}
 	for _, memberID := range memberIDs {
-		if err := requireCanSendDirectTx(ctx, tx, input.WorkspaceID, memberID); err != nil {
+		if err := requireCanSendDirectTx(ctx, tx, input.WorkspaceID, memberID); errors.Is(err, sql.ErrNoRows) {
+			return store.DirectConversation{}, store.ErrDirectConversationMemberNotInWorkspace
+		} else if err != nil {
 			return store.DirectConversation{}, err
 		}
 	}
@@ -222,10 +224,14 @@ func (s *Store) CreateDirectMessage(ctx context.Context, input store.CreateDirec
 	defer tx.Rollback()
 	qtx := s.q.WithTx(tx)
 	workspaceID, err := qtx.GetDirectConversationWorkspace(ctx, input.ConversationID)
-	if err != nil {
+	if errors.Is(err, sql.ErrNoRows) {
+		return store.Message{}, store.Event{}, store.ErrDirectConversationNotFound
+	} else if err != nil {
 		return store.Message{}, store.Event{}, err
 	}
-	if err := requireDirectMembershipTx(ctx, tx, input.ConversationID, input.AuthorID); err != nil {
+	if err := requireDirectMembershipTx(ctx, tx, input.ConversationID, input.AuthorID); errors.Is(err, sql.ErrNoRows) {
+		return store.Message{}, store.Event{}, store.ErrDirectConversationNotFound
+	} else if err != nil {
 		return store.Message{}, store.Event{}, err
 	}
 	if err := requireCanSendDirectTx(ctx, tx, workspaceID, input.AuthorID); err != nil {

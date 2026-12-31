@@ -57,5 +57,5 @@ func (s *Server) markDirectRead(w http.ResponseWriter, r *http.Request) {
 	if err == nil && event.ID != "" {
 		s.publishEvent(r.Context(), event)
 	}
-	writeResult(w, map[string]any{"receipt": receipt}, err)
+	writeDirectConversationResult(w, map[string]any{"receipt": receipt}, err)
 }

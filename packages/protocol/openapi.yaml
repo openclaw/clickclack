@@ -1971,6 +1971,15 @@ paths:
       responses:
         "201":
           description: Created DM
+        "400":
+          description: Invalid member list, or a member outside this workspace
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [error]
+                properties:
+                  error: { type: string }
   /api/dms/{conversation_id}:
     get:
       operationId: getDirectConversation
@@ -1979,6 +1988,8 @@ paths:
       responses:
         "200":
           description: Direct conversation
+        "404":
+          $ref: "#/components/responses/DirectConversationNotFound"
     delete:
       operationId: hideDirectConversation
       parameters:
@@ -1986,6 +1997,8 @@ paths:
       responses:
         "200":
           description: Closed direct conversation for the current user
+        "404":
+          $ref: "#/components/responses/DirectConversationNotFound"
   /api/dms/{conversation_id}/open:
     post:
       operationId: reopenDirectConversation
@@ -1994,6 +2007,8 @@ paths:
       responses:
         "200":
           description: Reopened direct conversation for the current user
+        "404":
+          $ref: "#/components/responses/DirectConversationNotFound"
   /api/dms/{conversation_id}/messages:
     get:
       operationId: listDirectMessages
@@ -2010,6 +2025,8 @@ paths:
       responses:
         "200":
           description: Direct messages
+        "404":
+          $ref: "#/components/responses/DirectConversationNotFound"
     post:
       operationId: createDirectMessage
       parameters:
@@ -2025,6 +2042,8 @@ paths:
           description: Existing direct message returned for an idempotent nonce replay
         "201":
           description: Created direct message
+        "404":
+          $ref: "#/components/responses/DirectConversationNotFound"
   /api/dms/{conversation_id}/read:
     post:
       operationId: markDirectRead
@@ -2039,6 +2058,8 @@ paths:
       responses:
         "200":
           description: Updated direct-conversation read receipt
+        "404":
+          $ref: "#/components/responses/DirectConversationNotFound"
   /api/hooks/mattermost/{channel_id}:
     post:
       operationId: mattermostIncomingWebhook
@@ -2091,6 +2112,15 @@ components:
             required: [error]
             properties:
               error: { type: string, enum: ["channel not found"] }
+    DirectConversationNotFound:
+      description: Direct conversation missing, or the caller does not belong to it
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [error]
+            properties:
+              error: { type: string, enum: ["direct conversation not found"] }
   parameters:
     workspace_id:
       name: workspace_id

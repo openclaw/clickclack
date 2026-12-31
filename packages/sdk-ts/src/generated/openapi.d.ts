@@ -2372,6 +2372,18 @@ export interface components {
         };
       };
     };
+    /** @description Direct conversation missing, or the caller does not belong to it */
+    DirectConversationNotFound: {
+      headers: {
+        [name: string]: unknown;
+      };
+      content: {
+        "application/json": {
+          /** @enum {string} */
+          error: "direct conversation not found";
+        };
+      };
+    };
   };
   parameters: {
     workspace_id: string;
@@ -5502,6 +5514,17 @@ export interface operations {
         };
         content?: never;
       };
+      /** @description Invalid member list, or a member outside this workspace */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            error: string;
+          };
+        };
+      };
     };
   };
   getDirectConversation: {
@@ -5522,6 +5545,7 @@ export interface operations {
         };
         content?: never;
       };
+      404: components["responses"]["DirectConversationNotFound"];
     };
   };
   hideDirectConversation: {
@@ -5542,6 +5566,7 @@ export interface operations {
         };
         content?: never;
       };
+      404: components["responses"]["DirectConversationNotFound"];
     };
   };
   reopenDirectConversation: {
@@ -5562,6 +5587,7 @@ export interface operations {
         };
         content?: never;
       };
+      404: components["responses"]["DirectConversationNotFound"];
     };
   };
   listDirectMessages: {
@@ -5585,6 +5611,7 @@ export interface operations {
         };
         content?: never;
       };
+      404: components["responses"]["DirectConversationNotFound"];
     };
   };
   createDirectMessage: {
@@ -5616,6 +5643,7 @@ export interface operations {
         };
         content?: never;
       };
+      404: components["responses"]["DirectConversationNotFound"];
     };
   };
   markDirectRead: {
@@ -5640,6 +5668,7 @@ export interface operations {
         };
         content?: never;
       };
+      404: components["responses"]["DirectConversationNotFound"];
     };
   };
   mattermostIncomingWebhook: {

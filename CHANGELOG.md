@@ -5,6 +5,7 @@
 - Update Vite and the Svelte build plugin and refresh the web assets embedded in the server.
 - Development: schedule dependency updates with the existing two-day npm cooldown and a seven-day cooldown for Go modules, Docker images, and GitHub Actions.
 - Name the missing message, topic or upload when pinning, posting, attaching or looking one up by nonce, instead of returning a database error. Missing and hidden pin targets now return 404. Hidden uploads and message nonce lookups use the same responses as missing ones, including for scoped bot tokens. Thanks @KrasimirKralev.
+- Return `404 direct conversation not found` for missing direct conversations and ones the caller does not belong to, and explain when a new direct message names someone outside the workspace, instead of returning a database error. Thanks @KrasimirKralev.
 
 ## 0.13.0 - 2026-12-22
 

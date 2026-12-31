@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
-import { randomUUID } from "node:crypto";
 import { waitForAppReady } from "./app-ready";
+import { createGeneralChannel } from "./channel-fixture";
 
 type RGB = [number, number, number];
 
@@ -101,17 +101,7 @@ for (const colorScheme of ["light", "dark"] as const) {
 for (const colorScheme of ["light", "dark"] as const) {
   test(`pinned messages meet WCAG contrast in ${colorScheme} mode`, async ({ page }) => {
     await page.emulateMedia({ colorScheme });
-    const suffix = randomUUID().slice(0, 8);
-    const workspaceResponse = await page.request.post("/api/workspaces", {
-      data: { name: `Pin Contrast ${suffix}` },
-    });
-    expect(workspaceResponse.ok()).toBe(true);
-    const { workspace } = await workspaceResponse.json();
-    const channelResponse = await page.request.post(`/api/workspaces/${workspace.id}/channels`, {
-      data: { name: `pin-contrast-${suffix}`, kind: "public" },
-    });
-    expect(channelResponse.ok()).toBe(true);
-    const { channel } = await channelResponse.json();
+    const { channel, route } = await createGeneralChannel(page, "Pin Contrast");
     const body = "Release notes are due on Friday";
     const messageResponse = await page.request.post(`/api/channels/${channel.id}/messages`, {
       data: { body },
@@ -122,7 +112,7 @@ for (const colorScheme of ["light", "dark"] as const) {
       data: { message_id: message.id },
     });
     expect(pinResponse.ok()).toBe(true);
-    await page.goto(`/app/${workspace.route_id}/${channel.route_id}`);
+    await page.goto(route);
     await waitForAppReady(page);
     await page.getByRole("button", { name: "Pinned items" }).click();
     const panel = page.getByRole("complementary", { name: "Pinned messages pane" });
